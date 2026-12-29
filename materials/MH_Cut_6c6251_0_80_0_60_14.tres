@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cqhnof8acw1hm"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_34foe"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_okgld"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_34foe")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Cut_6c6251_0_80_0_60_14"
+cull_mode = 2
+albedo_color = Color(0.68385017, 0.65508354, 0.60038817, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = SubResource("NoiseTexture2D_okgld")
+uv1_scale = Vector3(1.75, 1.75, 1.75)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.6,
+"surface_scale": 14.0
+}

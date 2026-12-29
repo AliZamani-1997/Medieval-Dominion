@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://3l55k6fmolel"]
+
+[resource]
+resource_name = "MH_Hole_080401_0_80_0_0_8"
+cull_mode = 2
+albedo_color = Color(0.20598418, 0.13335153, 0.07016479, 1)
+roughness = 0.8

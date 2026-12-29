@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://hy1djmk4ouw0"]
+
+[resource]
+resource_name = "MH_Gold_bf7f1c_0_30_100_0_8"
+cull_mode = 2
+albedo_color = Color(0.88082504, 0.735357, 0.36556464, 1)
+metallic = 1.0
+roughness = 0.3

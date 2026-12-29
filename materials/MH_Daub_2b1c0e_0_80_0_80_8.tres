@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cl5wuxu3m7rs3"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_anc1d"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_slneg"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_anc1d")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Daub_2b1c0e_0_80_0_80_8"
+cull_mode = 2
+albedo_color = Color(0.4492039, 0.36556464, 0.26006746, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = SubResource("NoiseTexture2D_slneg")
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.8,
+"surface_scale": 8.0
+}

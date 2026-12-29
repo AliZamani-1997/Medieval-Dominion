@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b52xod8by1oo3"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_p1t7q"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_dn2gq"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_p1t7q")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Path_382615_0_80_0_70_8"
+cull_mode = 2
+albedo_color = Color(0.50638646, 0.42358288, 0.32272613, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = SubResource("NoiseTexture2D_dn2gq")
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.7,
+"surface_scale": 8.0
+}

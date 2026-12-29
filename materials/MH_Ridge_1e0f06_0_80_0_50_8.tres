@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cpng42garwo7b"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_u71wb"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_xgiwa"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_u71wb")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Ridge_1e0f06_0_80_0_50_8"
+cull_mode = 2
+albedo_color = Color(0.37957397, 0.27056262, 0.16724204, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.5
+normal_texture = SubResource("NoiseTexture2D_xgiwa")
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.5,
+"surface_scale": 8.0
+}

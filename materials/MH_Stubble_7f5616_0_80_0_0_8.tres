@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ds72fvmqdjffn"]
+
+[resource]
+resource_name = "MH_Stubble_7f5616_0_80_0_0_8"
+cull_mode = 2
+albedo_color = Color(0.735357, 0.6180314, 0.33183005, 1)
+roughness = 0.8

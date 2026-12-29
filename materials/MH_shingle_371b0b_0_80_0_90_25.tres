@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://df0h40f61jhrm"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_mkxkr"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_oxhxd"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_mkxkr")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_shingle_371b0b_0_80_0_90_25"
+cull_mode = 2
+albedo_color = Color(0.5038265, 0.36364686, 0.23078504, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.9
+normal_texture = SubResource("NoiseTexture2D_oxhxd")
+uv1_scale = Vector3(3.125, 3.125, 3.125)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.9,
+"surface_scale": 25.0
+}

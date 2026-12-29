@@ -20,8 +20,9 @@ __pycache__/
 .venv/
 venv/
 
-# Generated export and build output
-/export/
+# Generated export and build output (keep the Godot ignore marker tracked)
+/export/*
+!/export/.gdignore
 /exports/
 /build/
 /dist/

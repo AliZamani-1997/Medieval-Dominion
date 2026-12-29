@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cghj0ho1ky50e"]
+
+[resource]
+resource_name = "MH_Underside_342308_0_80_0_0_8"
+cull_mode = 2
+albedo_color = Color(0.49231848, 0.40932822, 0.20205924, 1)
+roughness = 0.8

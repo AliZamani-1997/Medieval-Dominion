@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dg46ow52rixak"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_xyr3n"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tublv"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_xyr3n")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Soil_3d2815_0_80_0_100_14"
+cull_mode = 2
+albedo_color = Color(0.5271128, 0.43662706, 0.32272613, 1)
+roughness = 0.8
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_tublv")
+uv1_scale = Vector3(1.75, 1.75, 1.75)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 1.0,
+"surface_scale": 14.0
+}
