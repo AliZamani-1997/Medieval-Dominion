@@ -8,11 +8,11 @@ extends Camera3D
 const PITCH_DEGREES := -35.264
 const YAW_DEGREES := 45.0
 const MIN_SIZE := 12.0
-const MAX_SIZE := 70.0
+const MAX_SIZE := 100.0
 const ZOOM_STEP := 4.0
 const PAN_SPEED := 26.0
-const BOUNDS := 120.0
-const CAMERA_DISTANCE := 140.0
+const BOUNDS := 140.0
+const CAMERA_DISTANCE := 60.0
 
 @export var target: Vector3 = Vector3.ZERO
 @export var view_size: float = 34.0

@@ -1,0 +1,36 @@
+extends SceneTree
+## Screenshot helper for visual QA (run with a real renderer, not --headless).
+## Usage:
+##   godot --path . --rendering-driver opengl3 --resolution 1600x900 \
+##     --script res://tools/capture_screenshot.gd -- <scene> <output png> [target_x target_z view_size]
+## Example:
+##   godot --path . --script res://tools/capture_screenshot.gd -- res://scenes/test_stage.tscn res://screenshots/test_stage_overview.png
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	var scene_path := "res://scenes/test_stage.tscn"
+	var out_path := "res://screenshots/test_stage_overview.png"
+	if args.size() >= 1:
+		scene_path = args[0]
+	if args.size() >= 2:
+		out_path = args[1]
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		print("CAPTURE failed to load ", scene_path)
+		quit(1)
+		return
+	var scene := packed.instantiate()
+	root.add_child(scene)
+	await process_frame
+	if args.size() >= 5:
+		var cam := scene.get_node_or_null("IsometricCamera") as IsometricCamera
+		if cam != null:
+			cam.target = Vector3(float(args[2]), 0.0, float(args[3]))
+			cam.view_size = float(args[4])
+			cam._apply()
+	for i in 10:
+		await process_frame
+	var image := root.get_texture().get_image()
+	var err := image.save_png(ProjectSettings.globalize_path(out_path))
+	print("CAPTURE ", out_path, " err=", err, " size=", image.get_size())
+	quit()

@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/test_stage.gd" id="1_stage"]
+[ext_resource type="Script" path="res://scripts/isometric_camera.gd" id="2_camera"]
+
+[node name="TestStage" type="Node3D"]
+script = ExtResource("1_stage")
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+current = true
+script = ExtResource("2_camera")
+target = Vector3(0, 0, 6)
+view_size = 84.0
