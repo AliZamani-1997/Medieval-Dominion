@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ctp7xjmrewush"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_tm7lb"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_8gjrw"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_tm7lb")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Barrel_6f4d29"
+cull_mode = 2
+albedo_color = Color(0.43662706, 0.30353206, 0.16007765, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = SubResource("NoiseTexture2D_8gjrw")
+uv1_scale = Vector3(1.875, 1.875, 1.875)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.6,
+"surface_scale": 15.0
+}

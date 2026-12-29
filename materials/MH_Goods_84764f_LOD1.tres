@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b7jrs67ttfvqu"]
+
+[resource]
+resource_name = "MH_Goods_84764f_LOD1"
+cull_mode = 2
+albedo_color = Color(0.5181436, 0.46367478, 0.30870956, 1)
+roughness = 0.5

@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://jj1nwhdghb7r"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_hjoxv"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_x3rrf"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_hjoxv")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Stone_a29a8d_LOD1"
+cull_mode = 2
+albedo_color = Color(0.6369907, 0.6050656, 0.55142695, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = SubResource("NoiseTexture2D_x3rrf")
+uv1_scale = Vector3(1.5, 1.5, 1.5)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.8,
+"surface_scale": 12.0
+}

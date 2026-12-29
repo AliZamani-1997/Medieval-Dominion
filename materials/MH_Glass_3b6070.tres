@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ibvpkajq2wc2"]
+
+[resource]
+resource_name = "MH_Glass_3b6070"
+cull_mode = 2
+albedo_color = Color(0.23027365, 0.37600303, 0.44086903, 1)
+roughness = 0.15

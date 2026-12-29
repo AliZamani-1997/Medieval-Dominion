@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bfrxbeh2doro5"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_narki"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_axe68"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_narki")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Ridge_9a8041"
+cull_mode = 2
+albedo_color = Color(0.60294926, 0.50318396, 0.25401923, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.5
+normal_texture = SubResource("NoiseTexture2D_axe68")
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.5,
+"surface_scale": 8.0
+}

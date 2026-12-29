@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://8d6a0ehpewtc"]
+
+[resource]
+resource_name = "MH_Dark_0d0a07_LOD1"
+cull_mode = 2
+albedo_color = Color(0.050708726, 0.03876, 0.025840001, 1)

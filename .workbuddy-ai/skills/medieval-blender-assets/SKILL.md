@@ -47,7 +47,11 @@ Scripts may currently sit flat in `tools/blender/`; the table above is the inten
 | `medieval_tree.py` | Tree species, growth levels, chopping states, wind animation, GLB export |
 | `medieval_food_plants.py` | Individual food plants |
 | `medieval_terrain.py` | Preview world: terrain, roads, forest, village sites, animals |
-| `medieval_export.py` | Batch GLB export of buildings and farm fields |
+| `medieval_town.py` | Town buildings: builder yard, guard post/watchtower/keep, mill, bakery, smithy, school, healer, church, market (3 levels each) |
+| `medieval_export.py` | Batch GLB export of houses, sawmill, stonecutter, single crop plants and `_LOD1` proxies; material collapse to 10 or fewer per building |
+| `medieval_town_export.py` | Batch export of the nine town building types × 3 levels with the same material collapse and LOD1 proxies |
+| `medieval_character_export.py` | Curated M08 character set (`CHR_*`) with `idle`/`walk` and work/guard clips |
+| `medieval_world_export.py` | Curated trees (`VEG_Tree_*`) and skinned animals (`CHR_Animal_*`) |
 
 ## Blender vs Godot ownership (summary of `docs/architecture/blender_godot_task_split.md`)
 
@@ -64,7 +68,7 @@ Scripts may currently sit flat in `tools/blender/`; the table above is the inten
 | LOD, culling, collision, navigation | Simplified meshes if needed | Owns |
 | Game rules, simulation, UI | — | Owns |
 
-**Hand-off rules:** GLB format; 1 unit = 1 m; transforms applied before export; pivot on the ground at plot centre; buildings named `BLD_<Type>_L<level>`; farm names add crop and stage; leave out ground plate, camera and lights; Godot post-import script is `godot_tools/medieval_post_import.gd`. Known gap: single-plant crop export is not built yet — the batch script still exports whole farm fields.
+**Hand-off rules:** GLB format; 1 unit = 1 m; transforms applied before export; pivot on the ground at plot centre; buildings named `BLD_<Type>_L<level>`; farm names add crop and stage; leave out ground plate, camera and lights; Godot post-import script is `godot_tools/medieval_post_import.gd`. Buildings carry 10 or fewer materials (near-identical shades clustered, averaged shade hex in the material name `<Prefix>_<Type>_<hex>`) and a reduced `<name>_LOD1.glb` proxy (25% triangles, 4 materials) next to the full model; single crop plants are exported as `VEG_Crop_<Crop>_S<stage>` for MultiMesh placement (whole farm fields only with `--fields`, testing only).
 
 ## Decision workflow
 

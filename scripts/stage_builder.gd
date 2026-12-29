@@ -1,8 +1,13 @@
 class_name StageBuilder
 extends RefCounted
 ## Shared scene setup for the M00 scenes: low-contrast daylight, ground and GLB spawning.
+## S1: building spawns also get LOD1 distance swapping, a static collision box and a
+## navigation obstacle; crops and other props only get the model.
 
 const MODEL_DIR := "res://assets/models/"
+const LOD_DISTANCE := 80.0            # camera distance where buildings swap to the _LOD1 proxy
+const BUILDING_COLLISION_LAYER := 1
+const BUILDING_NAV_OBSTACLE_HEIGHT_MIN := 1.0
 
 
 static func setup_environment(parent: Node) -> void:
@@ -84,7 +89,93 @@ static func spawn_model(parent: Node, model_name: String, pos: Vector2, yaw: flo
 	node.position = Vector3(pos.x, 0.0, pos.y)
 	node.rotation_degrees = Vector3(0.0, yaw, 0.0)
 	parent.add_child(node)
+	if model_name.begins_with("BLD_"):
+		_apply_building_extras(node, model_name)
 	return true
+
+
+static func _apply_building_extras(node: Node3D, model_name: String) -> void:
+	## S1: detailed mesh visible up to LOD_DISTANCE, reduced _LOD1 proxy beyond it,
+	## static box collider for the footprint and a navigation obstacle for future baking.
+	var bounds := _mesh_bounds(node)
+	for mesh_instance in _mesh_instances(node):
+		mesh_instance.visibility_range_end = LOD_DISTANCE
+	if bounds.size != Vector3.ZERO:
+		_add_collision(node, bounds)
+		_add_navigation_obstacle(node, bounds)
+	_add_lod1(node, model_name)
+
+
+static func _mesh_instances(root: Node) -> Array[MeshInstance3D]:
+	var result: Array[MeshInstance3D] = []
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var current: Node = stack.pop_back()
+		if current is MeshInstance3D:
+			result.append(current as MeshInstance3D)
+		for child in current.get_children():
+			stack.append(child)
+	return result
+
+
+static func _mesh_bounds(node: Node3D) -> AABB:
+	## Combined local-space bounds of every mesh under the building node.
+	var result := AABB()
+	var has_bounds := false
+	for mesh_instance in _mesh_instances(node):
+		var local := mesh_instance.transform
+		var parent := mesh_instance.get_parent()
+		while parent != null and parent != node:
+			if parent is Node3D:
+				local = (parent as Node3D).transform * local
+			parent = parent.get_parent()
+		var box: AABB = local * mesh_instance.get_aabb()
+		result = box if not has_bounds else result.merge(box)
+		has_bounds = true
+	return result
+
+
+static func _add_collision(node: Node3D, bounds: AABB) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Collision"
+	body.collision_layer = BUILDING_COLLISION_LAYER
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	shape.name = "Footprint"
+	var box := BoxShape3D.new()
+	box.size = Vector3(maxf(bounds.size.x, 0.5), maxf(bounds.size.y, 0.5), maxf(bounds.size.z, 0.5))
+	shape.shape = box
+	shape.position = bounds.get_center()
+	body.add_child(shape)
+	node.add_child(body)
+
+
+static func _add_navigation_obstacle(node: Node3D, bounds: AABB) -> void:
+	var obstacle := NavigationObstacle3D.new()
+	obstacle.name = "NavObstacle"
+	obstacle.radius = maxf(bounds.size.x, bounds.size.z) * 0.5
+	obstacle.height = maxf(bounds.size.y, BUILDING_NAV_OBSTACLE_HEIGHT_MIN)
+	obstacle.position = Vector3(bounds.get_center().x, 0.0, bounds.get_center().z)
+	obstacle.avoidance_enabled = false
+	obstacle.affect_navigation_mesh = true
+	node.add_child(obstacle)
+
+
+static func _add_lod1(node: Node3D, model_name: String) -> void:
+	## Reduced proxy (about a quarter of the triangles, 4 materials) shown past LOD_DISTANCE.
+	var path := MODEL_DIR + model_name + "_LOD1.glb"
+	if not ResourceLoader.exists(path):
+		return
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return
+	var proxy := packed.instantiate() as Node3D
+	if proxy == null:
+		return
+	proxy.name = "LOD1"
+	node.add_child(proxy)
+	for mesh_instance in _mesh_instances(proxy):
+		mesh_instance.visibility_range_begin = LOD_DISTANCE
 
 
 static func load_mesh(path: String) -> Mesh:

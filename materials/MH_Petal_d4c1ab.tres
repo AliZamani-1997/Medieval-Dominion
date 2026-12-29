@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cqhhnpyuislmk"]
+
+[resource]
+resource_name = "MH_Petal_d4c1ab"
+cull_mode = 2
+albedo_color = Color(0.83228356, 0.7586756, 0.6723401, 1)
+roughness = 0.8

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://c7sexth6y7m5c"]
+
+[resource]
+resource_name = "MH_Slate_1d2329"
+cull_mode = 2
+albedo_color = Color(0.11207495, 0.13816993, 0.16007765, 1)
+roughness = 0.8

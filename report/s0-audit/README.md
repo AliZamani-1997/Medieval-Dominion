@@ -1,7 +1,7 @@
 # S0 — Audit and baseline
 
 **Date:** 2026-12-29
-**Status:** Completed — waiting for owner approval of the S0 gate
+**Status:** Completed — owner-approved 2026-12-29 (S1 started; `docs/PROGRESS.md` creation approved)
 **Roadmap:** `docs/roadmap/New_Roadmap.md` S0 (adopting the new roadmap after the M00–M08 roadmap was completed)
 
 ## Requested
@@ -141,15 +141,14 @@ Status keys: **exists** = implemented and tested; **partial** = some parts imple
 - [x] Godot version (4.8.stable), renderer (GL Compatibility) and test setup confirmed; headless runner `tests/run_all.gd` added without plugins.
 - [x] FPS, frame time, draw calls and memory recorded in the representative scene (`scenes/main.tscn`, all four presets).
 - [x] Project compared with the documents: exists / partial / missing / conflicting.
-- [ ] **Gate:** written audit and baseline approved by the owner (pending).
+- [x] **Gate:** written audit and baseline approved by the owner (2026-12-29).
 
 ## Docs touched
 
-- None. (`docs/` was read only. Creating `docs/PROGRESS.md`, requested by New_Roadmap §0.7, needs explicit owner approval — asked separately.)
+- `docs/PROGRESS.md` created with explicit owner approval (asked with exact path, content and impact; owner answered "Yes — create it"). No other file in `docs/` was changed.
 
 ## Open items / Next steps
 
-- Owner decision: approve this S0 audit and baseline (gate).
-- Owner decision: permission to create `docs/PROGRESS.md` (stage, finished tasks, open problems, decisions taken) as New_Roadmap §0.7 requires.
-- After the gate: **S1 — asset pipeline slice** (material merge to ≤10 per building, LOD/collision/navigation, 30-building profile) in parallel with **S2 gate confirmation** (event bus decision, save-migration policy). Then S6 first playable (services + literacy drift + goal 50) per the roadmap order.
+- Owner decision: permission to create `docs/PROGRESS.md` — approved, file created.
+- After the gate: **S1 — asset pipeline slice** started (report `report/s1-asset-pipeline/README.md`); S2 gate confirmation in parallel (event bus decision, save-migration policy). Then S6 first playable (services + literacy drift + goal 50) per the roadmap order.
 - Docs updates suggested to the owner (not applied): refresh the Design Decisions §3 material table; update the old M03/M06 status lines; align the `medieval-blender-assets` skill catalog.

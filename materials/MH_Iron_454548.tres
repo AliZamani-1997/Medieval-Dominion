@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://7yot7le6vsi3"]
+
+[resource]
+resource_name = "MH_Iron_454548"
+cull_mode = 2
+albedo_color = Color(0.2716998, 0.2716998, 0.2827793, 1)
+metallic = 1.0
+roughness = 0.4

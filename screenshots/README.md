@@ -20,6 +20,11 @@ Visual QA captures (Godot GL Compatibility renderer, 1600x900).
 - `main_m06_village.png` — M06 settlement overview: houses, church, school, healer, market, smithy, builder yard, guard keep, mill, bakery, roads, forest ring, rocks, villagers and animals in clear summer weather.
 - `main_m06_weather.png` — M06 snowstorm: snow cover over the ground, denser depth fog, weather chip showing Snowstorm.
 - `main_m06_challenges.png` — M05 challenges panel: Food Shortage (Major), Tool Shortage (Moderate) and Trader Caravan (Moderate) with response buttons, weather chip and toast.
+- `s1_village.png` — S1 village overview after the material merge (10 or fewer materials per building), clear summer weather.
+- `s1_house_l2.png` — S1 close-up of `BLD_House_L2` (plaster, timber frame, stone base, roof, shutters, bump detail).
+- `s1_town.png` — S1 town view: church (slate roof), guard keep, market, smithy, bakery and houses.
+- `s1_lod_far.png` — S1 far view (view size 90) where distant buildings swap to their `_LOD1` proxies.
+- `s1_test_stage.png` — S1 test stage gallery: House / Sawmill / Stonecutter L1–L3 and the 7x5 crop plant grid.
 
 ## Regenerate
 

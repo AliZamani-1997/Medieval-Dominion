@@ -31,7 +31,7 @@ def main(argv):
             props.night = False
             props.seed = 1
             town.REGISTERED[key][2]()
-            base.export(folder, f"BLD_{name}_L{level}", BUDGET[level])
+            base.export(folder, f"BLD_{name}_L{level}", BUDGET[level], lod=True)
     town.unregister()
 
 

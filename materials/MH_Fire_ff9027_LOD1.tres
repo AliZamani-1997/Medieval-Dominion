@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bsyrhak1gsmqy"]
+
+[resource]
+resource_name = "MH_Fire_ff9027_LOD1"
+cull_mode = 2
+albedo_color = Color(1, 0.5657284, 0.15170372, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(1, 0.76737565, 0.46135613, 1)
+emission_energy_multiplier = 8.0

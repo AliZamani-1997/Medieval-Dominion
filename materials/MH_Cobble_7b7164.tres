@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cbvh8pnj7fadh"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_wa0oy"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_fywwi"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_wa0oy")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Cobble_7b7164"
+cull_mode = 2
+albedo_color = Color(0.48330107, 0.44413522, 0.3920486, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = SubResource("NoiseTexture2D_fywwi")
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.8,
+"surface_scale": 8.0
+}

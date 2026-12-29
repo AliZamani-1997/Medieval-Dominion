@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://c5l1d12x4jtqu"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_h2sn5"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_4qgar"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_h2sn5")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_tile_485256_LOD1"
+cull_mode = 2
+albedo_color = Color(0.28063658, 0.32314345, 0.33771276, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.9
+normal_texture = SubResource("NoiseTexture2D_4qgar")
+uv1_scale = Vector3(3.125, 3.125, 3.125)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.9,
+"surface_scale": 25.0
+}

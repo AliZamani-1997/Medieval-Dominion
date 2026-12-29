@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bq08jd3375irf"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_wp6bl"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_vokav"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_wp6bl")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Cut_b3ab9d"
+cull_mode = 2
+albedo_color = Color(0.7005696, 0.671152, 0.6152189, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = SubResource("NoiseTexture2D_vokav")
+uv1_scale = Vector3(1.75, 1.75, 1.75)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.6,
+"surface_scale": 14.0
+}

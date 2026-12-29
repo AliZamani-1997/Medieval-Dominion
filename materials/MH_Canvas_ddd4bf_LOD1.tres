@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b64pgomf31l43"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_6kfn3"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_miiav"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_6kfn3")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Canvas_ddd4bf_LOD1"
+cull_mode = 2
+albedo_color = Color(0.86504203, 0.83228356, 0.7483791, 1)
+roughness = 0.95
+normal_enabled = true
+normal_scale = 0.3
+normal_texture = SubResource("NoiseTexture2D_miiav")
+uv1_scale = Vector3(7.5, 7.5, 7.5)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.3,
+"surface_scale": 60.0
+}

@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dci3thq4o57vr"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_jgkil"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pc7l5"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_jgkil")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Door_644325"
+cull_mode = 2
+albedo_color = Color(0.39352733, 0.2616467, 0.14669135, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = SubResource("NoiseTexture2D_pc7l5")
+uv1_scale = Vector3(2.5, 2.5, 2.5)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.6,
+"surface_scale": 20.0
+}

@@ -34,6 +34,7 @@ Format: `<PREFIX>_<Type>_<Variant>_<Level_or_Stage>_<Revision>`, underscore-sepa
 **Mandatory hand-off names:**
 - Buildings: `BLD_<Type>_L<level>` — e.g. `BLD_House_L1`, `BLD_Sawmill_L2`, `BLD_Stonecutter_L3`.
 - Farms: `BLD_Farm_<Crop>_L<level>_S<stage>` — add crop and growth stage.
+- Reduced distant-view proxy: `BLD_<Type>_L<level>_LOD1` (GLB in `assets/models/`, loaded by `StageBuilder` past 80 m). Its materials carry the `_LOD1` suffix.
 - Use `_A`, `_B` for visual variants and `Base` for a base character model.
 - Blender source collection prefixes must stay compatible with `medieval_common.py`'s `PREFIXES`: `MedievalHouse`, `MedievalSawmill`, `MedievalStonecutter`, `MedievalFarm`, `MedievalResource` (plus `MedievalCharacter`, `MedievalResource_animal`, `MedievalResource_terrain`). `clear_all()` removes collections with those prefixes.
 

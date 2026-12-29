@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://d2jkyxd7vmqlp"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_mj7nc"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_g8frn"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_mj7nc")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_thatch_ac9151_LOD1"
+cull_mode = 2
+albedo_color = Color(0.67368513, 0.5671566, 0.31945542, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.9
+normal_texture = SubResource("NoiseTexture2D_g8frn")
+uv1_scale = Vector3(3.125, 3.125, 3.125)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.9,
+"surface_scale": 25.0
+}

@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://1pohk4kyj2cj"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_tjm41"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_kc5dy"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_tjm41")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Bread_b68240"
+cull_mode = 2
+albedo_color = Color(0.7144537, 0.50885403, 0.25102317, 1)
+roughness = 0.7
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = SubResource("NoiseTexture2D_kc5dy")
+uv1_scale = Vector3(3.75, 3.75, 3.75)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.7,
+"surface_scale": 30.0
+}

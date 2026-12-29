@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dqbb5ndh8xj5i"]
+
+[resource]
+resource_name = "MH_Leaf_3c6128_LOD1"
+cull_mode = 2
+albedo_color = Color(0.23652126, 0.38145086, 0.15596415, 1)
+roughness = 0.8

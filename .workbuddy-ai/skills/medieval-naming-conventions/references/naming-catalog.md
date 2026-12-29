@@ -25,9 +25,11 @@ TEX_Stone_Masonry_A_Albedo
 
 ```text
 BLD_House_L1 .. BLD_House_L3
+BLD_House_L1_LOD1 .. BLD_House_L3_LOD1
 BLD_Sawmill_L1 .. BLD_Sawmill_L3
 BLD_Stonecutter_L1 .. BLD_Stonecutter_L3
 BLD_Farm_<Crop>_L<level>_S<stage>
+VEG_Crop_<Crop>_S<stage>
 terrain.glb
 ```
 

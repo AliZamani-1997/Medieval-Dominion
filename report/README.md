@@ -10,6 +10,7 @@ Completed-work reports, one dedicated subfolder per task.
 - `m07-interface/` — M07 interface milestone report: roadmap addition, icon family, theme, main menu, settings, pause menu, HUD and icon-driven panels, tests and screenshots. See [m07-interface/README.md](m07-interface/README.md).
 - `m08-living-village/` — M08 living-village report: character GLB export, worker body layer, daily-routine movement, service model swaps, tests and screenshots. See [m08-living-village/README.md](m08-living-village/README.md).
 - `s0-audit/` — S0 audit and baseline for the New_Roadmap: project inventory, toolchain, test runner, benchmark baseline and document comparison. See [s0-audit/README.md](s0-audit/README.md).
+- `s1-asset-pipeline/` — S1 asset pipeline slice: building material merge to 10 or fewer, LOD1 proxies, collision and navigation obstacles, 30-building profile and look check. See [s1-asset-pipeline/README.md](s1-asset-pipeline/README.md).
 
 ## Conventions
 

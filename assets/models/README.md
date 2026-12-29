@@ -4,6 +4,7 @@ GLB models imported by Godot, exported from the Blender generators in `tools/ble
 
 ## Contents
 
+- `BLD_*_LOD1.glb` — reduced distant-view proxy for each curated building (about a quarter of the triangles, 4 materials); `StageBuilder` shows it past 80 m from the camera.
 - `BLD_House_L1.glb`, `BLD_House_L2.glb`, `BLD_House_L3.glb` — houses, levels 1–3.
 - `BLD_Sawmill_L1.glb` … `BLD_Sawmill_L3.glb` — sawmill, levels 1–3.
 - `BLD_Stonecutter_L1.glb` … `BLD_Stonecutter_L3.glb` — stonecutter, levels 1–3.
@@ -24,8 +25,8 @@ blender -b --factory-startup -P tools/blender/medieval_town_export.py -- <folder
 blender -b --factory-startup -P tools/blender/medieval_world_export.py -- <folder>
 ```
 
-- `medieval_export.py` default exports buildings plus single crop plants (44 GLBs, about 19 MB total). Pass `--fields` to also export whole farm fields (testing only). Materials with the same base name are merged and buildings are decimated to the Design Decisions triangle budgets (19k / 31k / 58k for levels 1–3).
+- `medieval_export.py` default exports buildings plus single crop plants (53 GLBs with the LOD1 proxies, about 24 MB total). Pass `--fields` to also export whole farm fields (testing only). Same-base materials are merged, then the closest remaining shades are clustered until a building uses 10 or fewer materials (colours averaged by face count, name `<Prefix>_<Type>_<hex>`); buildings are decimated to the Design Decisions triangle budgets (19k / 31k / 58k for levels 1–3) and a `_LOD1.glb` proxy (25% triangles, 4 materials) is written next to each building.
 - `medieval_character_export.py` exports the 10 character GLBs (about 6.4 MB total): 18.8k–23.2k triangles, 11–15 materials each, with `idle`/`walk` and the work or guard clip on NLA tracks (`<clip>-loop` becomes a looping Godot animation). `--only <name>` exports a single model.
-- `medieval_town_export.py` exports the nine town building types × 3 levels (27 GLBs, about 57 MB in `export/models/`); the project curates one level per type here. L1 13.7k–19k triangles, L2 20k–31k, L3 40k–58k.
+- `medieval_town_export.py` exports the nine town building types × 3 levels (27 buildings + 27 LOD1 proxies in `export/models/`); the project curates one level per type here. L1 13.7k–19k triangles, L2 20k–31k, L3 40k–58k, 9–10 materials each, LOD1 4 materials.
 - `medieval_world_export.py` exports 3 trees and 7 animals (about 8 MB); animals carry 6 clips each.
 - Full batch output stays in `export/` (git-ignored); this folder holds the curated set used by the project.

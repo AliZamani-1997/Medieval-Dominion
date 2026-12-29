@@ -14,10 +14,11 @@ Headless GDScript rule checks (run with `--headless --script`).
 - `test_animals.gd` — M05 Animal System checks: species definitions and model GLBs, unique identities, life stages, attribute variation, hunting yields/records/one-time processing, breeding seasons and gestation, births with parent ids and fresh ids, idempotent seasons, bounded growth, natural mortality, background populations with growth credit, promotion/demotion preserving totals, taming and domestication keeping identity, husbandry products (food/wool) and wolf threat events, JSON save/load. 69 checks.
 - `test_weather.gd` — M05 weather checks: seven weather types and modifier profiles, seasonal weights, snow/wetness accumulation and melting, idempotent season rolls, determinism by seed, invalid type handling, signal emission, save/load round-trip. 23 checks.
 - `test_challenges.gd` — M05 Challenge System checks: definitions/categories/responses, simulation detection (food shortage, severe winter, tool shortage, low satisfaction, predator threat), dynamic severity and automatic resolution, random-event eligibility/cooldowns/concurrency, responses through the treasury ledger (paid once, insufficient funds, unknown responses), dependency chains with cycle guard and max depth, configurable failure categories with grace periods, recovery and no-game-over mode, difficulty profile, deterministic replay and idempotent save/load. 85 checks.
+- `test_assets.gd` — S1 asset pipeline checks: every curated building loads with 10 or fewer saved materials and within its level triangle budget, each has a `_LOD1` proxy (4 or fewer materials, at most a third of the triangles), `StageBuilder.spawn_model` adds a static collision box, a navigation obstacle and LOD distance ranges to buildings only (crops stay plain models). 254 checks.
 
 ## Run
 
-All suites at once (about 20 s):
+All suites at once (about 25 s):
 
 ```
 godot --headless --path . --script res://tests/run_all.gd

@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://2vj5xs778581"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_uo1ax"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_5fa0g"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_uo1ax")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Coal_2f4f24_LOD1"
+cull_mode = 2
+albedo_color = Color(0.18353295, 0.3091569, 0.14116244, 1)
+roughness = 0.7
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = SubResource("NoiseTexture2D_5fa0g")
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.8,
+"surface_scale": 8.0
+}

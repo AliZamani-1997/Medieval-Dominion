@@ -20,10 +20,11 @@ Godot 4.8 (`C:\Godot_v4.8`), Blender 5.3 (`C:\Program Files\Blender Foundation\B
 
 Branch `roadmap/initial`: M00–M08 of own `docs/roadmap/Roadmap.md` complete (commits b4abd49…4fbaa5a; reports in `report/m04-military/` … `report/m08-living-village/`). Owner added `docs/roadmap/New_Roadmap.md` (S0–S14); work now follows it, one stage at a time.
 
-- **S0 audit and baseline done** (report `report/s0-audit/README.md`), awaiting owner approval of the gate. `tests/run_all.gd` runs all 9 suites headless (1329 checks, 0 failures, ~19 s). Baseline `scenes/main.tscn` 1600x900 on GTX 950M: ~18.3–18.8 ms (53–54.5 FPS), 1351–1354 draw calls, ~679k primitives, 92.4 MB static memory (previous R7 350/ANGLE run: ~70 ms).
-- S0 findings: no combat/siege/building-health code; no autoloads; no event bus; S2 mostly exists; gaps are S1 material merge (17 of 18 buildings >10 materials), S6 services/literacy drift/goal 50, S7 personal inventory + daily ration, S8 production chains, S10 industry chains, S13 terrain/benchmark scenes, S14 export builds.
-- Pending owner decisions: S0 gate approval; permission to create `docs/PROGRESS.md` (New_Roadmap §0.7; `docs/` is read-only without explicit approval).
+- **S0 audit and baseline done, owner-approved** (report `report/s0-audit/README.md`). `tests/run_all.gd` runs all suites headless. Baseline main scene 18.34–18.79 ms (53–54.5 FPS), 1351–1354 draw calls, ~678.8k primitives, 92.4 MB static memory on GTX 950M.
+- **S1 asset pipeline slice done, gate pending owner look approval** (report `report/s1-asset-pipeline/README.md`): `medieval_export.py` collapses building materials to ≤10 (clustered shades, name `<Prefix>_<Type>_<hex>`) and writes `_LOD1.glb` proxies (25% tris, 4 materials); 18 curated buildings + LOD1 in `assets/models/`, 186 materials rebuilt; `StageBuilder.spawn_model` adds collision box, `NavigationObstacle3D`, 80 m LOD1 switch; `tools/benchmark_buildings.gd` 30-building profile: draw calls 1391→658 (view 75), 914→436 (view 34), frame time flat, memory +14.5 MB; `tests/test_assets.gd` 254 checks. All 10 suites = 1583 checks green. Screenshots `screenshots/s1_*.png`.
+- S0/S1 findings: no combat/siege/building-health code; no autoloads; no event bus; S2 mostly exists; gaps are S6 services/literacy drift/goal 50, S7 personal inventory + daily ration, S8 production chains, S10 industry chains, S13 terrain/benchmark scenes, S14 export builds.
+- `docs/PROGRESS.md` exists (owner-approved) and is kept current; `docs/` otherwise read-only. Pending owner decisions: S1 look approval; event bus in S2; save-migration policy.
 
 ## Tests
 
-`godot --headless --path . --script res://tests/run_all.gd` → 9 suites, 1329 checks: society 315, family 100, economy 90, military 421, ui 117, visuals 109, animals 69, weather 23, challenges 85.
+`godot --headless --path . --script res://tests/run_all.gd` → 10 suites, 1583 checks: society 315, family 100, economy 90, military 421, ui 117, visuals 109, animals 69, weather 23, challenges 85, assets 254.
