@@ -126,6 +126,20 @@ Each milestone is complete only when its exit criteria pass inside the running g
 - Headless UI test (`tests/test_ui.gd`) passes: icons load, settings round-trip, menu signals, HUD/time controls, pause menu and panel toggles.
 - Main menu and HUD screenshots are captured for visual QA.
 
+### M08 — Living village: villager and soldier visuals
+**References:** `medieval-blender-assets`; `medieval-naming-conventions`; `medieval-rule-society-system` (§10 `Worker` node); `docs/architecture/Graphics.md` §5.3; `docs/architecture/blender_godot_task_split.md`.
+**Build**
+- Export a curated character set from the existing Blender character generators (`tools/blender/medieval_character.py` via `medieval_character_export.py`) as `CHR_*` GLBs in `assets/models/`: male/female/child civilians, job models with tools (farmer, woodcutter, quarryman, builder, guard), `CHR_Soldier_Infantry_Base` and `CHR_Militia_Spear_Base`, with `idle`, `walk` and work/guard clips; decimated to a game-ready triangle budget.
+- `WorkerVisual` bodies (one per living Society person) managed by `WorkerVisualManager`: model chosen by service status (professional soldier / militia), then age (child), then job, then sex; no second person record, identity stays `person_id`.
+- Daily routine visuals: walk between the home door and the workplace (field, sawmill, stonecutter, builder yard, guard post) during travel, play the job work clip while working, idle/eat at home, hide indoors while sleeping; walking speed follows Society System §10 (`base x (0.8 + Speed / 250)`).
+- Service integration: recruitment/mobilization swaps to the soldier/militia model and posts the soldier at the guard post; leave sends them home; discharge/demobilization restores the civilian model; death and departure remove the body; save/load rebuilds bodies from the loaded Society state.
+- Headless visual test (`tests/test_visuals.gd`) and village screenshots.
+**Exit**
+- Eight founders are visible in the world at game start and move, work and sleep with the daily routine; assigning jobs, recruiting soldiers and mobilizing militia change their bodies immediately.
+- All character GLBs stay within the game-ready budget (about 19–23k triangles, 11–15 materials each) and load with `idle`/`walk` clips.
+- `tests/test_visuals.gd` passes and the earlier suites stay green.
+- Village and soldier screenshots are captured for visual QA.
+
 ---
 
 ## 3. Parallel tracks
@@ -154,6 +168,7 @@ Each milestone is complete only when its exit criteria pass inside the running g
 | M05 | Animals, weather, challenges | `medieval-rule-animal-system`, `medieval-rule-challenge-system` | Population simulation and challenges stable |
 | M06 | Graphics and performance | `docs/architecture/Graphics.md`, `docs/quality/Graphics.md` | Benchmark scenes hit frame-time goals |
 | M07 | Game interface: menus, HUD, icons | `medieval-naming-conventions`, `medieval-rule-design-decisions` | Menu → game → panels flow works; UI smoke test passes |
+| M08 | Living village: villager and soldier visuals | `medieval-blender-assets`, `medieval-rule-society-system` | Villagers and soldiers visible, animated, synced with Society/Military; visual test passes |
 
 ## 5. Later / not in the initial roadmap
 - Military Unit System (unit organization, command hierarchy) beyond the integration boundary.

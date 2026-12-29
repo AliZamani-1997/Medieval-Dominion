@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bfusdj503wtrx"]
+
+[resource]
+resource_name = "MC_Boots_0e0602"
+cull_mode = 2
+albedo_color = Color(0.26006746, 0.17558163, 0.09985284, 1)
+roughness = 0.55

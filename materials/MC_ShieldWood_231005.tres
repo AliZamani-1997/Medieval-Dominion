@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://chi3lwnx06avs"]
+
+[resource]
+resource_name = "MC_ShieldWood_231005"
+cull_mode = 2
+albedo_color = Color(0.4100209, 0.2827793, 0.16007765, 1)
+roughness = 0.6

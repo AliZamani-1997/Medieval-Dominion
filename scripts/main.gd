@@ -32,6 +32,7 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 @onready var society: PopulationManager = $Society
 
 var military: MilitaryManager
+var _workers: WorkerVisualManager
 var _hud: GameHud
 var _panel: SocietyPanel
 var _military_panel: MilitaryPanel
@@ -51,6 +52,10 @@ func _ready() -> void:
 	military.name = "Military"
 	add_child(military)
 	military.setup(society, 1, true)
+	_workers = WorkerVisualManager.new()
+	_workers.name = "VillageVisuals"
+	add_child(_workers)
+	_workers.setup(society, military)
 	GameSettings.ensure_loaded()
 	time_controller.set_speed_index(GameSettings.default_speed_index)
 	GameSettings.apply_display()
@@ -219,6 +224,8 @@ func _on_season_changed(season_index: int, _year: int) -> void:
 
 func _process(delta: float) -> void:
 	society.set_schedule_time(time_controller.season_elapsed)
+	# Visual daily routine: villagers walk to work, work, eat at home and sleep indoors.
+	_workers.update_visuals(delta, time_controller.season_elapsed)
 	# Simulation-time progress for training, production and repair; paused time passes 0.
 	military.advance(0.0 if time_controller.paused else delta * time_controller.time_scale)
 	_hud.refresh()
@@ -301,6 +308,7 @@ func _load() -> bool:
 			military.from_dict(state["military"])
 		_panel.refresh()
 		_military_panel.refresh()
+		_workers.reset()
 	_hud.refresh()
 	_hud.show_message("Village loaded.", "load")
 	return true

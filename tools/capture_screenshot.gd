@@ -8,6 +8,7 @@ extends SceneTree
 ## "demo" assigns the first-year table jobs and ends one season on scenes that have a Society node.
 ## "military" also arms the workshop, recruits a professional soldier, trains and equips him,
 ## mobilizes a militia member and opens the society + military panels (M04/M07).
+## "troops" does the same recruitment/mobilization without opening the panels (M08 close-ups).
 ## "pause" opens the pause menu overlay; add "settings" to open the settings card inside it.
 
 func _init() -> void:
@@ -20,6 +21,7 @@ func _init() -> void:
 		out_path = args[1]
 	var demo := args.has("demo")
 	var military_demo := args.has("military")
+	var troops_demo := args.has("troops")
 	var pause_demo := args.has("pause")
 	var settings_demo := args.has("settings")
 	var packed := load(scene_path) as PackedScene
@@ -51,7 +53,7 @@ func _init() -> void:
 					time_controller.skip_season()
 				time_controller.season_elapsed = 50.0
 				society.set_schedule_time(50.0)
-	if military_demo:
+	if military_demo or troops_demo:
 		var demo_society := scene.get("society") as PopulationManager
 		var demo_military := scene.get("military") as MilitaryManager
 		if demo_society != null and demo_military != null:
@@ -79,19 +81,23 @@ func _init() -> void:
 			demo_military.assign_role(1, &"role_infantry")
 			demo_military.mobilize_militia(2)
 			var military_panel := scene.get("_military_panel") as MilitaryPanel
-			if military_panel != null:
+			if military_panel != null and military_demo:
 				military_panel.visible = true
 			var society_panel := scene.get("_panel") as SocietyPanel
-			if society_panel != null:
+			if society_panel != null and military_demo:
 				society_panel.visible = true
 			var hud := scene.get("_hud") as GameHud
-			if hud != null:
+			if hud != null and military_demo:
 				hud.set_panel_state(true, true)
 	if pause_demo and scene.has_method("_open_pause_menu"):
 		scene.call("_open_pause_menu")
 		var pause_menu := scene.get("_pause_menu") as PauseMenu
 		if pause_menu != null and settings_demo:
 			pause_menu._open_settings()
+	if (demo or military_demo or troops_demo) and scene.get("_workers") != null:
+		# Let the villagers walk to their current daily destinations before capturing.
+		var workers := scene.get("_workers") as WorkerVisualManager
+		workers.update_visuals(45.0, 50.0)
 	for i in 10:
 		await process_frame
 	var image := root.get_texture().get_image()

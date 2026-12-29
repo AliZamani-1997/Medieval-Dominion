@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://kpq4ucerbdcd"]
+
+[resource]
+resource_name = "MC_Belt_0b0502"
+cull_mode = 2
+albedo_color = Color(0.2347951, 0.16007765, 0.086104214, 1)
+roughness = 0.5

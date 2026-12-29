@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dpmjen2h1bqcu"]
+
+[resource]
+resource_name = "MC_Pants_0b0705"
+cull_mode = 2
+albedo_color = Color(0.2347951, 0.18974829, 0.15170372, 1)
+roughness = 0.9

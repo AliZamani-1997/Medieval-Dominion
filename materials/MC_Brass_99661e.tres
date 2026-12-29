@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://drnxeheh3xn1v"]
+
+[resource]
+resource_name = "MC_Brass_99661e"
+cull_mode = 2
+albedo_color = Color(0.7977378, 0.6651851, 0.38109186, 1)
+metallic = 1.0
+roughness = 0.3

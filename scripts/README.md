@@ -15,7 +15,7 @@ GDScript runtime code for the Godot 4 project.
 - `society/` — people, households, jobs, society rules, season settlement, items/purchases, living standards. See [society/README.md](society/README.md).
 - `economy/` — treasury ledger and fixed-price market. See [economy/README.md](economy/README.md).
 - `items/` — durable item definitions and instances. See [items/README.md](items/README.md).
-- `simulation/` — visual daily schedule. See [simulation/README.md](simulation/README.md).
+- `simulation/` — visual daily schedule and the M08 villager/soldier body layer (`WorkerVisual`, `WorkerVisualManager`). See [simulation/README.md](simulation/README.md).
 - `military/` — M04 Soldier System and Military Equipment System (profiles, recruitment, militia, roles, training, wages, equipment, production, repair, recovery, salvage). See [military/README.md](military/README.md).
 - `ui/` — M07 interface: theme, icon catalog, main menu, settings, HUD, pause menu and icon-driven panels. See [ui/README.md](ui/README.md).
 

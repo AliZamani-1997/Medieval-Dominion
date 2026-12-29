@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cxgo8w6nlafn3"]
+
+[resource]
+resource_name = "MC_Shirt_030a21"
+cull_mode = 2
+albedo_color = Color(0.12835404, 0.22091636, 0.39588127, 1)
+roughness = 0.9

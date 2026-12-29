@@ -9,6 +9,7 @@ Headless GDScript rule checks (run with `--headless --script`).
 - `test_economy.gd` — M03 closed living economy checks: currency conservation and external trade, market stock requirement, clothing slots and equip rules, tool custody and efficiency, goods transfers, wear and repair, daily schedule and single seasonal consumption, purchase priority, living-standard tiers, satisfaction from conditions, JSON save/load of items. 90 checks.
 - `test_military.gd` — M04 soldier and equipment checks: equipment core (unique ids, ownership vs custody, slots), templates/loadouts (preview, confirm, no silent overwrite, missing slots), performance model (equipment and condition affect only relevant derived values), workshop production (real inputs, quality, workers, pause/time scale, single output), citizen equipment and militia (ownership retained, compensation ledger), durability/wear and repair (materials, fee, max-durability loss, single application), battlefield recovery and salvage (no duplication, ownership policy), soldier identity/lifecycle (no second person, one active profile, leave, discharge, retirement, re-enlistment), wages/morale/promotion/death hooks, skills/roles/training (eligibility reasons, idempotent rewards, readiness states), season integration (recruiting a woodcutter lowers wood output; militia work factor), JSON save/load round-trip and post-load double-apply guards. 421 checks.
 - `test_ui.gd` — M07 interface checks: icon catalog/folder parity and id→icon maps, theme variations and colors, settings ConfigFile round-trip and speed index, main menu buttons/signals/settings card/Continue state, HUD chips/time controls/toast/tab state, society and military panel rows and commands, pause menu signals and Esc layering, tooltip coverage of icon-only buttons, and the main scene flow (tabs, Esc pause, save → recruit → load, continue via `GameSession`). 113 checks.
+- `test_visuals.gd` — M08 living-village checks: 10 character GLBs load with `idle`/`walk` and job/guard clips, one worker body per living person at their household door, model selection by sex/job/service/child age, job work animations, daily routine movement (travel → workplace → work clip, meals at home, hidden while sleeping), walking speed formula, on-duty soldiers at separate guard-post spots and leave sending them home, death/departure removal, reset and save/load rebuild, and the main scene showing all eight founders with live model swaps. 109 checks.
 
 ## Run
 
@@ -18,6 +19,7 @@ godot --headless --path . --script res://tests/test_family.gd
 godot --headless --path . --script res://tests/test_economy.gd
 godot --headless --path . --script res://tests/test_military.gd
 godot --headless --path . --script res://tests/test_ui.gd
+godot --headless --path . --script res://tests/test_visuals.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

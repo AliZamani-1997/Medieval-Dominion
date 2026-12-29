@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://c21hp2esvxqei"]
+
+[resource]
+resource_name = "MC_Iris_160803"
+cull_mode = 2
+albedo_color = Color(0.33183005, 0.20598418, 0.11207495, 1)
+roughness = 0.15

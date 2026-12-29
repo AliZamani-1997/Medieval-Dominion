@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cpln7g6pxe57m"]
+
+[resource]
+resource_name = "MC_Hat_190603"
+cull_mode = 2
+albedo_color = Color(0.3491902, 0.17184411, 0.12835404, 1)
+roughness = 0.95

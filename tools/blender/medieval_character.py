@@ -1542,7 +1542,7 @@ def build_stage(col):
         aim(light)
 
 
-def build(props, name=COLLECTION, x=0.0, stage=True, animated=True):
+def build(props, name=COLLECTION, x=0.0, stage=True, animated=True, clips=None):
     global GIRTH
     p = effective(props)
     GIRTH = {"SLIM": .90, "AVERAGE": 1.0, "STRONG": 1.14, "HEAVY": 1.22}[p.body]
@@ -1569,7 +1569,12 @@ def build(props, name=COLLECTION, x=0.0, stage=True, animated=True):
     rig = build_rig(col, p)
     apply_pose(rig, p.pose, p.weapon)
     if animated:
-        names = list(CLIPS) if p.all_actions else [p.action] if p.action in CLIPS else []
+        if clips:
+            names = [clip for clip in clips if clip in CLIPS]
+        elif p.all_actions:
+            names = list(CLIPS)
+        else:
+            names = [p.action] if p.action in CLIPS else []
         animate(rig, p, names)
         apply_pose(rig, p.pose, p.weapon)
     root = bpy.data.objects.new("CharacterRoot", None)

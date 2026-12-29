@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cre0pb46owyrl"]
+
+[resource]
+resource_name = "MC_Skin_7f492b"
+cull_mode = 2
+albedo_color = Color(0.735357, 0.57487106, 0.4492039, 1)
+roughness = 0.5
