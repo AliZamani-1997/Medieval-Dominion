@@ -1,0 +1,41 @@
+# Godot 4 — engine cache and local editor state
+.godot/
+/export_presets.cfg
+*.log
+*.tmp
+
+# Blender — autosaves and backup files
+*.blend1
+*.blend2
+*.blend3
+*.blend@
+*.blend~
+autosave/
+
+# Python — bytecode and caches (Blender generator scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Generated export and build output
+/export/
+/exports/
+/build/
+/dist/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+*.swp
+*~
+
+# WorkBuddy session logs (project skills under .workbuddy-ai/skills stay tracked)
+.workbuddy-ai/memory/

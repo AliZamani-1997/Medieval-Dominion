@@ -157,7 +157,7 @@ Upgrade all water rendering systems.
 Implement atmospheric effects to improve the sense of scale and realism.
 
 - Distance-based atmospheric fog.
-- Volumetric fog where performance allows.
+- Depth fog (volumetric fog is not available in GL Compatibility).
 - Natural fog in forests, valleys, and mountainous areas.
 - Subtle sunlight shafts through trees and buildings.
 - Atmospheric depth for distant landscapes.

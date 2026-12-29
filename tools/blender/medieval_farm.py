@@ -247,7 +247,7 @@ def build(p):
     w, d = LEVELS[p.level][:2]
     if p.show_all:           # the chosen crop in all five stages
         step = w + 2.2
-        b.box((0, 0, -.06), (step * 5 + 1, d + 5, .1), grass)
+        b.box((0, 0, -.06), (step * 5 + 1, d + 5, .1), grass, name="Ground")
         for s, text in enumerate(STAGES):
             x = (s - 2) * step
             label(b, text, x, -d / 2 - 1.4)
@@ -255,7 +255,7 @@ def build(p):
                 plot(b, p.crop, s, p.level)
         far = step * 5.3
     else:
-        b.box((0, 0, -.06), (w + 5, d + 4, .1), grass)
+        b.box((0, 0, -.06), (w + 5, d + 4, .1), grass, name="Ground")
         plot(b, p.crop, int(p.stage), p.level)
         if p.level != "1":
             with mc.moved(b, w / 2 + 1.3, -.3):

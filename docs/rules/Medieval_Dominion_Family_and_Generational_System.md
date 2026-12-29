@@ -63,7 +63,6 @@ var mother_id: int = -1
 var children_ids: Array[int] = []
 
 var household_id: int = -1
-var family_wealth: float = 0.0
 var family_traits: Dictionary = {}
 var living_standard: float = 0.0
 var family_satisfaction: float = 0.0
@@ -104,11 +103,11 @@ A person's wealth, job, skill level, or current satisfaction must not be treated
 
 ### 3.2 Example genetic attributes
 
-- Strength potential
-- Stamina potential
-- Health potential
-- Learning potential
-- Physical resilience
+- Strength
+- Speed
+- Technical aptitude
+- Intellect (also learning potential)
+- Resilience (stamina, health and physical resilience)
 
 These values describe potential, not guaranteed performance. Actual performance is also affected by health, nutrition, age, training, working conditions, and equipment.
 
@@ -122,7 +121,7 @@ These values describe potential, not guaranteed performance. Actual performance 
 - Curiosity
 - Religious inclination
 
-Traits should use a normalized range, such as `0.0` to `1.0`, unless a later balancing pass selects another scale.
+Traits are integers from 0 to 100. Personality traits are added after the MVP.
 
 ### 3.4 Skills
 
@@ -207,7 +206,7 @@ base_value = (mother_value * mother_weight)
 inherited_value = base_value + genetic_variation
 ```
 
-For the initial model, use equal parental weights unless a specific trait definition requires a different documented rule.
+For born-with attributes, use the formula in the Society System (section 3).
 
 Clamp the result to the valid range for that trait.
 
@@ -441,6 +440,8 @@ For the initial equal-share model:
 ```text
 share_per_heir = distributable_estate / eligible_heir_count
 ```
+
+A surviving partner keeps the home and money; this division happens after both partners have died. Amounts are integer hundredths of a coin.
 
 If an asset cannot be divided physically, the system may:
 

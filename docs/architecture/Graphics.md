@@ -41,7 +41,7 @@ unit ownership, combat outcomes, economy, or other game rules.
   Game engine              Godot 4
   Asset authoring          Blender
   Interchange format       glTF 2.0 / GLB
-  Primary renderer         Forward+ on supported desktop hardware
+  Primary renderer         GL Compatibility (validated baseline)
   Graphics presets         Low, Medium, High, Ultra
   Camera                   Existing isometric gameplay camera
   World                    Large procedural regional maps
@@ -52,9 +52,12 @@ unit ownership, combat outcomes, economy, or other game rules.
   Performance              Profile representative gameplay scenes
 
 Renderer selection must be validated against the project's minimum
-supported hardware and target operating systems. If a target device
-cannot use Forward+, define a compatible fallback renderer and test
-material and feature differences rather than assuming identical output.
+supported hardware and target operating systems. The live project runs
+GL Compatibility (Godot 4.8) on GTX 950M-class hardware; it is the
+validated baseline for all Low--Ultra presets. Forward+ is a deferred
+optional upgrade gated by hardware profiling and is not a runtime
+preset switch. Full rationale and revisit triggers:
+`docs/Renderer_Choice_GLCompatibility_vs_ForwardPlus.md`.
 
 ## 3. Division of Responsibilities
 
@@ -91,6 +94,9 @@ Godot is responsible for:
 -   Character animation playback and equipment attachment.
 -   Particles, fire, smoke, dust, impacts, and other effects.
 -   Graphics settings, quality presets, and performance monitoring.
+
+The full split and hand-off contract are in
+`Medieval_Dominion_Design_Decisions.md`, section 2.
 
 ## 4. Blender-to-Godot Asset Pipeline
 
@@ -394,7 +400,7 @@ Core features:
 -   Carefully configured shadow maps.
 -   Ambient occlusion where useful.
 -   Local lights for torches, fires, and interiors.
--   Optional volumetric fog for supported quality levels.
+-   Depth fog (GL Compatibility has no volumetric fog).
 -   Exposure and color management.
 
 Use baked lighting for suitable static scenes or interiors when it
@@ -519,7 +525,7 @@ tuned through profiling on representative hardware.
   Ambient        Off / low      Low            High           High
   occlusion                                                   
 
-  Volumetric fog Off            Off / low      Optional       Optional high
+  Depth fog      Low            Medium         High           High
 
   Water quality  Low            Medium         High           High
 
@@ -550,7 +556,7 @@ Players should be able to change:
 -   Vegetation density.
 -   Effects and particle quality.
 -   Ambient occlusion.
--   Volumetric fog.
+-   Fog quality.
 -   Water quality.
 -   Anti-aliasing, where supported.
 

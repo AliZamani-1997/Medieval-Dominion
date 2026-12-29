@@ -1131,7 +1131,7 @@ The game needs both daily routines and the existing seasonal economy.
 - **Seasonal:** household budgeting, reserve checks, taxes, wages, debt, satisfaction, skills, literacy, aging, births, and deaths.
 - **Annual:** long-term statistics, major price trends, population and infrastructure review.
 
-The exact relationship between game minutes, days, seasons, and years must be configurable. The existing Society System's age-per-season rule is a prototype assumption and should be revisited when the calendar is finalized.
+One season is 180 s at 1× speed and shows one representative day. Age advances one year per season. Daily routines are visual; consumption and needs settle once at season end. See `Medieval_Dominion_Design_Decisions.md`.
 
 ### 17.2 Daily cycle
 
@@ -1160,7 +1160,7 @@ Retain the existing seasonal order as the accounting checkpoint:
 8. Update market prices and seasonal production expectations.
 9. Record the settlement-wide economic report.
 
-Daily consumption must not be charged again during the seasonal settlement step. The seasonal checkpoint aggregates and reconciles daily transactions.
+Consumption is charged only in the seasonal settlement step. Daily meals and packed food are visual.
 
 ---
 

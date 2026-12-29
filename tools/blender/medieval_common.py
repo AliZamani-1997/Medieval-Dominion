@@ -12,15 +12,11 @@ try:
 except ImportError:                         # opened in the Text Editor
     house = bpy.data.texts["medieval_house.py"].as_module()
 
-PREFIXES = ("MedievalHouse", "MedievalSawmill", "MedievalStonecutter", "MedievalFarm", "MedievalResource")
 
 
 def clear_all():
-    """Remove every generated building, so they never overlap."""
-    for col in [c for c in bpy.data.collections if c.name.startswith(PREFIXES)]:
-        for obj in list(col.objects):
-            bpy.data.objects.remove(obj, do_unlink=True)
-        bpy.data.collections.remove(col)
+    """Remove every generated object, so builds never overlap."""
+    house.clear_houses()
 
 
 @contextmanager

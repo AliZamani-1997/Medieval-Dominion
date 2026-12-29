@@ -40,6 +40,7 @@ Characters age **one year per season**. With a 3-minute season, a newborn become
 | Speed | Born with it | Walking, farming, woodcutting, guarding |
 | Technical aptitude | Born with it | Building, milling, smithing |
 | Intellect | Born with it | How fast they learn |
+| Resilience | Born with it | Health, stamina, resisting illness |
 | Literacy | School and home | Teaching, healing, trade, priesthood |
 | Knowledge | School and work | Farming, healing, teaching |
 | Religiousness | Upbringing and church | Priesthood, satisfaction, patience with taxes |
@@ -47,7 +48,7 @@ Characters age **one year per season**. With a 3-minute season, a newborn become
 
 Religiousness is a **trade-off**, not a "higher is better" stat. A devout person (70+) makes a good priest and minds taxes half as much, but loses 5% output to holy days and is unhappy without a church.
 
-Each person also has a name, sex, age, parents, partner, household and job. Sex does not restrict jobs or change attribute rolls. Pregnancy lasts one season and halves that woman's output for it.
+Each person also has a name, sex, age, parents, partner, household and job. Sex does not restrict jobs; it only shifts two averages (males +5 strength, females +5 religiousness). Pregnancy lasts one season and halves that woman's output for it.
 
 ## 3. Inheritance
 
@@ -55,7 +56,7 @@ Traits pass down in different ways, as they do in real families.
 
 ### Nature: rolled at birth
 
-Strength, Speed, Technical aptitude and Intellect:
+Strength, Speed, Technical aptitude, Intellect and Resilience (then the sex offset for Strength):
 
 ```text
 mix   = a random blend of the father's and mother's values
@@ -73,19 +74,19 @@ child = 50 + 0.9 × (mix − 50) + noise      (noise: mean 0, sd 10; clamp 1–1
 
 ### Upbringing: beliefs
 
-A child's Religiousness starts at the parents' average ±10, then drifts with church attendance and events.
+A child's Religiousness starts at 0.6 × the same-sex parent + 0.4 × the other, ±10, plus 5 for girls, then drifts with church attendance and events.
 
 ### Wealth
 
-A surviving partner keeps the family's money. When both are gone, debts are paid from savings and the children split the rest. Heirs never inherit more debt than money. With no heirs, the money goes to the treasury.
+A surviving partner keeps the family's money. When both are gone, debts are paid from the estate and all children split the rest equally; minors' shares are held for their support. Heirs never inherit more debt than money. With no heirs, the money goes to the treasury.
 
 ## 4. Families
 
-- **Forming a household:** two adults who are not close relatives, plus a free house (capacity 5).
+- **Forming a household:** two adults who are not close relatives, plus a free house (capacity 5, 6 or 8 by house level). The player proposes; a couple refuses only for close kin, age under 18, or a Religiousness gap over 70. At most 6 births per couple.
 - **Births:** each season there is a 15% chance of pregnancy if the woman is 18–40, the house has room, a season of food is stored and satisfaction is at least 40. That is about three children for a couple who start young.
 - **Grown children** stay at home, adding their income to the family, until you give them a house. They leave with 20% of the family savings. Crowding lowers satisfaction, so housing pressure arrives naturally.
 - **Compatibility:** you choose the match, but a Religiousness gap over 50 costs the home satisfaction.
-- **Death:** from age 55 the chance per season is (age − 54)%. Hunger, cold and illness raise it; a healer lowers it. Orphans move in with relatives, otherwise the treasury supports them.
+- **Death:** from age 55 the chance per season is (age − 54)%. Hunger, cold and illness raise it; a healer lowers it. Orphans stay in the family home with a relative as guardian, else the government; the treasury covers only what their assets cannot.
 
 ### Relatives and newcomers
 
@@ -287,7 +288,7 @@ enum Sex { MALE, FEMALE }
 var id: int
 var sex: Sex
 var age: int
-var attributes := {}   # "strength", "speed", "technical", "intellect",
+var attributes := {}   # "strength", "speed", "technical", "intellect", "resilience",
                        # "literacy", "knowledge", "religiousness"
 var skills := {}       # job id -> 0..100
 var job_id: StringName
@@ -318,7 +319,7 @@ extends Resource
 class_name SocietyRules
 extends RefCounted
 
-const BORN_WITH := ["strength", "speed", "technical", "intellect"]
+const BORN_WITH := ["strength", "speed", "technical", "intellect", "resilience"]
 
 static func inherit(father: PersonData, mother: PersonData,
         rng: RandomNumberGenerator) -> Dictionary:

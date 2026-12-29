@@ -28,7 +28,9 @@ class Builder:
 
     # ------------------------------------------------------------ materials
     def mat(self, name, color, rough=.8, metal=0.0, bump=0.0, scale=8, glow=0.0):
-        full = "MH_%s_%02x%02x%02x_%d" % (name, *(int(c * 255) for c in color), glow)
+        full = "MH_%s_%02x%02x%02x_%d_%d_%d_%d_%d" % (
+            name, *(int(c * 255) for c in color), glow,
+            round(rough * 100), round(metal * 100), round(bump * 100), round(scale))
         m = bpy.data.materials.get(full)
         if m:
             return m
@@ -54,6 +56,8 @@ class Builder:
             links.new(tex.outputs["Fac"], node.inputs["Height"])
             links.new(node.outputs["Normal"], bsdf.inputs["Normal"])
         m.diffuse_color = (*color, 1)
+        if bump:                      # exported as glTF extras, rebuilt in Godot
+            m["surface_bump"], m["surface_scale"] = float(bump), float(scale)
         return m
 
     def shade(self, color, amount=.18):
@@ -408,8 +412,13 @@ LEVELS = {"1": level_1, "2": level_2, "3": level_3}
 
 
 # ---------------------------------------------------------------- scene
+PREFIXES = ("MedievalHouse", "MedievalSawmill", "MedievalStonecutter",
+            "MedievalFarm", "MedievalResource", "MedievalCharacter")
+
+
 def clear_houses():
-    for col in [c for c in bpy.data.collections if c.name.startswith(COLLECTION)]:
+    """Remove everything any medieval_*.py generator has built."""
+    for col in [c for c in bpy.data.collections if c.name.startswith(PREFIXES)]:
         for obj in list(col.objects):
             data = obj.data
             bpy.data.objects.remove(obj, do_unlink=True)
@@ -420,6 +429,10 @@ def clear_houses():
                     bpy.data.cameras.remove(data)
                 elif isinstance(data, bpy.types.Light):
                     bpy.data.lights.remove(data)
+                elif isinstance(data, bpy.types.Curve):
+                    bpy.data.curves.remove(data)
+                elif isinstance(data, bpy.types.Armature):
+                    bpy.data.armatures.remove(data)
         bpy.data.collections.remove(col)
 
 

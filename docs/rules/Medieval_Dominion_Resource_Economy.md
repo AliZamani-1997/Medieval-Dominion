@@ -463,7 +463,7 @@ enum ResourceCategory {
 @export var is_tradeable: bool = true
 @export var is_perishable: bool = false
 
-@export var base_price: float = 1.0
+@export var base_price: int = 100   # hundredths of a coin
 @export var storage_size: float = 1.0
 ```
 

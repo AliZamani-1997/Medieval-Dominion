@@ -229,8 +229,8 @@ enum SexMode {
 @export var animal_scene: PackedScene
 
 @export var sex_mode: SexMode = SexMode.MALE_FEMALE
-@export var maturity_age_days: float
-@export var expected_lifespan_days: float
+@export var maturity_age_seasons: float    # 1 season = 1 year of age
+@export var expected_lifespan_seasons: float
 
 @export var habitat_profile: Resource
 @export var diet_profile: Resource
