@@ -27,7 +27,8 @@ venv/
 /build/
 /dist/
 
-# Editor and OS files
+# Editor, OS and WorkBuddy artifact files
+*.miora
 .vscode/
 .idea/
 .DS_Store
