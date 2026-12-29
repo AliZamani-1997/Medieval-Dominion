@@ -4,6 +4,7 @@ Headless GDScript rule checks (run with `--headless --script`).
 
 ## Contents
 
+- `run_all.gd` — headless runner (S0): runs every suite below in its own Godot process, prints one `SUITE` line per suite and a `SUMMARY` line, exits 1 if any suite fails.
 - `test_society.gd` — M01 Society checks: woodcutter formula example, founder setup, job assignment/fit, first-year table (436 coins from trader, treasury +44.4), season-loop invariants (currency, stocks, trader limits, ledger, partner age, single job). 315 checks.
 - `test_family.gd` — M02 family checks: aging and skill growth, conception conditions, birth and religiousness formula, partnership rules (age, kin, religiousness gap), equal inheritance and orphan guardians, loans and repayment, 110-season three-generation run with the family invariants, JSON save/load round-trip. 100 checks.
 - `test_economy.gd` — M03 closed living economy checks: currency conservation and external trade, market stock requirement, clothing slots and equip rules, tool custody and efficiency, goods transfers, wear and repair, daily schedule and single seasonal consumption, purchase priority, living-standard tiers, satisfaction from conditions, JSON save/load of items. 90 checks.
@@ -15,6 +16,14 @@ Headless GDScript rule checks (run with `--headless --script`).
 - `test_challenges.gd` — M05 Challenge System checks: definitions/categories/responses, simulation detection (food shortage, severe winter, tool shortage, low satisfaction, predator threat), dynamic severity and automatic resolution, random-event eligibility/cooldowns/concurrency, responses through the treasury ledger (paid once, insufficient funds, unknown responses), dependency chains with cycle guard and max depth, configurable failure categories with grace periods, recovery and no-game-over mode, difficulty profile, deterministic replay and idempotent save/load. 85 checks.
 
 ## Run
+
+All suites at once (about 20 s):
+
+```
+godot --headless --path . --script res://tests/run_all.gd
+```
+
+One suite at a time:
 
 ```
 godot --headless --path . --script res://tests/test_society.gd
