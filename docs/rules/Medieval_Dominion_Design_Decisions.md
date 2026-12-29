@@ -8,7 +8,8 @@
 |---|---|
 | Time | 1 season = 180 s at 1× = one visible "representative day". People and animals age 1 year per season |
 | Daily routine | Visual only: breakfast 20 s, travel and morning work 60 s, meal 20 s, work 40 s, home 20 s, sleep 20 s |
-| Accounting | Food, fuel, wages, tax and needs settle once, at season end. Packed food is a visual prop, not a second transaction |
+| Accounting | A season's ration is consumed exactly once. At first this happens at season end. With personal inventories, it leaves household stock at the start of the representative day and is eaten at that day's meals (packed food included); season end does not charge it again. Wages, tax, fees and satisfaction settle at season end |
+| Goals and failure | 20 and 50 people are optional milestones. Failure conditions, including an empty village, are configurable |
 | Attributes | Integers 0–100 everywhere |
 | Born with | Strength, speed, technical, intellect, resilience (covers stamina, health and physical resilience). Learning potential = intellect |
 | Learned or cultural | Literacy, knowledge, job skills, religiousness. Personality traits come after the MVP |

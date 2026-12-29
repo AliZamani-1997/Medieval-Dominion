@@ -255,7 +255,7 @@ The player can pause and act at any time.
 
 **Events** (once the basics work): good or bad harvest, illness, house fire, bandit raid (where guards matter), festival, a trader offering a special price.
 
-**Goals:** reach 20 people, then 50. The game is lost if the village empties. When the military arrives (Milestone 04), soldiers come from this same population, so recruiting your best woodcutter costs you their wood.
+**Optional goals:** reach 20 people, then 50. Failure conditions, including an empty village, are configurable. When the military arrives (Milestone 04), soldiers come from this same population, so recruiting your best woodcutter costs you their wood.
 
 ## 10. Implementation in Godot 4
 
