@@ -1,0 +1,26 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dc24nfkhkiovm"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_nl5ve"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_sxdog"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_nl5ve")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_tile"
+cull_mode = 2
+albedo_color = Color(0.5868242, 0.26154345, 0.19089486, 1)
+roughness = 0.8
+normal_enabled = true
+normal_scale = 0.9
+normal_texture = SubResource("NoiseTexture2D_sxdog")
+uv1_scale = Vector3(3.125, 3.125, 3.125)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 0.9,
+"surface_scale": 25.0
+}

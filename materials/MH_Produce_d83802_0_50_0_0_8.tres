@@ -1,7 +1,0 @@
-[gd_resource type="StandardMaterial3D" format=3 uid="uid://so2m6f5yq8h0"]
-
-[resource]
-resource_name = "MH_Produce_d83802_0_50_0_0_8"
-cull_mode = 2
-albedo_color = Color(0.9309246, 0.50638646, 0.09985284, 1)
-roughness = 0.5

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b0am2s8isf0tt"]
+
+[resource]
+resource_name = "MH_Young_335b07_0_50_0_0_8"
+cull_mode = 2
+albedo_color = Color(0.48452926, 0.6342527, 0.18974829, 1)
+roughness = 0.5

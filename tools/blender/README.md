@@ -1,0 +1,26 @@
+# tools/blender
+
+Blender Python generators for every 3D item in Medieval Dominion, plus the batch GLB export.
+
+## Contents
+
+- `medieval_export.py` — batch export to GLB: buildings (`BLD_*`), single crop plants (`VEG_Crop_*`); optional `--fields` for whole farm fields. Merges same-base materials, decimates buildings to triangle budgets.
+- `medieval_common.py` — shared `Builder` helpers, `clear_all`, timber/iron helpers, building registration.
+- `medieval_house.py` — house levels 1–3, roofs, `Builder` core (materials, walls, roofs, doors, windows).
+- `medieval_farm.py` — farm fields, crops (7), growth stages (5), levels (3).
+- `medieval_sawmill.py` — sawmill building levels 1–3.
+- `medieval_stonecutter.py` — stonecutter building levels 1–3.
+- `medieval_resource.py` — shared resource generator core (Full / Half used / Depleted) and GLB export.
+- `medieval_gold_mine.py`, `medieval_iron_mine.py`, `medieval_stone_mine.py` — ore mines and quarry.
+- `medieval_raw_materials.py` — clay pit, reed bed, coal mine.
+- `medieval_tree.py` — tree species, growth levels, chopping states, wind animation, GLB export.
+- `medieval_food_plants.py` — berry bushes, mushrooms, fruit trees, herbs.
+- `medieval_character.py` — rigged character creator with clothing and weapons.
+- `medieval_villagers.py` — villager characters.
+- `medieval_animals.py` — 18 skinned, animated animal species with GLB export.
+- `medieval_terrain.py` — preview world (terrain, roads, forest, village sites, animals).
+
+## Conventions
+
+- See the `medieval-blender-assets` skill: reuse existing generators, keep category layout (`characters/`, `buildings/`, `natural_resources/`, `world/`, `pipeline/`, `wanted/`), and request missing items through `wanted/<item>.md`.
+- Asset names follow `medieval-naming-conventions` (`BLD_<Type>_L<level>`, `VEG_Crop_<Crop>_S<stage>`).
