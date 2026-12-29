@@ -71,6 +71,16 @@ const WORK_KNOWLEDGE_GAIN := 1.0
 const CHURCH_MIN_AGE := 6
 const CHURCH_RELIGIOUSNESS_GAIN := 1.0
 
+# S7 representative day (Closed Living Economy §6.3, §6.4; Design Decisions §1): the season's
+# food ration leaves household stock at day start and is eaten at three meals.
+const MEAL_SHARES: Dictionary = {"BREAKFAST": 0.4, "MIDDAY_MEAL": 0.3, "HOME": 0.3}
+const PACKED_MEAL_SHARE := 0.3
+# S7 spoilage: stored food above the household storage spoils at season end (recorded loss).
+const FOOD_STORAGE_BASE := 60.0
+const FOOD_STORAGE_PER_HOUSE_LEVEL := 30.0
+const FOOD_STORAGE_CHEST_BONUS := 20.0
+const FOOD_SPOILAGE_RATE := 0.10
+
 # Family and household rules (Society System §4, §8; Family System §7, §10)
 const ADULT_AGE := 18
 const MIN_WORK_AGE := 14
@@ -113,6 +123,9 @@ var newcomer_counter: int = 0
 var has_church: bool = false
 var has_school: bool = false
 var has_healer: bool = false
+var day_label: String = ""         # "%d %s" of the representative day whose ration is allocated
+var day_food: Dictionary = {}      # household id -> {"need": float, "taken": float}
+var spoilage_records: Array[Dictionary] = []
 var last_summary: Dictionary = {}
 var _last_year: int = -1
 ## Optional MilitaryManager attached for service effects (M04); null keeps M01-M03 behaviour.
@@ -142,6 +155,9 @@ func setup(seed_value: int = 1, with_starting_stock: bool = true) -> void:
 	has_church = false
 	has_school = false
 	has_healer = false
+	day_label = ""
+	day_food.clear()
+	spoilage_records.clear()
 	last_summary = {}
 	_last_year = -1
 	treasury = Treasury.new()
@@ -559,6 +575,7 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		"bought": 0,
 		"repairs": 0,
 		"food_eaten": 0.0,
+		"food_spoiled": 0.0,
 		"wood_burned": 0.0,
 	}
 	var extracted: Dictionary = {}    # household id -> {good: units}
@@ -589,17 +606,18 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		extracted[household.id] = ex
 		summary["production"][good] = float(summary["production"].get(good, 0.0)) + amount
 
-	# 2. Consumption: 10 food per adult, 5 per child; 1 firewood per house, 5 in winter.
+	# 2. Consumption: the representative day's food ration left household stock at day start
+	# (begin_season) and was eaten at its meals; if the day never ran, allocate it now.
+	# Either way the ration is counted exactly once here; firewood burns at settlement.
+	var label := "%d %s" % [year, season_name]
+	if day_label != label:
+		begin_season(season_name, year)
 	for household in households.values():
-		var food_need := food_need_of(household)
 		var wood_need := FIREWOOD_WINTER if season_name == "WINTER" else FIREWOOD_PER_SEASON
-		var food_used := minf(float(household.stock.get("food", 0.0)), food_need)
-		household.stock["food"] = float(household.stock.get("food", 0.0)) - food_used
-		summary["food_eaten"] = float(summary["food_eaten"]) + food_used
 		var wood_used := minf(float(household.stock.get("wood", 0.0)), wood_need)
 		household.stock["wood"] = float(household.stock.get("wood", 0.0)) - wood_used
 		summary["wood_burned"] = float(summary["wood_burned"]) + wood_used
-		var food_short := food_need - food_used
+		var food_short := _finish_day(household, summary)
 		var wood_short := wood_need - wood_used
 		shortages[household.id] = {"food": food_short > 0.0001, "wood": wood_short > 0.0001}
 		var sf: Dictionary = {}
@@ -608,6 +626,8 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		if wood_short > 0.0001:
 			sf["wood"] = wood_short
 		shortfall[household.id] = sf
+	day_label = ""
+	day_food.clear()
 
 	# 3. Sales of surplus above the household reserve, sales tax and resource fees.
 	for household in households.values():
@@ -675,6 +695,9 @@ func process_season(season_name: String, year: int) -> Dictionary:
 			if float(bought["units"]) > 0.0:
 				household.stock[good] = float(household.stock.get(good, 0.0)) + float(bought["units"])
 				summary["purchases"][good] = float(summary["purchases"].get(good, 0.0)) + float(bought["units"])
+
+	# 4a. Stored food above the household storage capacity spoils (recorded loss).
+	_apply_spoilage(season_name, year, summary)
 
 	# 4b. Durable goods: wear, household purchases in priority order, repairs, living standards.
 	_wear_items(summary)
@@ -1467,9 +1490,110 @@ func _update_living_standard(season_name: String) -> void:
 		household.living_standard = compute_living_standard(household, season_name)
 
 
+func begin_season(season_name: String, year: int) -> bool:
+	## Start of the representative day (Design Decisions §1, Closed Living Economy §6.3/§6.4):
+	## the season's food ration leaves household stock once and is allocated to each person.
+	## Workers carry the midday share as packed food; meals eat the ration during the day and
+	## the season settlement only finishes what was not eaten, so it is never charged twice.
+	var label := "%d %s" % [year, season_name]
+	if day_label == label:
+		return false
+	day_label = label
+	day_food.clear()
+	current_phase = ""
+	for household in households.values():
+		var need := food_need_of(household)
+		var stock := float(household.stock.get("food", 0.0))
+		var taken := minf(stock, need)
+		household.stock["food"] = stock - taken
+		day_food[household.id] = {"need": need, "taken": taken}
+		var share := 1.0 if need <= 0.0001 else taken / need
+		for member_id in household.member_ids:
+			var person: PersonData = persons.get(member_id)
+			if person == null or not person.alive:
+				continue
+			var ration := (FOOD_PER_ADULT if person.is_adult() else FOOD_PER_CHILD) * share
+			person.daily_ration = ration
+			person.meals_eaten = 0.0
+			person.packed_food = ration * PACKED_MEAL_SHARE if _works_away(person) else 0.0
+	state_changed.emit()
+	return true
+
+
+func _works_away(person: PersonData) -> bool:
+	## Workers (including 14-17 apprentices) eat their midday meal away from home.
+	return person.age >= MIN_WORK_AGE and person.job_id != &"" and jobs.has(person.job_id)
+
+
+func _serve_meal(phase_name: String) -> void:
+	## Eats the meal of a daily phase from each person's allocated ration. The midday meal of
+	## workers comes out of their packed food; household stock is not touched here.
+	if not MEAL_SHARES.has(phase_name):
+		return
+	var share := float(MEAL_SHARES[phase_name])
+	for person in persons.values():
+		if not person.alive or person.departed or float(person.daily_ration) <= 0.0:
+			continue
+		var ration: float = float(person.daily_ration)
+		var left: float = ration - float(person.meals_eaten)
+		if left <= 0.0001:
+			continue
+		var amount: float = minf(ration * share, left)
+		if phase_name == "MIDDAY_MEAL" and float(person.packed_food) > 0.0:
+			person.packed_food = maxf(0.0, float(person.packed_food) - minf(amount, float(person.packed_food)))
+		person.meals_eaten = float(person.meals_eaten) + amount
+
+
+func _finish_day(household: HouseholdData, summary: Dictionary) -> float:
+	## End of the representative day: eat whatever the meals left over and return the
+	## household's food shortfall (need minus what the day's ration could take) for satisfaction.
+	for member_id in household.member_ids:
+		var person: PersonData = persons.get(member_id)
+		if person == null or not person.alive:
+			continue
+		person.meals_eaten = person.daily_ration
+		person.daily_ration = 0.0
+		person.packed_food = 0.0
+	var info: Dictionary = day_food.get(household.id, {})
+	var need := float(info.get("need", 0.0))
+	var taken := float(info.get("taken", 0.0))
+	summary["food_eaten"] = float(summary["food_eaten"]) + taken
+	return maxf(0.0, need - taken)
+
+
+func food_storage_capacity(household: HouseholdData) -> float:
+	## Food kept above this spoils at season end: base + bigger houses + a storage chest.
+	var capacity := FOOD_STORAGE_BASE + FOOD_STORAGE_PER_HOUSE_LEVEL * float(maxi(household.house_level - 1, 0))
+	if household_has_item(household.id, &"furniture_chest"):
+		capacity += FOOD_STORAGE_CHEST_BONUS
+	return capacity
+
+
+func _apply_spoilage(season_name: String, year: int, summary: Dictionary) -> void:
+	## Stored food above the household storage spoils by FOOD_SPOILAGE_RATE, removed through a
+	## recorded loss (Closed Living Economy §6.6, §23.5 scenario 9).
+	for household in households.values():
+		var food := float(household.stock.get("food", 0.0))
+		var excess := food - food_storage_capacity(household)
+		if excess <= 0.0001:
+			continue
+		var spoiled := excess * FOOD_SPOILAGE_RATE
+		if spoiled <= 0.0001:
+			continue
+		household.stock["food"] = food - spoiled
+		summary["food_spoiled"] = float(summary["food_spoiled"]) + spoiled
+		spoilage_records.append({
+			"season": "%d %s" % [year, season_name], "household_id": household.id,
+			"good": "food", "amount": spoiled,
+		})
+	if spoilage_records.size() > 200:
+		spoilage_records = spoilage_records.slice(spoilage_records.size() - 200)
+
+
 func set_schedule_time(season_seconds: float) -> void:
-	## Visual daily routine: updates each person's activity state from the day clock.
-	## Never changes stocks or money (consumption settles once at season end).
+	## Representative day clock: updates each person's activity and serves the day's meals
+	## (breakfast, packed midday meal, evening meal at home) from the ration allocated by
+	## begin_season. Household stock and money are never touched here.
 	var phase := DailySchedule.phase_at(season_seconds)
 	var phase_name := str(phase["name"])
 	if phase_name == current_phase:
@@ -1478,6 +1602,7 @@ func set_schedule_time(season_seconds: float) -> void:
 	for person in persons.values():
 		if person.alive and not person.departed:
 			person.current_activity = DailySchedule.activity_for(person, season_seconds)
+	_serve_meal(phase_name)
 	state_changed.emit()
 
 
@@ -1506,6 +1631,8 @@ func to_dict() -> Dictionary:
 			"clothing_slots": person.clothing_slots.duplicate(),
 			"tool_instance_id": person.tool_instance_id,
 			"packed_food": person.packed_food,
+			"daily_ration": person.daily_ration,
+			"meals_eaten": person.meals_eaten,
 		})
 	var household_list: Array = []
 	for household in households.values():
@@ -1547,6 +1674,9 @@ func to_dict() -> Dictionary:
 		"items": item_list,
 		"next_item_id": next_item_id,
 		"current_phase": current_phase,
+		"day_label": day_label,
+		"day_food": day_food.duplicate(true),
+		"spoilage_records": spoilage_records.duplicate(true),
 		"vacant_houses": vacant_houses.duplicate(),
 		"closed_household_ids": closed_household_ids.duplicate(),
 		"next_person_id": next_person_id,
@@ -1602,6 +1732,8 @@ func from_dict(data: Dictionary) -> void:
 		person.clothing_slots = slots
 		person.tool_instance_id = int(raw.get("tool_instance_id", -1))
 		person.packed_food = float(raw.get("packed_food", 0.0))
+		person.daily_ration = float(raw.get("daily_ration", 0.0))
+		person.meals_eaten = float(raw.get("meals_eaten", 0.0))
 		persons[person.id] = person
 	for raw in data.get("households", []):
 		var household := HouseholdData.new()
@@ -1639,6 +1771,19 @@ func from_dict(data: Dictionary) -> void:
 		items[inst.instance_id] = inst
 	next_item_id = int(data.get("next_item_id", 1))
 	current_phase = str(data.get("current_phase", ""))
+	day_label = str(data.get("day_label", ""))
+	day_food.clear()
+	for key in data.get("day_food", {}):
+		var day_raw: Dictionary = data["day_food"][key]
+		day_food[int(key)] = {"need": float(day_raw.get("need", 0.0)), "taken": float(day_raw.get("taken", 0.0))}
+	spoilage_records.clear()
+	for raw_record in data.get("spoilage_records", []):
+		spoilage_records.append({
+			"season": str(raw_record.get("season", "")),
+			"household_id": int(raw_record.get("household_id", 0)),
+			"good": str(raw_record.get("good", "food")),
+			"amount": float(raw_record.get("amount", 0.0)),
+		})
 	for key in data.get("families", {}):
 		var family_raw: Dictionary = data["families"][key]
 		families[int(key)] = {"id": int(family_raw.get("id", int(key))), "name": str(family_raw.get("name", ""))}

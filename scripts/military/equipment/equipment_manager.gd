@@ -1126,6 +1126,34 @@ func purchase_for_household(household_id: int, definition_id: StringName) -> int
 	return add_instance(definition_id, OWNER_HOUSEHOLD, household_id, PURCHASED_QUALITY, 1.0)
 
 
+func sell_instance_to_household(instance_id: int, household_id: int) -> Dictionary:
+	## Government sells a stored workshop item to a household at its market value (Closed
+	## Living Economy §23.5 scenario 6: workshop buys inputs, produces tools, sells to a
+	## household). Internal transfer: the same instance changes owner, no item is created.
+	var inst: EquipmentInstance = instances.get(instance_id)
+	if inst == null or not inst.is_active():
+		return {"ok": false, "reason": "unknown item", "price": 0}
+	if inst.owner_type != OWNER_GOVERNMENT or inst.item_status != EquipmentInstance.IN_STORAGE \
+			or inst.custodian_person_id != -1:
+		return {"ok": false, "reason": "item is not in the government store", "price": 0}
+	var definition: EquipmentDefinition = definitions.get(inst.definition_id)
+	if definition == null or definition.base_market_value <= 0:
+		return {"ok": false, "reason": "item has no market value", "price": 0}
+	if household_id <= 0 or treasury == null:
+		return {"ok": false, "reason": "unknown household", "price": 0}
+	var account := "house_%d" % household_id
+	var price := definition.base_market_value
+	if treasury.balance(account) < price:
+		return {"ok": false, "reason": "household cannot afford it", "price": price}
+	if not treasury.transfer(account, "treasury", price, "equipment_sale"):
+		return {"ok": false, "reason": "payment failed", "price": price}
+	inst.owner_type = OWNER_HOUSEHOLD
+	inst.owner_id = household_id
+	inst.inventory_id = _storage_location(OWNER_HOUSEHOLD, household_id)
+	state_changed.emit()
+	return {"ok": true, "reason": "", "price": price}
+
+
 # ------------------------------------------------------------------ invariant check
 
 func invariant_violations() -> Array[String]:

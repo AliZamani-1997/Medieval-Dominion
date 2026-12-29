@@ -13,7 +13,7 @@ Military Equipment System (Military Equipment Production §1–§15).
 - `production_job.gd` — `ProductionJob`: status, progress, workers, batch, single-output guard.
 - `repair_order.gd` — `RepairOrder`: status, materials, cost, duration, applied guard.
 - `salvage_recipe.gd` — `SalvageRecipe` (`Resource`): material outputs per definition.
-- `equipment_manager.gd` — `EquipmentManager` (`RefCounted`): definitions/instances registry, loadouts/templates, government store, production, durability, repair, recovery registry, salvage, citizen purchase, invariant check, save/load.
+- `equipment_manager.gd` — `EquipmentManager` (`RefCounted`): definitions/instances registry, loadouts/templates, government store, production, durability, repair, recovery registry, salvage, citizen purchase from market stock, government-to-household sale of stored workshop items (`sell_instance_to_household`), invariant check, save/load.
 
 ## Conventions
 

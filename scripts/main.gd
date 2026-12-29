@@ -57,6 +57,7 @@ func _ready() -> void:
 	_spawn_village()
 	_spawn_plots()
 	society.setup(1, true)
+	society.begin_season(time_controller.season_name(), time_controller.year())
 	military = MilitaryManager.new()
 	military.name = "Military"
 	add_child(military)
@@ -327,6 +328,10 @@ func _on_season_changed(season_index: int, _year: int) -> void:
 	animals.process_season(ended_season, ended_year, summary)
 	weather.roll_for_season(ended_season, ended_year)
 	challenges.process_season(ended_season, ended_year, summary)
+	# The new season's representative day starts: its food ration leaves household stock once.
+	var next_season: String = TimeController.SEASONS[season_index % TimeController.SEASONS.size()]
+	var next_year := 1 + floori(season_index / float(TimeController.SEASONS.size()))
+	society.begin_season(next_season, next_year)
 	_decor.apply_weather()
 	_hud.show_message("Ended %d %s — treasury %s | pop %d | births %d, deaths %d | challenges %d" % [
 		ended_year, ended_season,

@@ -1,7 +1,7 @@
 # S6 — Satisfaction, services and first events
 
 **Date:** 2026-12-29
-**Status:** Completed — waiting for the owner's 30-minute first-playable playtest (gate)
+**Status:** Completed — owner moved on to S7 on 2026-12-29 (gate passed; playtest feedback still welcome)
 **Roadmap:** `docs/roadmap/New_Roadmap.md` S6 (Society §2, §8–9; Challenge §1–6, phases 1–2)
 
 ## Requested

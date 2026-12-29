@@ -2,7 +2,8 @@ class_name DailySchedule
 extends RefCounted
 ## Visual daily routine inside a 180 s season (Design Decisions §1, Closed Living Economy §17):
 ## breakfast 20 s, travel + morning work 60 s, meal 20 s, work 40 s, home 20 s, sleep 20 s.
-## Daily routines are visual only; consumption settles once at season end.
+## Activities are visual; the meal phases (BREAKFAST, MIDDAY_MEAL, HOME) eat the ration that
+## begin_season() allocated, so the season's food is consumed exactly once.
 
 const DAY_SECONDS := 180.0
 

@@ -28,8 +28,11 @@ var current_activity: StringName = &"IDLE"
 var clothing_slots: Dictionary = {}
 ## Tool instance carried for work (-1 = none).
 var tool_instance_id: int = -1
-## Visual packed food prop for the workday (not a second consumption transaction).
+## Food carried for the day (part of daily_ration, packed for workers who eat midday away).
 var packed_food: float = 0.0
+## Representative-day food: ration allocated for today's meals and how much is eaten so far.
+var daily_ration: float = 0.0
+var meals_eaten: float = 0.0
 
 
 func attr(key: String) -> float:

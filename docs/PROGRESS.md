@@ -4,26 +4,24 @@ Live status for `docs/roadmap/New_Roadmap.md` (S0–S14). Read this at the start
 
 ## Current stage
 
-**S6 — Satisfaction, services and first events: tasks done, waiting for the owner's 30-minute first-playable playtest (gate).**
-S0, S1 and S2 are done; S3, S4, S5, S9, S11, S12 already existed from M01–M05.
+**S7 — Household depth: done (gate: the 14 Closed Living Economy §23.5 scenarios pass in `tests/test_household_depth.gd`).**
+S0–S2, S6, S7 done; S3, S4, S5, S9, S11, S12 already existed from M01–M05. Next stage: **S8 — Production and living standards**.
 
 ## Finished stages and tasks
 
 - **S0 — Audit and baseline (done, owner-approved 2026-12-29)** — report `report/s0-audit/README.md`.
   - Inventory, toolchain, headless runner `tests/run_all.gd`, baseline main scene 18.34–18.79 ms (53–54.5 FPS), 1351–1354 draw calls, ~678.8k primitives, 92.4 MB static memory on GTX 950M; S1–S14 comparison with conflicts.
 - **S1 — Asset pipeline slice (done, owner approved by moving on 2026-12-29)** — report `report/s1-asset-pipeline/README.md`.
-  - Materials collapsed to 10 per building (was 10–24), `_LOD1.glb` proxies (25% triangles, 4 materials), 18 curated buildings replaced, 186 shared materials rebuilt.
-  - `StageBuilder.spawn_model` adds static collision box, `NavigationObstacle3D` and 80 m LOD1 switching to buildings.
-  - 30-building profile: draw calls 1391 → 658 (view 75), 914 → 436 (view 34); frame time flat; static memory +14.5 MB. `tests/test_assets.gd` (254 checks).
+  - Materials collapsed to 10 per building, `_LOD1.glb` proxies (25% triangles, 4 materials), 18 curated buildings replaced, 186 shared materials rebuilt; `StageBuilder.spawn_model` adds collision box, `NavigationObstacle3D` and 80 m LOD1 switching; 30-building profile draw calls 1391 → 658 (view 75), 914 → 436 (view 34); `tests/test_assets.gd` (254 checks).
 - **S2 — Foundations gate confirmed (2026-12-29)** — report `report/s2-foundations/README.md`.
-  - Central `EventBus` (`scripts/core/event_bus.gd`, shared instance, no autoload) wired to treasury, society and challenge events.
-  - `SaveManager.migrate()` migration hook (schema stays version 1; rejects newer/0/missing versions).
-  - `tests/test_foundations.gd` (47 checks): clock, IDs, seeded RNG, ledger conservation across 8 seasons, no negative village account, EventBus events, save → load → save identical (second cycle byte-identical).
-- **S6 — services, learning, goals (tasks done 2026-12-29, gate pending owner playtest)** — report `report/s6-services/README.md`.
-  - Public services school (150.00), church (120.00), healer (100.00): one-time treasury → trader payment through `open_service()`; satisfaction and death effects already wired.
-  - Learning: school literacy `5 + Intellect/20` and knowledge `+3` (ages 6–17, not apprenticed), home literacy `+2` with a literate adult, work knowledge `+1`, apprentice double job-skill gain, church religiousness drift `+1` from age 6.
-  - Goals 20 then 50 (`population_goal()`), HUD and society panel show the current goal; society panel services row with three new icons (65 total).
-  - `tests/test_services.gd` (44 checks); screenshot `screenshots/s6_services.png`.
+  - Central `EventBus` (`scripts/core/event_bus.gd`, shared instance, no autoload) wired to treasury, society and challenge events; `SaveManager.migrate()` hook (schema v1); `tests/test_foundations.gd` (47 checks: clock, IDs, seeded RNG, ledger conservation, save → load → save identical).
+- **S6 — Services, learning, goals (done, owner moved on to S7 2026-12-29)** — report `report/s6-services/README.md`.
+  - Services school 150.00 / church 120.00 / healer 100.00 through `open_service()`; school/home literacy, work knowledge, apprentice ×2 skill, church religiousness drift; goals 20 then 50; society panel services row (65 icons); `tests/test_services.gd` (44 checks).
+- **S7 — Household depth (done 2026-12-29)** — report `report/s7-household-depth/README.md`.
+  - Representative day: `begin_season()` takes the season's food ration out of household stock once and allocates it per person (workers pack 30% as `packed_food`); meal phases (breakfast 40%, midday 30%, evening 30%) eat it during the day; `process_season()` only finishes uneaten rations, so food is never charged twice; partial rations on shortage; save/load keeps mid-day state.
+  - Spoilage: food above `food_storage_capacity()` (60 + 30 per house level above 1 + 20 with a chest) spoils 10% at season end, recorded in `spoilage_records` and `summary["food_spoiled"]`.
+  - `EquipmentManager.sell_instance_to_household()` sells stored government workshop items to households (internal transfer, same instance, ledger `equipment_sale`).
+  - `tests/test_household_depth.gd` (109 checks, the 14 §23.5 scenarios plus partial ration, packed-food save mid-day, storage capacity); screenshot `screenshots/s7_day.png`.
 
 ## Earlier milestones (own roadmap M00–M08, complete)
 
@@ -33,8 +31,8 @@ M00 foundation, M01 society, M02 family/inheritance/loans/save-load, M03 living 
 
 - **S4:** Society §6 buyer order (other families, then government, then trader) is not implemented; households sell and buy only through the trader.
 - **S5:** gate test runs 110 seasons, roadmap asks 200.
-- **S6:** first-playable owner playtest not done; service costs and learning rates are untested by a human.
-- **S7/S8:** personal inventory, representative-day ration, personal needs, production recipes (planks, firewood, flour, bread, bricks) and near/distant people simulation are missing; `packed_food` and `house_condition` are stored fields only.
+- **S6/S7 balance:** service costs, learning rates, meal shares (40/30/30), spoilage rate (10%) and storage capacity are untested by a human; owner playtest still welcome.
+- **S8:** data-driven production recipes (planks, firewood, flour, bread, bricks), workshops for them, house condition logic, personal needs and near/distant people simulation are missing; `house_condition` is still a stored field only.
 - **S10:** no iron/copper smelting, leather or textile chains (equipment recipes consume bought materials directly).
 - **S13:** no terrain mesh, procedural regional maps, day cycle, water animation or attachable equipment; the seven Graphics §17 benchmark scenes are not built; navigation region bake still to come when pathfinding is designed.
 - **S14:** no tutorial, balance passes, save migration entries (hook exists), or export builds.
@@ -43,15 +41,17 @@ M00 foundation, M01 society, M02 family/inheritance/loans/save-load, M03 living 
 
 ## Decisions taken
 
-- 2026-12-29 — S6 service costs: school 150.00, church 120.00, healer 100.00 (starting values, treasury → trader).
-- 2026-12-29 — S6 learning: school literacy `5 + Intellect/20`, knowledge `+3`; home `+2`; work knowledge `+1`; apprentice skill ×2; church drift `+1` from age 6 (integer attributes, rounded per season).
-- 2026-12-29 — S2: `EventBus` is a shared-instance `RefCounted` (no autoload); save schema stays at version 1 with a migration hook.
+- 2026-12-29 — S7: ration leaves household stock at day start; meals 40% breakfast / 30% midday / 30% evening; workers carry 30% as packed food; settlement finishes uneaten rations; shortage gives a proportional partial ration.
+- 2026-12-29 — S7: spoilage 10% of food above storage capacity at season end; capacity 60 + 30 per house level above 1 + 20 with a storage chest; recorded in `spoilage_records`.
+- 2026-12-29 — S7: government workshop items can be sold to households at market value (internal transfer, ledger `equipment_sale`).
+- 2026-12-29 — S6 service costs: school 150.00, church 120.00, healer 100.00; learning: school literacy `5 + Intellect/20`, knowledge `+3`, home `+2`, work knowledge `+1`, apprentice skill ×2, church drift `+1` from age 6.
+- 2026-12-29 — S2: `EventBus` shared-instance `RefCounted` (no autoload); save schema stays at version 1 with a migration hook.
 - 2026-12-29 — S1: material budget 10 per building, LOD1 at 4 materials, 80 m switch distance.
 - 2026-12-29 — S0 gate approved; `docs/PROGRESS.md` created by owner approval (New_Roadmap §0.7).
 - Earlier: `docs/` is read-only unless the owner explicitly approves a specific change; work reports live in `report/<task-name>/`.
 
 ## Decisions needed from the owner
 
-- S6 gate: play the first playable (30 minutes) and report blockers; are the service costs and learning rates acceptable?
+- Playtest feedback on S6/S7 (services, learning, day meals, spoilage).
+- After S7: start **S8** (production recipes, workshops, house condition, personal needs) or close the **S5 200-season** evidence and S4 buyer order first.
 - Whether to cast free-form history payloads so the first save/load cycle is byte-identical too.
-- After S6: S7/S8 (personal inventory, representative-day ration, production recipes, workshops) or S5 200-season evidence first.
