@@ -43,6 +43,8 @@ func _init() -> void:
 			if time_controller != null:
 				for season in 4:
 					time_controller.skip_season()
+				time_controller.season_elapsed = 50.0
+				society.set_schedule_time(50.0)
 	for i in 10:
 		await process_frame
 	var image := root.get_texture().get_image()

@@ -317,6 +317,9 @@ func test_loans() -> void:
 	check(society.call_in_loan(2), "partial call-in with insufficient funds")
 	check(society.loan_principal(2) == 4000, "unpaid debt stays (40 coins)")
 	check(bool(society.loans[2]["recalled"]), "loan marked recalled")
+	# Workers need their tools for full output (quarryman pickaxe, farmer hoe).
+	society.assign_tool(3, society.grant_item(2, &"tool_pickaxe"))
+	society.assign_tool(4, society.grant_item(2, &"tool_hoe"))
 	var summary := society.process_season("SPRING", 1)
 	check(int(summary.get("loan_repayments", 0)) == 2450, "half of income goes to repayment (24.5 coins)")
 	check(society.loan_principal(2) == 1550, "remaining principal reduced (15.5 coins)")
@@ -443,31 +446,58 @@ func auto_assign_jobs(society: PopulationManager) -> void:
 			adults.append(person)
 		elif person.alive and person.job_id != &"":
 			society.assign_job(person.id, &"")
+	# Public roles: one builder and one guard in the village.
 	for role in [&"builder", &"guard"]:
 		if not society.has_worker(role):
 			var best: PersonData = null
 			var best_score := -1.0
 			for adult in adults:
-				if adult.job_id == &"" or adult.job_id == &"farmer" or adult.job_id == &"woodcutter" or adult.job_id == &"quarryman":
+				if adult.job_id == &"" or adult.job_id == &"farmer":
 					var score := SocietyRules.aptitude(adult, society.jobs[role])
 					if adult.job_id == &"":
-						score += 0.3    # prefer idle adults for public roles
+						score += 0.3
 					if score > best_score:
 						best_score = score
 						best = adult
 			if best != null:
 				society.assign_job(best.id, role)
-	for adult in adults:
-		if adult.job_id != &"":
+	# Every household with adults needs a farmer first (food security).
+	for household in society.households.values():
+		var members := society.living_members(household)
+		var has_farmer := false
+		for member in members:
+			if member.job_id == &"farmer":
+				has_farmer = true
+		if has_farmer:
 			continue
-		var best_job: StringName = &"farmer"
+		var best: PersonData = null
 		var best_apt := -1.0
-		for job_id in [&"farmer", &"woodcutter", &"quarryman"]:
-			var apt := SocietyRules.aptitude(adult, society.jobs[job_id])
-			if apt > best_apt:
-				best_apt = apt
-				best_job = job_id
-		society.assign_job(adult.id, best_job)
+		for member in members:
+			if not member.is_adult():
+				continue
+			if member.job_id == &"" or member.job_id == &"woodcutter" or member.job_id == &"quarryman":
+				var apt := SocietyRules.aptitude(member, society.jobs[&"farmer"])
+				if apt > best_apt:
+					best_apt = apt
+					best = member
+		if best != null:
+			society.assign_job(best.id, &"farmer")
+	# Village needs one woodcutter and one quarryman; the rest farm.
+	for role in [&"woodcutter", &"quarryman"]:
+		if not society.has_worker(role):
+			var best: PersonData = null
+			var best_apt := -1.0
+			for adult in adults:
+				if adult.job_id == &"":
+					var apt := SocietyRules.aptitude(adult, society.jobs[role])
+					if apt > best_apt:
+						best_apt = apt
+						best = adult
+			if best != null:
+				society.assign_job(best.id, role)
+	for adult in adults:
+		if adult.job_id == &"":
+			society.assign_job(adult.id, &"farmer")
 
 
 func auto_partner(society: PopulationManager) -> void:

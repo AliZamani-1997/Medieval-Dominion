@@ -14,3 +14,4 @@ base_output = 15.0
 product = &"stone"
 state_resource = &"quarry"
 wage = 0
+required_tool = &"tool_pickaxe"

@@ -15,6 +15,10 @@ var orphaned: bool = false
 var guardian_kind: String = ""
 var guardian_id: int = -1
 var low_mood_seasons: int = 0
+## Living standard tier 1..5 (Closed Living Economy §12).
+var living_standard: int = 1
+## Structural condition of the house, 0..1.
+var house_condition: float = 1.0
 
 
 func capacity() -> int:

@@ -8,6 +8,7 @@ var _summary: Label
 var _household_box: VBoxContainer
 var _people_box: VBoxContainer
 var _household_labels: Dictionary = {}   # household id -> Label
+var _name_labels: Dictionary = {}        # person id -> Label
 var _job_buttons: Dictionary = {}        # person id -> OptionButton
 var _fit_labels: Dictionary = {}         # person id -> Label
 var _built_person_ids: Array[int] = []
@@ -21,7 +22,7 @@ func setup(p_society: PopulationManager) -> void:
 	anchor_right = 1.0
 	anchor_top = 0.0
 	anchor_bottom = 0.0
-	offset_left = -548.0
+	offset_left = -620.0
 	offset_right = -12.0
 	offset_top = 12.0
 	offset_bottom = 12.0
@@ -39,7 +40,7 @@ func setup(p_society: PopulationManager) -> void:
 	margin.add_child(root_box)
 
 	var title := Label.new()
-	title.text = "Village - Society (M02)"
+	title.text = "Village - Society (M03)"
 	root_box.add_child(title)
 
 	_summary = Label.new()
@@ -104,6 +105,7 @@ func _rebuild_people() -> void:
 		child.queue_free()
 	_job_buttons.clear()
 	_fit_labels.clear()
+	_name_labels.clear()
 	_built_person_ids = _alive_person_ids()
 	_build_people()
 
@@ -116,12 +118,14 @@ func _build_people() -> void:
 		row.add_theme_constant_override("separation", 6)
 
 		var name_label := Label.new()
-		name_label.text = "%s (%s %d)" % [
+		name_label.text = "%s (%s %d) %s" % [
 			person.name,
 			"M" if person.sex == PersonData.Sex.MALE else "F",
 			person.age,
+			str(person.current_activity),
 		]
-		name_label.custom_minimum_size = Vector2(130.0, 0.0)
+		name_label.custom_minimum_size = Vector2(240.0, 0.0)
+		_name_labels[person.id] = name_label
 		row.add_child(name_label)
 
 		var button := OptionButton.new()
@@ -167,7 +171,7 @@ func refresh() -> void:
 		var label: Label = _household_labels.get(household.id)
 		if label == null:
 			continue
-		label.text = "%s (%d): %s c | food %.0f | wood %.0f | stone %.0f | mood %.0f%s" % [
+		label.text = "%s (%d): %s c | food %.0f | wood %.0f | stone %.0f | mood %.0f | LS %d%s" % [
 			household.name,
 			household.member_ids.size(),
 			_format_coins(society.treasury.balance("house_%d" % household.id)),
@@ -175,9 +179,18 @@ func refresh() -> void:
 			float(household.stock.get("wood", 0.0)),
 			float(household.stock.get("stone", 0.0)),
 			household.satisfaction,
+			household.living_standard,
 			" [orphans]" if household.orphaned else "",
 		]
 	for person in society.persons.values():
+		var name_label: Label = _name_labels.get(person.id)
+		if name_label != null:
+			name_label.text = "%s (%s %d) %s" % [
+				person.name,
+				"M" if person.sex == PersonData.Sex.MALE else "F",
+				person.age,
+				str(person.current_activity),
+			]
 		var button: OptionButton = _job_buttons.get(person.id)
 		var fit: Label = _fit_labels.get(person.id)
 		if button == null or fit == null:

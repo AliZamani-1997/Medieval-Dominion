@@ -22,6 +22,14 @@ var partner_id: int = -1
 var alive: bool = true
 ## True when the person left the village (household departure), not a death.
 var departed: bool = false
+## Visual daily activity state (Closed Living Economy §5.2).
+var current_activity: StringName = &"IDLE"
+## Worn clothing: slot name (BODY_CLOTHING, ...) -> item instance id.
+var clothing_slots: Dictionary = {}
+## Tool instance carried for work (-1 = none).
+var tool_instance_id: int = -1
+## Visual packed food prop for the workday (not a second consumption transaction).
+var packed_food: float = 0.0
 
 
 func attr(key: String) -> float:

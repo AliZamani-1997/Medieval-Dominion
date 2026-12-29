@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = &"furniture_bed"
+display_name = "Bed"
+category = &"furniture"
+slot = &""
+base_price = 1200
+durability_max = 1.0
+wear_per_season = 0.02
+warmth = 0.0
+comfort = 1.0

@@ -14,3 +14,4 @@ base_output = 20.0
 product = &"wood"
 state_resource = &"forest"
 wage = 0
+required_tool = &"tool_axe"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = &"clothing_tunic"
+display_name = "Linen Tunic"
+category = &"clothing"
+slot = &"BODY_CLOTHING"
+base_price = 600
+durability_max = 1.0
+wear_per_season = 0.06
+warmth = 0.4
+comfort = 0.0

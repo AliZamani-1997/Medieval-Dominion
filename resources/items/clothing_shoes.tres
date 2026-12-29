@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = &"clothing_shoes"
+display_name = "Leather Shoes"
+category = &"clothing"
+slot = &"FOOTWEAR"
+base_price = 500
+durability_max = 1.0
+wear_per_season = 0.08
+warmth = 0.2
+comfort = 0.0

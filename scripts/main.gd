@@ -123,14 +123,16 @@ func _on_season_changed(season_index: int, _year: int) -> void:
 	var ended_season: String = TimeController.SEASONS[ended_index % TimeController.SEASONS.size()]
 	var ended_year := 1 + floori(ended_index / float(TimeController.SEASONS.size()))
 	var summary := society.process_season(ended_season, ended_year)
-	_message = "Ended %d %s - treasury %s c | pop %d | births %d deaths %d" % [
+	_message = "Ended %d %s - treasury %s c | pop %d | births %d deaths %d | bought %d repairs %d" % [
 		ended_year, ended_season,
 		SocietyPanel._format_coins(int(summary["treasury"])),
 		int(summary.get("population", society.population())),
-		int(summary.get("births", 0)), int(summary.get("deaths", 0))]
+		int(summary.get("births", 0)), int(summary.get("deaths", 0)),
+		int(summary.get("bought", 0)), int(summary.get("repairs", 0))]
 
 
 func _process(_delta: float) -> void:
+	society.set_schedule_time(time_controller.season_elapsed)
 	_update_hud()
 
 
@@ -139,7 +141,7 @@ func _update_hud() -> void:
 		return
 	var paused_text := "PAUSED" if time_controller.paused else "%.0fx" % time_controller.time_scale
 	var lines := PackedStringArray([
-		"Medieval Dominion - M02 society & family (%d models, %d crop plots)" % [_spawned, _plot_count],
+		"Medieval Dominion - M03 living economy (%d models, %d crop plots)" % [_spawned, _plot_count],
 		"WASD/arrows pan | wheel zoom | middle-drag pan",
 		"Space pause | T speed | N end season | F5 save | F9 load | Home reset view",
 		"Year %d  %s  %d%%  %s" % [

@@ -15,3 +15,4 @@ base_output = 30.0
 product = &"food"
 state_resource = &"land"
 wage = 0
+required_tool = &"tool_hoe"

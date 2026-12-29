@@ -14,3 +14,4 @@ base_output = 0.0
 product = &""
 state_resource = &""
 wage = 2500
+required_tool = &""

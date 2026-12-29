@@ -16,6 +16,33 @@ const JOB_PATHS: Array[String] = [
 	"res://resources/jobs/builder.tres",
 	"res://resources/jobs/guard.tres",
 ]
+const ITEM_PATHS: Array[String] = [
+	"res://resources/items/clothing_tunic.tres",
+	"res://resources/items/clothing_shoes.tres",
+	"res://resources/items/clothing_cloak.tres",
+	"res://resources/items/clothing_cap.tres",
+	"res://resources/items/tool_axe.tres",
+	"res://resources/items/tool_pickaxe.tres",
+	"res://resources/items/tool_hoe.tres",
+	"res://resources/items/tool_hammer.tres",
+	"res://resources/items/furniture_bed.tres",
+	"res://resources/items/furniture_blanket.tres",
+	"res://resources/items/furniture_pot.tres",
+	"res://resources/items/furniture_chest.tres",
+]
+const CLOTHING_SLOTS: Array[String] = [
+	"BODY_CLOTHING", "OUTER_CLOTHING", "FOOTWEAR", "HEADWEAR", "GLOVES", "ACCESSORY",
+]
+const TOOL_REPAIR_WOOD := 2.0
+const TOOL_BROKEN_THRESHOLD := 0.05
+const TOOL_REPAIR_THRESHOLD := 0.3
+const CLOTHING_USABLE_THRESHOLD := 0.2
+## Comfort goods are only bought when the household still keeps this many seasons of food money.
+const COMFORT_SAVINGS_BUFFER_SEASONS := 2.0
+const MISSING_TOOL_EFFICIENCY := 0.5
+const COMFORT_FIXTURES: Array[StringName] = [
+	&"furniture_bed", &"furniture_pot", &"furniture_blanket", &"furniture_chest",
+]
 const JOB_ORDER: Array[StringName] = [&"farmer", &"woodcutter", &"quarryman", &"builder", &"guard"]
 
 # Starting values (Society System §6)
@@ -60,6 +87,10 @@ var jobs: Dictionary = {}          # StringName -> JobDefinition
 var treasury: Treasury = Treasury.new()
 var market: Market = Market.new()
 var loans: Dictionary = {}         # household id -> {"principal": int, "recalled": bool}
+var items: Dictionary = {}         # int instance id -> ItemInstance (durable goods)
+var item_definitions: Dictionary = {}  # StringName -> ItemDefinition
+var next_item_id: int = 1
+var current_phase: String = ""     # visual daily phase name
 var vacant_houses: Array[int] = [] # house levels of empty houses
 var closed_household_ids: Array[int] = []
 var next_person_id: int = 1
@@ -79,11 +110,14 @@ func setup(seed_value: int = 1, with_starting_stock: bool = true) -> void:
 	households.clear()
 	families.clear()
 	loans.clear()
+	items.clear()
 	vacant_houses.clear()
 	closed_household_ids.clear()
 	next_person_id = 1
 	next_household_id = 1
 	next_family_id = 1
+	next_item_id = 1
+	current_phase = ""
 	newcomer_counter = 0
 	has_church = false
 	has_school = false
@@ -95,6 +129,7 @@ func setup(seed_value: int = 1, with_starting_stock: bool = true) -> void:
 	treasury.open_account("trader", 0)
 	market = Market.new()
 	_load_jobs()
+	_load_items()
 	for index in FAMILY_LETTERS.size():
 		_create_founding_family(index, with_starting_stock)
 	state_changed.emit()
@@ -106,6 +141,14 @@ func _load_jobs() -> void:
 		var job := load(path) as JobDefinition
 		if job != null:
 			jobs[job.id] = job
+
+
+func _load_items() -> void:
+	item_definitions.clear()
+	for path in ITEM_PATHS:
+		var item_def := load(path) as ItemDefinition
+		if item_def != null:
+			item_definitions[item_def.item_id] = item_def
 
 
 func _new_family(family_name: String) -> int:
@@ -323,10 +366,17 @@ func move_into_household(person_id: int, household_id: int) -> bool:
 	var old: HouseholdData = households.get(person.household_id)
 	if old != null:
 		old.member_ids.erase(person_id)
+		# Clothes and tools carried by the person move with them (ownership follows custody).
+		for inst in items.values():
+			if inst.custodian_person_id == person_id and inst.owner_id == old.id:
+				inst.owner_id = household_id
 	person.household_id = household_id
 	target.member_ids.append(person_id)
 	if old != null and old.member_ids.is_empty():
 		_close_household(old, "household_closure", null)
+	elif old != null:
+		_refresh_care_arrangement(old)
+	_refresh_care_arrangement(target)
 	state_changed.emit()
 	return true
 
@@ -439,6 +489,8 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		"fees": 0,
 		"tax": 0,
 		"loan_repayments": 0,
+		"bought": 0,
+		"repairs": 0,
 		"food_eaten": 0.0,
 		"wood_burned": 0.0,
 	}
@@ -459,6 +511,7 @@ func process_season(season_name: String, year: int) -> Dictionary:
 			continue
 		var good := String(job.product)
 		var amount := SocietyRules.job_output(person, job, household.satisfaction)
+		amount *= tool_efficiency(person, job)
 		if job.id == &"farmer":
 			amount *= float(SocietyRules.FARM_MULTIPLIER.get(season_name, 1.0))
 		household.stock[good] = float(household.stock.get(good, 0.0)) + amount
@@ -552,6 +605,11 @@ func process_season(season_name: String, year: int) -> Dictionary:
 				household.stock[good] = float(household.stock.get(good, 0.0)) + float(bought["units"])
 				summary["purchases"][good] = float(summary["purchases"].get(good, 0.0)) + float(bought["units"])
 
+	# 4b. Durable goods: wear, household purchases in priority order, repairs, living standards.
+	_wear_items(summary)
+	_household_purchases(season_name, summary)
+	_update_living_standard(season_name)
+
 	# 5. Satisfaction, job skill and literacy updates (families may leave below 20 for two seasons).
 	_update_satisfaction(season_name, shortages, summary)
 	_update_skills()
@@ -636,8 +694,27 @@ func _household_leaves(household: HouseholdData, summary: Dictionary) -> void:
 			member.alive = false
 			member.departed = true
 			member.job_id = &""
+			_release_person_items(member)
 			member.household_id = -1
 	_close_household(household, "household_departure", summary)
+
+
+func _release_person_items(person: PersonData) -> void:
+	## Return worn clothing and tools to the household store when a person dies or leaves.
+	for slot_key in person.clothing_slots.keys():
+		var item_id := int(person.clothing_slots[slot_key])
+		if items.has(item_id):
+			var inst: ItemInstance = items[item_id]
+			if inst.custodian_person_id == person.id:
+				inst.custodian_person_id = -1
+				inst.equipped_slot = &""
+	person.clothing_slots.clear()
+	if person.tool_instance_id >= 0 and items.has(person.tool_instance_id):
+		var tool: ItemInstance = items[person.tool_instance_id]
+		if tool.custodian_person_id == person.id:
+			tool.custodian_person_id = -1
+			tool.equipped_slot = &""
+	person.tool_instance_id = -1
 
 
 # ------------------------------------------------------------------ population: aging, births, deaths, arrivals
@@ -647,6 +724,9 @@ func _update_population(season_name: String, shortages: Dictionary, summary: Dic
 	for person in persons.values():
 		if person.alive and not person.departed:
 			person.age += 1
+	for household in households.values():
+		if household.orphaned:
+			_refresh_care_arrangement(household)
 	# Births from pregnancies carried through the season.
 	for person in persons.values().duplicate():
 		if person.alive and person.pregnant:
@@ -784,6 +864,7 @@ func _kill_person(person: PersonData, summary: Dictionary) -> void:
 	person.alive = false
 	person.job_id = &""
 	person.pregnant = false
+	_release_person_items(person)
 	var household := household_of(person)
 	if household != null:
 		household.member_ids.erase(person.id)
@@ -844,14 +925,22 @@ func _after_death_household(household: HouseholdData, summary: Dictionary) -> vo
 	if living.is_empty():
 		_close_household(household, "household_closure", summary)
 		return
-	var has_adult := false
+	_refresh_care_arrangement(household)
+
+
+func _refresh_care_arrangement(household: HouseholdData) -> void:
+	## Minors left without an adult in the house get a relative guardian, else the government.
+	if household == null or not households.has(household.id):
+		return
+	var living := living_members(household)
+	if living.is_empty():
+		return
 	for member in living:
 		if member.is_adult():
-			has_adult = true
-			break
-	if has_adult:
-		return
-	# Orphaned minors stay in the family home with a relative guardian, else the government.
+			household.orphaned = false
+			household.guardian_kind = ""
+			household.guardian_id = -1
+			return
 	household.orphaned = true
 	var guardian: PersonData = null
 	for minor in living:
@@ -876,6 +965,17 @@ func _close_household(household: HouseholdData, reason: String, summary) -> void
 	var leftover := treasury.balance(account)
 	if leftover > 0:
 		treasury.transfer(account, "treasury", leftover, reason)
+	# Process durable goods: custody items follow a living holder, the rest return to the market.
+	for inst in items.values().duplicate():
+		if inst.owner_id != household.id:
+			continue
+		if inst.custodian_person_id >= 0 and persons.has(inst.custodian_person_id):
+			var holder: PersonData = persons[inst.custodian_person_id]
+			if holder.alive and households.has(holder.household_id):
+				inst.owner_id = holder.household_id
+				continue
+		market.return_item(String(inst.definition_id))
+		items.erase(inst.instance_id)
 	household.stock = {"food": 0.0, "wood": 0.0, "stone": 0.0}
 	household.member_ids.clear()
 	vacant_houses.append(household.house_level)
@@ -918,6 +1018,309 @@ func _arrivals(summary: Dictionary) -> void:
 	summary["arrivals"] = int(summary.get("arrivals", 0)) + 1
 
 
+# ------------------------------------------------------------------ items, clothing, tools, living standards
+
+func _new_item(definition_id: StringName, owner_id: int, condition: float = 1.0) -> int:
+	var def: ItemDefinition = item_definitions.get(definition_id)
+	if def == null:
+		return -1
+	var inst := ItemInstance.new()
+	inst.instance_id = next_item_id
+	next_item_id += 1
+	inst.definition_id = definition_id
+	inst.owner_type = "household"
+	inst.owner_id = owner_id
+	inst.condition = clampf(condition, 0.0, def.durability_max)
+	inst.durability = def.durability_max
+	inst.quality = 1.0
+	items[inst.instance_id] = inst
+	return inst.instance_id
+
+
+func grant_item(household_id: int, definition_id: StringName, condition: float = 1.0) -> int:
+	## Give a household a durable item directly (starting stock, gifts, tests).
+	if not households.has(household_id):
+		return -1
+	var id := _new_item(definition_id, household_id, condition)
+	if id >= 0:
+		state_changed.emit()
+	return id
+
+
+func household_has_item(household_id: int, definition_id: StringName) -> bool:
+	for inst in items.values():
+		if inst.owner_id == household_id and inst.definition_id == definition_id:
+			return true
+	return false
+
+
+func tool_efficiency(person: PersonData, job: JobDefinition) -> float:
+	## Missing or broken required tool: reduced-efficiency work (Closed Living Economy §8.2).
+	if job.required_tool == &"":
+		return 1.0
+	if person.tool_instance_id >= 0 and items.has(person.tool_instance_id):
+		var inst: ItemInstance = items[person.tool_instance_id]
+		if inst.definition_id == job.required_tool and inst.condition > TOOL_BROKEN_THRESHOLD:
+			return 1.0
+	return MISSING_TOOL_EFFICIENCY
+
+
+func has_usable_tool(person: PersonData, tool_id: StringName) -> bool:
+	if person.tool_instance_id < 0 or not items.has(person.tool_instance_id):
+		return false
+	var inst: ItemInstance = items[person.tool_instance_id]
+	return inst.definition_id == tool_id and inst.condition > TOOL_BROKEN_THRESHOLD
+
+
+func has_usable_clothing(person: PersonData, slot: StringName) -> bool:
+	var key := String(slot)
+	if not person.clothing_slots.has(key):
+		return false
+	var id := int(person.clothing_slots[key])
+	if id < 0 or not items.has(id):
+		return false
+	var inst: ItemInstance = items[id]
+	return inst.condition > CLOTHING_USABLE_THRESHOLD
+
+
+func equip_clothing(person_id: int, instance_id: int) -> bool:
+	if not persons.has(person_id) or not items.has(instance_id):
+		return false
+	var person: PersonData = persons[person_id]
+	var inst: ItemInstance = items[instance_id]
+	var def: ItemDefinition = item_definitions.get(inst.definition_id)
+	if def == null or def.category != &"clothing" or def.slot == &"":
+		return false
+	if not person.alive or person.departed:
+		return false
+	if inst.owner_id != person.household_id:
+		return false
+	if inst.custodian_person_id >= 0 and inst.custodian_person_id != person_id:
+		return false
+	var slot_key := String(def.slot)
+	if person.clothing_slots.has(slot_key):
+		var old_id := int(person.clothing_slots[slot_key])
+		if old_id != instance_id and items.has(old_id):
+			var old: ItemInstance = items[old_id]
+			if old.custodian_person_id == person_id:
+				old.custodian_person_id = -1
+			old.equipped_slot = &""
+	inst.custodian_person_id = person_id
+	inst.equipped_slot = def.slot
+	person.clothing_slots[slot_key] = instance_id
+	state_changed.emit()
+	return true
+
+
+func assign_tool(person_id: int, instance_id: int) -> bool:
+	if not persons.has(person_id) or not items.has(instance_id):
+		return false
+	var person: PersonData = persons[person_id]
+	var inst: ItemInstance = items[instance_id]
+	var def: ItemDefinition = item_definitions.get(inst.definition_id)
+	if def == null or def.category != &"tool":
+		return false
+	if not person.alive or person.departed:
+		return false
+	if inst.owner_id != person.household_id:
+		return false
+	if inst.custodian_person_id >= 0 and inst.custodian_person_id != person_id:
+		return false    # one tool, one custodian: never duplicated
+	if person.tool_instance_id >= 0 and person.tool_instance_id != instance_id and items.has(person.tool_instance_id):
+		var previous: ItemInstance = items[person.tool_instance_id]
+		if previous.custodian_person_id == person_id:
+			previous.custodian_person_id = -1
+			previous.equipped_slot = &""
+	person.tool_instance_id = instance_id
+	inst.custodian_person_id = person_id
+	inst.equipped_slot = &"TOOL"
+	state_changed.emit()
+	return true
+
+
+func household_buy_item(household_id: int, definition_id: StringName) -> int:
+	## Purchase requires household money and real market stock; money transfers to the trader.
+	if not households.has(household_id) or not item_definitions.has(definition_id):
+		return -1
+	var def: ItemDefinition = item_definitions[definition_id]
+	var account := _account(household_id)
+	if def.base_price <= 0 or treasury.balance(account) < def.base_price:
+		return -1
+	if not market.take_item(String(definition_id)):
+		return -1
+	if not treasury.transfer(account, "trader", def.base_price, "market_purchase"):
+		market.return_item(String(definition_id))
+		return -1
+	return _new_item(definition_id, household_id, def.durability_max)
+
+
+func repair_tool(household: HouseholdData, inst: ItemInstance, summary) -> bool:
+	## Repair consumes materials and restores condition; it never creates a second item.
+	if household == null or inst == null:
+		return false
+	var def: ItemDefinition = item_definitions.get(inst.definition_id)
+	if def == null or def.category != &"tool" or inst.condition >= 1.0:
+		return false
+	if float(household.stock.get("wood", 0.0)) < TOOL_REPAIR_WOOD:
+		return false
+	household.stock["wood"] = float(household.stock["wood"]) - TOOL_REPAIR_WOOD
+	inst.condition = 1.0
+	if summary != null:
+		summary["repairs"] = int(summary.get("repairs", 0)) + 1
+	return true
+
+
+func transfer_goods(from_household_id: int, to_household_id: int, good: String, amount: float) -> bool:
+	## Move goods between household stores: source decreases and destination increases by the same amount.
+	if from_household_id == to_household_id or amount <= 0.0:
+		return false
+	if not households.has(from_household_id) or not households.has(to_household_id):
+		return false
+	var source: HouseholdData = households[from_household_id]
+	var target: HouseholdData = households[to_household_id]
+	if float(source.stock.get(good, 0.0)) < amount - 0.0001:
+		return false
+	source.stock[good] = float(source.stock.get(good, 0.0)) - amount
+	target.stock[good] = float(target.stock.get(good, 0.0)) + amount
+	state_changed.emit()
+	return true
+
+
+func _wear_items(_summary: Dictionary) -> void:
+	for inst in items.values():
+		var def: ItemDefinition = item_definitions.get(inst.definition_id)
+		if def == null or inst.condition <= 0.0:
+			continue
+		var in_use := false
+		if def.category == &"clothing" and inst.custodian_person_id >= 0:
+			in_use = true
+		elif def.category == &"tool" and inst.custodian_person_id >= 0:
+			var holder: PersonData = persons.get(inst.custodian_person_id)
+			if holder != null and holder.alive and holder.job_id != &"" and jobs.has(holder.job_id):
+				var job: JobDefinition = jobs[holder.job_id]
+				if job.required_tool == inst.definition_id:
+					in_use = true
+		if in_use:
+			inst.condition = maxf(0.0, inst.condition - def.wear_per_season)
+
+
+func _household_purchases(season_name: String, summary: Dictionary) -> void:
+	for household in households.values():
+		var members := living_members(household)
+		if members.is_empty():
+			continue
+		# Priority 2: personal necessities - basic clothing and footwear for every member.
+		for member in members:
+			if not has_usable_clothing(member, &"BODY_CLOTHING"):
+				var tunic_id := household_buy_item(household.id, &"clothing_tunic")
+				if tunic_id >= 0:
+					equip_clothing(member.id, tunic_id)
+					summary["bought"] = int(summary.get("bought", 0)) + 1
+			if not has_usable_clothing(member, &"FOOTWEAR"):
+				var shoes_id := household_buy_item(household.id, &"clothing_shoes")
+				if shoes_id >= 0:
+					equip_clothing(member.id, shoes_id)
+					summary["bought"] = int(summary.get("bought", 0)) + 1
+			if season_name == "AUTUMN" or season_name == "WINTER":
+				if not has_usable_clothing(member, &"OUTER_CLOTHING"):
+					var cloak_id := household_buy_item(household.id, &"clothing_cloak")
+					if cloak_id >= 0:
+						equip_clothing(member.id, cloak_id)
+						summary["bought"] = int(summary.get("bought", 0)) + 1
+		# Priority 4: work continuity - required tools, then repairs.
+		for member in members:
+			if member.job_id == &"" or not jobs.has(member.job_id):
+				continue
+			var job: JobDefinition = jobs[member.job_id]
+			if job.required_tool == &"" or tool_efficiency(member, job) >= 1.0:
+				continue
+			var repaired := false
+			for inst in items.values().duplicate():
+				if inst.owner_id == household.id and inst.definition_id == job.required_tool and inst.custodian_person_id < 0 and inst.condition > 0.0:
+					if repair_tool(household, inst, summary) and assign_tool(member.id, inst.instance_id):
+						repaired = true
+						break
+			if repaired:
+				continue
+			var tool_id := household_buy_item(household.id, job.required_tool)
+			if tool_id >= 0:
+				assign_tool(member.id, tool_id)
+				summary["bought"] = int(summary.get("bought", 0)) + 1
+		for inst in items.values().duplicate():
+			if inst.owner_id != household.id or inst.custodian_person_id < 0:
+				continue
+			var def: ItemDefinition = item_definitions.get(inst.definition_id)
+			if def != null and def.category == &"tool" and inst.condition <= TOOL_REPAIR_THRESHOLD:
+				repair_tool(household, inst, summary)
+		# Priority 5: comfort - one of each basic household good when affordable
+		# and the household still keeps a survival buffer (lower priority never drains food money).
+		var buffer := roundi(food_need_of(household) * COMFORT_SAVINGS_BUFFER_SEASONS * float(Market.PRICES["food"]))
+		for def_id in COMFORT_FIXTURES:
+			if household_has_item(household.id, def_id):
+				continue
+			var price: int = int(item_definitions[def_id].base_price)
+			if treasury.balance(_account(household.id)) - price < buffer:
+				continue
+			var item_id := household_buy_item(household.id, def_id)
+			if item_id >= 0:
+				summary["bought"] = int(summary.get("bought", 0)) + 1
+
+
+func compute_living_standard(household: HouseholdData, _season_name: String = "") -> int:
+	## Living standard tiers 1..5 from sustained conditions, not cash alone (Closed Living Economy §12).
+	var members := living_members(household)
+	if members.is_empty():
+		return 1
+	var food_ok := float(household.stock.get("food", 0.0)) >= reserve_food(household) - 0.001
+	var fuel_ok := float(household.stock.get("wood", 0.0)) >= reserve_wood() - 0.001
+	var clothing_ok := true
+	var winter_ok := true
+	var tools_ok := true
+	for member in members:
+		if not has_usable_clothing(member, &"BODY_CLOTHING") or not has_usable_clothing(member, &"FOOTWEAR"):
+			clothing_ok = false
+		if not has_usable_clothing(member, &"OUTER_CLOTHING"):
+			winter_ok = false
+		if member.job_id != &"" and jobs.has(member.job_id):
+			var job: JobDefinition = jobs[member.job_id]
+			if job.required_tool != &"" and not has_usable_tool(member, job.required_tool):
+				tools_ok = false
+	var fixture_count := 0
+	for def_id in COMFORT_FIXTURES:
+		if household_has_item(household.id, def_id):
+			fixture_count += 1
+	var coins := treasury.balance(_account(household.id))
+	var tier := 1
+	if food_ok and fuel_ok and clothing_ok:
+		tier = 2
+	if tier >= 2 and tools_ok and fixture_count >= 2 and coins >= 1000:
+		tier = 3
+	if tier >= 3 and fixture_count >= 4 and winter_ok and coins >= 5000:
+		tier = 4
+	if tier >= 4 and coins >= 20000 and household.house_level >= 2:
+		tier = 5
+	return tier
+
+
+func _update_living_standard(season_name: String) -> void:
+	for household in households.values():
+		household.living_standard = compute_living_standard(household, season_name)
+
+
+func set_schedule_time(season_seconds: float) -> void:
+	## Visual daily routine: updates each person's activity state from the day clock.
+	## Never changes stocks or money (consumption settles once at season end).
+	var phase := DailySchedule.phase_at(season_seconds)
+	var phase_name := str(phase["name"])
+	if phase_name == current_phase:
+		return
+	current_phase = phase_name
+	for person in persons.values():
+		if person.alive and not person.departed:
+			person.current_activity = DailySchedule.activity_for(person, season_seconds)
+	state_changed.emit()
+
+
 # ------------------------------------------------------------------ save / load
 
 func to_dict() -> Dictionary:
@@ -939,6 +1342,10 @@ func to_dict() -> Dictionary:
 			"partner_id": person.partner_id,
 			"alive": person.alive,
 			"departed": person.departed,
+			"current_activity": String(person.current_activity),
+			"clothing_slots": person.clothing_slots.duplicate(),
+			"tool_instance_id": person.tool_instance_id,
+			"packed_food": person.packed_food,
 		})
 	var household_list: Array = []
 	for household in households.values():
@@ -953,6 +1360,21 @@ func to_dict() -> Dictionary:
 			"guardian_kind": household.guardian_kind,
 			"guardian_id": household.guardian_id,
 			"low_mood_seasons": household.low_mood_seasons,
+			"living_standard": household.living_standard,
+			"house_condition": household.house_condition,
+		})
+	var item_list: Array = []
+	for inst in items.values():
+		item_list.append({
+			"instance_id": inst.instance_id,
+			"definition_id": String(inst.definition_id),
+			"owner_type": inst.owner_type,
+			"owner_id": inst.owner_id,
+			"custodian_person_id": inst.custodian_person_id,
+			"condition": inst.condition,
+			"durability": inst.durability,
+			"quality": inst.quality,
+			"equipped_slot": String(inst.equipped_slot),
 		})
 	var loan_list: Dictionary = {}
 	for household_id in loans:
@@ -962,6 +1384,9 @@ func to_dict() -> Dictionary:
 		"households": household_list,
 		"families": families.duplicate(true),
 		"loans": loan_list,
+		"items": item_list,
+		"next_item_id": next_item_id,
+		"current_phase": current_phase,
 		"vacant_houses": vacant_houses.duplicate(),
 		"closed_household_ids": closed_household_ids.duplicate(),
 		"next_person_id": next_person_id,
@@ -971,6 +1396,7 @@ func to_dict() -> Dictionary:
 		"last_year": _last_year,
 		"treasury_accounts": treasury.accounts.duplicate(),
 		"trader_bought": market.trader_bought.duplicate(),
+		"market_item_stock": market.item_stock.duplicate(),
 		"rng_state": str(rng.state),
 		"flags": {"has_church": has_church, "has_school": has_school, "has_healer": has_healer},
 	}
@@ -981,9 +1407,11 @@ func from_dict(data: Dictionary) -> void:
 	households.clear()
 	families.clear()
 	loans.clear()
+	items.clear()
 	vacant_houses.clear()
 	closed_household_ids.clear()
 	_load_jobs()
+	_load_items()
 	for raw in data.get("persons", []):
 		var person := PersonData.new()
 		person.id = int(raw["id"])
@@ -1007,6 +1435,13 @@ func from_dict(data: Dictionary) -> void:
 		person.partner_id = int(raw.get("partner_id", -1))
 		person.alive = bool(raw.get("alive", true))
 		person.departed = bool(raw.get("departed", false))
+		person.current_activity = StringName(str(raw.get("current_activity", "IDLE")))
+		var slots: Dictionary = {}
+		for slot_key in raw.get("clothing_slots", {}):
+			slots[str(slot_key)] = int(raw["clothing_slots"][slot_key])
+		person.clothing_slots = slots
+		person.tool_instance_id = int(raw.get("tool_instance_id", -1))
+		person.packed_food = float(raw.get("packed_food", 0.0))
 		persons[person.id] = person
 	for raw in data.get("households", []):
 		var household := HouseholdData.new()
@@ -1027,7 +1462,23 @@ func from_dict(data: Dictionary) -> void:
 		household.guardian_kind = str(raw.get("guardian_kind", ""))
 		household.guardian_id = int(raw.get("guardian_id", -1))
 		household.low_mood_seasons = int(raw.get("low_mood_seasons", 0))
+		household.living_standard = int(raw.get("living_standard", 1))
+		household.house_condition = float(raw.get("house_condition", 1.0))
 		households[household.id] = household
+	for raw in data.get("items", []):
+		var inst := ItemInstance.new()
+		inst.instance_id = int(raw["instance_id"])
+		inst.definition_id = StringName(str(raw.get("definition_id", "")))
+		inst.owner_type = str(raw.get("owner_type", "household"))
+		inst.owner_id = int(raw.get("owner_id", -1))
+		inst.custodian_person_id = int(raw.get("custodian_person_id", -1))
+		inst.condition = float(raw.get("condition", 1.0))
+		inst.durability = float(raw.get("durability", 1.0))
+		inst.quality = float(raw.get("quality", 1.0))
+		inst.equipped_slot = StringName(str(raw.get("equipped_slot", "")))
+		items[inst.instance_id] = inst
+	next_item_id = int(data.get("next_item_id", 1))
+	current_phase = str(data.get("current_phase", ""))
 	for key in data.get("families", {}):
 		var family_raw: Dictionary = data["families"][key]
 		families[int(key)] = {"id": int(family_raw.get("id", int(key))), "name": str(family_raw.get("name", ""))}
@@ -1050,6 +1501,8 @@ func from_dict(data: Dictionary) -> void:
 	market = Market.new()
 	for good in data.get("trader_bought", {}):
 		market.trader_bought[str(good)] = float(data["trader_bought"][good])
+	for item_key in data.get("market_item_stock", {}):
+		market.item_stock[str(item_key)] = int(data["market_item_stock"][item_key])
 	var flags: Dictionary = data.get("flags", {})
 	has_church = bool(flags.get("has_church", false))
 	has_school = bool(flags.get("has_school", false))

@@ -5,7 +5,7 @@ Money and market code (Society System §6, Closed Living Economy currency invari
 ## Contents
 
 - `treasury.gd` — `Treasury`: accounts (`treasury`, `house_<id>`, external `trader`), single `transfer(from, to, amount, reason)` in integer hundredths, ledger log.
-- `market.gd` — `Market`: fixed prices (food 1, wood 2, stone 3), yearly trader limits (200 / 100 / 80), sell to trader and buy from trader.
+- `market.gd` — `Market`: fixed prices (food 1, wood 2, stone 3), yearly trader limits (200 / 100 / 80), finite shelf stock for manufactured goods (`item_stock`, `take_item` / `return_item`), sell to trader and buy from trader.
 
 ## Conventions
 

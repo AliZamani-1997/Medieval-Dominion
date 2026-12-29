@@ -15,3 +15,5 @@ extends Resource
 @export var state_resource: StringName = &""
 ## Wage per season in hundredths of a coin (wage jobs only).
 @export var wage: int = 0
+## Tool item required for full efficiency ("" = none); missing tool halves output.
+@export var required_tool: StringName = &""

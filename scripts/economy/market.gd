@@ -5,9 +5,29 @@ extends RefCounted
 
 const PRICES: Dictionary = {"food": 100, "wood": 200, "stone": 300}
 const TRADER_LIMITS: Dictionary = {"food": 200.0, "wood": 100.0, "stone": 80.0}
+## Finite stock of manufactured goods held by the market (a purchase requires real stock).
+const ITEM_STOCK_DEFAULT: Dictionary = {
+	"clothing_tunic": 100, "clothing_shoes": 100, "clothing_cloak": 60, "clothing_cap": 60,
+	"tool_axe": 40, "tool_pickaxe": 40, "tool_hoe": 40, "tool_hammer": 40,
+	"furniture_bed": 20, "furniture_blanket": 40, "furniture_pot": 30, "furniture_chest": 20,
+}
 
 ## Units bought by the trader this year per good.
 var trader_bought: Dictionary = {"food": 0.0, "wood": 0.0, "stone": 0.0}
+## Units of manufactured goods on the market shelves.
+var item_stock: Dictionary = ITEM_STOCK_DEFAULT.duplicate()
+
+
+func take_item(item_id: String) -> bool:
+	## Seller must own available stock (Closed Living Economy §10.2).
+	if int(item_stock.get(item_id, 0)) <= 0:
+		return false
+	item_stock[item_id] = int(item_stock[item_id]) - 1
+	return true
+
+
+func return_item(item_id: String) -> void:
+	item_stock[item_id] = int(item_stock.get(item_id, 0)) + 1
 
 
 func reset_year() -> void:
