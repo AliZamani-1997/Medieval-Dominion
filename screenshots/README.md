@@ -27,6 +27,7 @@ Visual QA captures (Godot GL Compatibility renderer, 1600x900).
 - `s1_test_stage.png` — S1 test stage gallery: House / Sawmill / Stonecutter L1–L3 and the 7x5 crop plant grid.
 - `s6_services.png` — S6 society panel: services row (school open, church and healer costs), households, jobs and the population goal chip.
 - `s7_day.png` — S7 main scene after one simulated year with the representative-day ration cycle: Spring Year 2, HUD chips and the season-end toast.
+- `s8_workshops.png` — S8 workshop panel: store chips, five recipe rows (planks 75%, bricks 50%, others idle) with Buy / Start / Sell buttons and the fourth HUD tab.
 
 ## Regenerate
 

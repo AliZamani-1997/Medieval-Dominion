@@ -9,6 +9,7 @@ Headless GDScript rule checks (run with `--headless --script`).
 - `test_founders_jobs.gd` — S3 gate checks: coin accounts instead of a single Gold value, eight founders across 30 seeds (ages 18–25, born-with 20–80 plus male +5 strength, literacy 0–40, knowledge 10–40, religiousness 0–100), Worker bodies linked to `person_id` with walk speed `1.7 × (0.8 + Speed/250)`, five JobDefinition resources (outputs, products, state resources, wages, tools, weights), star-rated assignment panel rows, and the gate flow in the main scene (assign all eight through the panel → walk → work with job clips → season → save → change → load restores assignments, skill and bodies). 90 checks.
 - `test_services.gd` — S6 checks: service costs and treasury → trader payments, refusals (already open, unknown, insufficient treasury), service flags through save/load, satisfaction modifiers (devout without church −10, school +5, healer +5, church removes the devout penalty), healer death-chance reduction, school literacy/knowledge, home literacy from a literate guardian, work knowledge, apprentice double skill gain, church religiousness drift from age 6, optional goals 20 then 50. 44 checks.
 - `test_household_depth.gd` — S7 gate checks: the 14 scenarios of Closed Living Economy §23.5 (daily meals without duplication, packed food eaten at work, buy clothing, assign clothing stays one owned item, tool durability with household ownership and missing-tool effect, workshop buys inputs → produces → sells to a household, no purchase without money or stock, surplus stays unsold without a buyer, spoiled food removed and recorded, winter fuel shortage lowers satisfaction, money alone is not a high living standard, internal trade keeps currency constant, save/load preserves balances/inventory/custody, seasonal reconciliation does not double-charge) plus partial ration shortage, packed-food save mid-day and storage capacity. 109 checks.
+- `test_production.gd` — S8 checks: five data-driven `WorkshopRecipe` resources (planks, firewood, flour, bread, bricks) with market prices, trader limits and value added; input purchase from the trader, order queueing (single input consumption, busy workshop refusal, single output creation, zero delta while paused), trader-limited sales, buying missing inputs for a run, save/load mid-order, the workshop panel (Buy/Start/Sell buttons and progress label), and the S8 gate: day-run (near) and settlement-only (off-screen) households give identical results after 8 seasons, in a short-stock season and in a mixed village. 123 checks.
 - `test_society.gd` — M01 Society checks: woodcutter formula example, founder setup, job assignment/fit, first-year table (436 coins from trader, treasury +44.4), season-loop invariants (currency, stocks, trader limits, ledger, partner age, single job). 315 checks.
 - `test_family.gd` — M02 family checks: aging and skill growth, conception conditions, birth and religiousness formula, partnership rules (age, kin, religiousness gap), equal inheritance and orphan guardians, loans and repayment, 110-season three-generation run with the family invariants, JSON save/load round-trip. 100 checks.
 - `test_economy.gd` — M03 closed living economy checks: currency conservation and external trade, market stock requirement, clothing slots and equip rules, tool custody and efficiency, goods transfers, wear and repair, daily schedule and single seasonal consumption, purchase priority, living-standard tiers, satisfaction from conditions, JSON save/load of items. 90 checks.
@@ -22,7 +23,7 @@ Headless GDScript rule checks (run with `--headless --script`).
 
 ## Run
 
-All suites at once (about 30 s):
+All suites at once (about 35 s):
 
 ```
 godot --headless --path . --script res://tests/run_all.gd
@@ -45,6 +46,7 @@ godot --headless --path . --script res://tests/test_challenges.gd
 godot --headless --path . --script res://tests/test_assets.gd
 godot --headless --path . --script res://tests/test_services.gd
 godot --headless --path . --script res://tests/test_household_depth.gd
+godot --headless --path . --script res://tests/test_production.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

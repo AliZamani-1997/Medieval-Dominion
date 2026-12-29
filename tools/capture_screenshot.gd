@@ -74,6 +74,21 @@ func _init() -> void:
 			var hud := scene.get("_hud") as GameHud
 			if hud != null:
 				hud.set_panel_state(true, false)
+	if args.has("workshop"):
+		var workshop := scene.get("production") as ProductionManager
+		if workshop != null:
+			workshop.buy_inputs_for(&"recipe_planks")
+			workshop.queue_order(&"recipe_planks")
+			workshop.buy_inputs_for(&"recipe_bricks")
+			workshop.queue_order(&"recipe_bricks")
+			workshop.advance(15.0)
+			var workshop_panel := scene.get("_production_panel") as ProductionPanel
+			if workshop_panel != null:
+				workshop_panel.visible = true
+				workshop_panel.refresh()
+			var workshop_hud := scene.get("_hud") as GameHud
+			if workshop_hud != null:
+				workshop_hud.set_panel_state(false, false, false, true)
 	if military_demo or troops_demo:
 		var demo_society := scene.get("society") as PopulationManager
 		var demo_military := scene.get("military") as MilitaryManager

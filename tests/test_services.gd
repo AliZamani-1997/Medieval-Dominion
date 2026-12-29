@@ -117,6 +117,9 @@ func test_satisfaction_modifiers() -> void:
 	devout.attributes["religiousness"] = 80
 	var devout_home: HouseholdData = society.households[1]
 	var plain_home: HouseholdData = society.households[2]
+	# Ample food and wood keep availability out of the modifier checks (no shortage, no spoilage).
+	for household in society.households.values():
+		household.stock = {"food": 100.0, "wood": 20.0, "stone": 0.0}
 	society.process_season("SPRING", 1)
 	check(approx(devout_home.satisfaction, 67.5),
 		"devout household without a church loses 10 target satisfaction (%.2f)" % devout_home.satisfaction)
@@ -124,12 +127,16 @@ func test_satisfaction_modifiers() -> void:
 	# School and healer: +5 each; the devout penalty stays until the church opens.
 	check(bool(society.open_service(&"school")["ok"]) and bool(society.open_service(&"healer")["ok"]),
 		"school and healer open")
+	for household in society.households.values():
+		household.stock = {"food": 100.0, "wood": 20.0, "stone": 0.0}
 	society.process_season("SUMMER", 1)
 	check(approx(devout_home.satisfaction, 68.125),
 		"school + healer raise the devout target to 70 (%.3f)" % devout_home.satisfaction)
 	check(approx(plain_home.satisfaction, 72.5),
 		"school + healer raise the plain target to 80 (%.3f)" % plain_home.satisfaction)
 	check(bool(society.open_service(&"church")["ok"]), "church opens")
+	for household in society.households.values():
+		household.stock = {"food": 100.0, "wood": 20.0, "stone": 0.0}
 	society.process_season("AUTUMN", 1)
 	check(approx(devout_home.satisfaction, 71.09375),
 		"church removes the devout penalty, target 80 (%.4f)" % devout_home.satisfaction)

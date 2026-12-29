@@ -13,6 +13,7 @@ GDScript runtime code for the Godot 4 project.
 - `time_controller.gd` — simulation clock: 180 s seasons at 1x, pause, 1x/2x/4x speed, `set_speed_index()`, `skip_season()`, season/year signals.
 - `save_manager.gd` — save/load with schema version (`user://saves/savegame.json`), `has_save()`, `migrate()` hook for older payloads.
 - `core/` — cross-system infrastructure: the central `EventBus` (S2). See [core/README.md](core/README.md).
+- `production/` — S8 civilian workshops: `WorkshopRecipe` and `ProductionManager` (buy inputs, run recipes over simulation time, sell outputs within trader limits). See [production/README.md](production/README.md).
 - `society/` — people, households, jobs, society rules, season settlement, items/purchases, living standards. See [society/README.md](society/README.md).
 - `economy/` — treasury ledger and fixed-price market. See [economy/README.md](economy/README.md).
 - `items/` — durable item definitions and instances. See [items/README.md](items/README.md).

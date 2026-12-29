@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorkshopRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/production/workshop_recipe.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = &"recipe_bricks"
+display_name = "Fire Bricks"
+workshop_type = &"brickworks"
+inputs = {
+"clay": 2.0,
+"wood": 1.0
+}
+outputs = {
+"bricks": 2.0
+}
+base_duration = 30.0

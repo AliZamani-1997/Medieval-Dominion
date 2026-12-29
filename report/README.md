@@ -15,6 +15,7 @@ Completed-work reports, one dedicated subfolder per task.
 - `s3-founders-jobs/` — S3 gate confirmation: coin accounts, founder ranges over 30 seeds, Worker person_id and walk speed, five JobDefinition resources, star-rated assignment panel, assign-all-eight → walk/work → save/load flow. See [s3-founders-jobs/README.md](s3-founders-jobs/README.md).
 - `s6-services/` — S6 services and first playable: school/church/healer, literacy/knowledge/religiousness drift, goals 20 and 50, society panel services row, tests. See [s6-services/README.md](s6-services/README.md).
 - `s7-household-depth/` — S7 household depth: personal ration and packed food through the representative day, no double charging at season end, spoilage records and storage capacity, government-to-household workshop sales, the 14 Closed Living Economy §23.5 scenarios. See [s7-household-depth/README.md](s7-household-depth/README.md).
+- `s8-production/` — S8 production (part 1): data-driven workshop recipes (planks, firewood, flour, bread, bricks), government workshops and panel, trader-limited sales, and the near/distant household equivalence gate. See [s8-production/README.md](s8-production/README.md).
 
 ## Conventions
 

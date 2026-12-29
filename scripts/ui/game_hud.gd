@@ -6,6 +6,7 @@ extends Control
 signal society_toggle_requested
 signal military_toggle_requested
 signal challenges_toggle_requested
+signal production_toggle_requested
 
 var _society: PopulationManager
 var _military: MilitaryManager
@@ -26,6 +27,7 @@ var _end_season_button: Button
 var _society_tab: Button
 var _military_tab: Button
 var _challenges_tab: Button
+var _production_tab: Button
 var _toast: PanelContainer
 var _toast_icon: TextureRect
 var _toast_label: Label
@@ -145,7 +147,7 @@ func _build_tabs() -> void:
 	tabs.offset_left = 12.0
 	tabs.offset_top = 66.0
 	tabs.offset_right = 54.0
-	tabs.offset_bottom = 170.0
+	tabs.offset_bottom = 222.0
 	tabs.add_theme_constant_override("separation", 6)
 	add_child(tabs)
 	_society_tab = _make_tab("people", "Society panel (C)", func() -> void: society_toggle_requested.emit())
@@ -154,6 +156,8 @@ func _build_tabs() -> void:
 	tabs.add_child(_military_tab)
 	_challenges_tab = _make_tab("alert", "Challenges panel (K)", func() -> void: challenges_toggle_requested.emit())
 	tabs.add_child(_challenges_tab)
+	_production_tab = _make_tab("workshop", "Workshop panel (P)", func() -> void: production_toggle_requested.emit())
+	tabs.add_child(_production_tab)
 
 
 func _make_tab(icon_name: String, tooltip: String, handler: Callable) -> Button:
@@ -212,10 +216,12 @@ func show_message(text: String, icon_name: String = "info", duration: float = 6.
 	_toast_remaining = duration
 
 
-func set_panel_state(society_open: bool, military_open: bool, challenges_open: bool = false) -> void:
+func set_panel_state(society_open: bool, military_open: bool, challenges_open: bool = false,
+		production_open: bool = false) -> void:
 	_society_tab.set_pressed_no_signal(society_open)
 	_military_tab.set_pressed_no_signal(military_open)
 	_challenges_tab.set_pressed_no_signal(challenges_open)
+	_production_tab.set_pressed_no_signal(production_open)
 
 
 func refresh() -> void:

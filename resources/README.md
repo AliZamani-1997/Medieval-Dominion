@@ -10,6 +10,7 @@ Static, data-driven Godot `Resource` definitions.
 - `military/` — service policy, military skills, soldier roles and training programs (M04). See [military/README.md](military/README.md).
 - `animals/` — seven `AnimalSpeciesDefinition` resources (deer, boar, rabbit, wolf, cow, sheep, chicken) for M05. See [animals/README.md](animals/README.md).
 - `challenges/` — ten `ChallengeDefinition` resources (simulation, random, positive and chain challenges) for M05. See [challenges/README.md](challenges/README.md).
+- `production/` — five `WorkshopRecipe` resources for the civilian chains (planks, firewood, flour, bread, bricks) for S8. See [production/README.md](production/README.md).
 
 ## Conventions
 

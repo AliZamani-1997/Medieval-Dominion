@@ -36,6 +36,7 @@ var military: MilitaryManager
 var weather: WeatherController
 var animals: AnimalManager
 var challenges: ChallengeManager
+var production: ProductionManager
 var _workers: WorkerVisualManager
 var _decor: WorldDecor
 var _animal_visuals: AnimalVisualManager
@@ -43,6 +44,7 @@ var _hud: GameHud
 var _panel: SocietyPanel
 var _military_panel: MilitaryPanel
 var _challenges_panel: ChallengePanel
+var _production_panel: ProductionPanel
 var _pause_menu: PauseMenu
 var _game_over_panel: GameOverPanel
 var _spawned: int = 0
@@ -62,6 +64,10 @@ func _ready() -> void:
 	military.name = "Military"
 	add_child(military)
 	military.setup(society, 1, true)
+	production = ProductionManager.new()
+	production.name = "Production"
+	add_child(production)
+	production.setup(society)
 	_workers = WorkerVisualManager.new()
 	_workers.name = "VillageVisuals"
 	add_child(_workers)
@@ -168,6 +174,7 @@ func _setup_hud() -> void:
 	_hud.society_toggle_requested.connect(_toggle_society_panel)
 	_hud.military_toggle_requested.connect(_toggle_military_panel)
 	_hud.challenges_toggle_requested.connect(_toggle_challenges_panel)
+	_hud.production_toggle_requested.connect(_toggle_production_panel)
 
 	_panel = SocietyPanel.new()
 	layer.add_child(_panel)
@@ -186,6 +193,12 @@ func _setup_hud() -> void:
 	_challenges_panel.setup(challenges)
 	_challenges_panel.visible = false
 	_challenges_panel.close_requested.connect(_toggle_challenges_panel)
+
+	_production_panel = ProductionPanel.new()
+	layer.add_child(_production_panel)
+	_production_panel.setup(production)
+	_production_panel.visible = false
+	_production_panel.close_requested.connect(_toggle_production_panel)
 
 	_pause_menu = PauseMenu.new()
 	_pause_menu.name = "PauseMenu"
@@ -216,6 +229,7 @@ func _toggle_society_panel() -> void:
 	if opening:
 		_military_panel.visible = false
 		_challenges_panel.visible = false
+		_production_panel.visible = false
 	_sync_panel_state()
 
 
@@ -225,6 +239,7 @@ func _toggle_military_panel() -> void:
 	if opening:
 		_panel.visible = false
 		_challenges_panel.visible = false
+		_production_panel.visible = false
 	_sync_panel_state()
 
 
@@ -234,12 +249,24 @@ func _toggle_challenges_panel() -> void:
 	if opening:
 		_panel.visible = false
 		_military_panel.visible = false
+		_production_panel.visible = false
+	_sync_panel_state()
+
+
+func _toggle_production_panel() -> void:
+	var opening := not _production_panel.visible
+	_production_panel.visible = opening
+	if opening:
+		_panel.visible = false
+		_military_panel.visible = false
+		_challenges_panel.visible = false
 	_sync_panel_state()
 
 
 func _sync_panel_state() -> void:
 	if _hud != null:
-		_hud.set_panel_state(_panel.visible, _military_panel.visible, _challenges_panel.visible)
+		_hud.set_panel_state(_panel.visible, _military_panel.visible, _challenges_panel.visible,
+			_production_panel.visible)
 
 
 func _open_pause_menu() -> void:
@@ -352,6 +379,7 @@ func _process(delta: float) -> void:
 	_animal_visuals.update_visuals(sim_delta, focus)
 	# Simulation-time progress for training, production and repair; paused time passes 0.
 	military.advance(sim_delta)
+	production.advance(sim_delta)
 	_hud.refresh()
 	if GameSettings.graphics_quality != _applied_quality:
 		_applied_quality = GameSettings.graphics_quality
@@ -383,6 +411,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_military_panel()
 		KEY_K:
 			_toggle_challenges_panel()
+		KEY_P:
+			_toggle_production_panel()
 		KEY_F5:
 			_save()
 		KEY_F9:
@@ -413,6 +443,7 @@ func _save() -> bool:
 		"weather": weather.to_dict(),
 		"animals": animals.to_dict(),
 		"challenges": challenges.to_dict(),
+		"production": production.to_dict(),
 	}
 	var err := SaveManager.save_game(state)
 	if err == OK:
@@ -444,9 +475,12 @@ func _load() -> bool:
 			animals.from_dict(state["animals"])
 		if state.has("challenges"):
 			challenges.from_dict(state["challenges"])
+		if state.has("production"):
+			production.from_dict(state["production"])
 		_panel.refresh()
 		_military_panel.refresh()
 		_challenges_panel.refresh()
+		_production_panel.refresh()
 		_workers.reset()
 		_animal_visuals.reset()
 		_decor.apply_weather()

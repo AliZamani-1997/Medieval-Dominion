@@ -583,6 +583,13 @@ func process_season(season_name: String, year: int) -> Dictionary:
 	var shortfall: Dictionary = {}    # household id -> {good: units}
 	var season_income: Dictionary = {}  # household id -> hundredths (sales + wages)
 
+	# 0. The representative day's food ration leaves household stock at day start. When the
+	#    clock already ran the day (begin_season) this is a no-op; otherwise allocate now,
+	#    before production, so day-run (near) and settlement-only (far) households match.
+	var label := "%d %s" % [year, season_name]
+	if day_label != label:
+		begin_season(season_name, year)
+
 	# 1. Production: goods are added to household stock; extracted amounts are recorded for fees.
 	for person in persons.values():
 		if not person.alive or person.departed:
@@ -606,12 +613,8 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		extracted[household.id] = ex
 		summary["production"][good] = float(summary["production"].get(good, 0.0)) + amount
 
-	# 2. Consumption: the representative day's food ration left household stock at day start
-	# (begin_season) and was eaten at its meals; if the day never ran, allocate it now.
-	# Either way the ration is counted exactly once here; firewood burns at settlement.
-	var label := "%d %s" % [year, season_name]
-	if day_label != label:
-		begin_season(season_name, year)
+	# 2. Consumption: the ration allocated at day start (step 0) is finished here; firewood
+	#    burns at settlement. The ration is counted exactly once, never charged twice.
 	for household in households.values():
 		var wood_need := FIREWOOD_WINTER if season_name == "WINTER" else FIREWOOD_PER_SEASON
 		var wood_used := minf(float(household.stock.get("wood", 0.0)), wood_need)
@@ -1384,7 +1387,8 @@ func _wear_items(_summary: Dictionary) -> void:
 				if job.required_tool == inst.definition_id:
 					in_use = true
 		if in_use:
-			inst.condition = maxf(0.0, inst.condition - def.wear_per_season)
+			# Snap to 4 decimals so wear is deterministic across JSON save/load round-trips.
+			inst.condition = snappedf(maxf(0.0, inst.condition - def.wear_per_season), 0.0001)
 
 
 func _household_purchases(season_name: String, summary: Dictionary) -> void:

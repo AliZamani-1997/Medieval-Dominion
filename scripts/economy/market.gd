@@ -3,8 +3,15 @@ extends RefCounted
 ## Fixed-price market with a limited yearly trader (Society System §6).
 ## Prices and trader limits are in resource units and hundredths of a coin.
 
-const PRICES: Dictionary = {"food": 100, "wood": 200, "stone": 300}
-const TRADER_LIMITS: Dictionary = {"food": 200.0, "wood": 100.0, "stone": 80.0}
+const PRICES: Dictionary = {
+	"food": 100, "wood": 200, "stone": 300,
+	# S8 workshop goods: raw clay and processed planks, firewood, flour, bread, bricks.
+	"clay": 100, "planks": 600, "firewood": 200, "flour": 400, "bread": 400, "bricks": 400,
+}
+const TRADER_LIMITS: Dictionary = {
+	"food": 200.0, "wood": 100.0, "stone": 80.0,
+	"clay": 60.0, "planks": 60.0, "firewood": 100.0, "flour": 60.0, "bread": 80.0, "bricks": 50.0,
+}
 ## Finite stock of manufactured goods held by the market (a purchase requires real stock).
 const ITEM_STOCK_DEFAULT: Dictionary = {
 	"clothing_tunic": 100, "clothing_shoes": 100, "clothing_cloak": 60, "clothing_cap": 60,
@@ -17,7 +24,10 @@ const ITEM_STOCK_DEFAULT: Dictionary = {
 }
 
 ## Units bought by the trader this year per good.
-var trader_bought: Dictionary = {"food": 0.0, "wood": 0.0, "stone": 0.0}
+var trader_bought: Dictionary = {
+	"food": 0.0, "wood": 0.0, "stone": 0.0,
+	"clay": 0.0, "planks": 0.0, "firewood": 0.0, "flour": 0.0, "bread": 0.0, "bricks": 0.0,
+}
 ## Units of manufactured goods on the market shelves.
 var item_stock: Dictionary = ITEM_STOCK_DEFAULT.duplicate()
 
