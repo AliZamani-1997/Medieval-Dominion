@@ -4,6 +4,7 @@ extends SceneTree
 ## Prints one SUITE line per suite and a final SUMMARY line; exits 1 if any suite fails.
 
 const SUITES: Array[String] = [
+	"test_foundations.gd",
 	"test_society.gd",
 	"test_family.gd",
 	"test_economy.gd",
@@ -14,6 +15,7 @@ const SUITES: Array[String] = [
 	"test_weather.gd",
 	"test_challenges.gd",
 	"test_assets.gd",
+	"test_services.gd",
 ]
 
 

@@ -11,6 +11,8 @@ Completed-work reports, one dedicated subfolder per task.
 - `m08-living-village/` — M08 living-village report: character GLB export, worker body layer, daily-routine movement, service model swaps, tests and screenshots. See [m08-living-village/README.md](m08-living-village/README.md).
 - `s0-audit/` — S0 audit and baseline for the New_Roadmap: project inventory, toolchain, test runner, benchmark baseline and document comparison. See [s0-audit/README.md](s0-audit/README.md).
 - `s1-asset-pipeline/` — S1 asset pipeline slice: building material merge to 10 or fewer, LOD1 proxies, collision and navigation obstacles, 30-building profile and look check. See [s1-asset-pipeline/README.md](s1-asset-pipeline/README.md).
+- `s2-foundations/` — S2 gate confirmation: EventBus, save migration hook, foundations gate test (clock, IDs, RNG, ledger conservation, save → load → save). See [s2-foundations/README.md](s2-foundations/README.md).
+- `s6-services/` — S6 services and first playable: school/church/healer, literacy/knowledge/religiousness drift, goals 20 and 50, society panel services row, tests. See [s6-services/README.md](s6-services/README.md).
 
 ## Conventions
 

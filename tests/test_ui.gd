@@ -124,7 +124,7 @@ func icon_buttons_have_tooltips(node: Node) -> bool:
 # ------------------------------------------------------------------ 1. icons and theme
 
 func test_icons_and_theme() -> void:
-	check(UiIcons.CATALOG.size() == 62, "icon catalog lists 62 icons (%d)" % UiIcons.CATALOG.size())
+	check(UiIcons.CATALOG.size() == 65, "icon catalog lists 65 icons (%d)" % UiIcons.CATALOG.size())
 	var missing: Array[String] = []
 	for icon_name in UiIcons.CATALOG:
 		var texture := UiIcons.texture(icon_name)

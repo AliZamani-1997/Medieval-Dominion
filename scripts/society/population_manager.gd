@@ -57,6 +57,19 @@ const FIREWOOD_WINTER := 5.0
 const SALES_TAX := 0.10
 const RESOURCE_FEES: Dictionary = {"food": 20, "wood": 50, "stone": 100}   # hundredths per unit
 const POPULATION_GOAL := 20
+const POPULATION_GOALS: Array[int] = [20, 50]
+
+# S6 public services (Society System §2, §8): one-time treasury payment to the trader for
+# materials and labour, in hundredths of a coin (starting balance values).
+const SERVICE_COSTS: Dictionary = {&"school": 15000, &"church": 12000, &"healer": 10000}
+const SERVICE_ORDER: Array[StringName] = [&"school", &"church", &"healer"]
+const SCHOOL_MIN_AGE := 6
+const LITERATE_GUARDIAN_THRESHOLD := 50.0
+const HOME_LITERACY_GAIN := 2.0
+const SCHOOL_KNOWLEDGE_GAIN := 3.0
+const WORK_KNOWLEDGE_GAIN := 1.0
+const CHURCH_MIN_AGE := 6
+const CHURCH_RELIGIOUSNESS_GAIN := 1.0
 
 # Family and household rules (Society System §4, §8; Family System §7, §10)
 const ADULT_AGE := 18
@@ -224,6 +237,51 @@ func population() -> int:
 		if person.alive and not person.departed:
 			count += 1
 	return count
+
+
+func population_goal() -> int:
+	## Optional milestone for the HUD: 20 people first, then 50 (Society System §9).
+	return POPULATION_GOALS[0] if population() < POPULATION_GOALS[0] else POPULATION_GOALS[1]
+
+
+# ------------------------------------------------------------------ S6 public services
+
+func service_open(service_id: StringName) -> bool:
+	match service_id:
+		&"church":
+			return has_church
+		&"school":
+			return has_school
+		&"healer":
+			return has_healer
+	return false
+
+
+func service_cost(service_id: StringName) -> int:
+	return int(SERVICE_COSTS.get(service_id, 0))
+
+
+func open_service(service_id: StringName) -> Dictionary:
+	## Government builds and opens a public service: one payment from the treasury to the
+	## trader covers materials and labour. Returns {"ok": bool, "reason": String, "cost": int}.
+	if not SERVICE_COSTS.has(service_id):
+		return {"ok": false, "reason": "unknown service", "cost": 0}
+	if service_open(service_id):
+		return {"ok": false, "reason": "already open", "cost": 0}
+	var cost := service_cost(service_id)
+	if treasury.balance("treasury") < cost:
+		return {"ok": false, "reason": "insufficient treasury", "cost": cost}
+	if not treasury.transfer("treasury", "trader", cost, "service_%s" % str(service_id)):
+		return {"ok": false, "reason": "transfer failed", "cost": cost}
+	match service_id:
+		&"church":
+			has_church = true
+		&"school":
+			has_school = true
+		&"healer":
+			has_healer = true
+	state_changed.emit()
+	return {"ok": true, "reason": "", "cost": cost}
 
 
 func living_members(household: HouseholdData) -> Array[PersonData]:
@@ -641,6 +699,7 @@ func process_season(season_name: String, year: int) -> Dictionary:
 	summary["population"] = population()
 	last_summary = summary
 	season_processed.emit(summary)
+	EventBus.shared().season_processed.emit(season_name, year, summary)
 	state_changed.emit()
 	return summary
 
@@ -694,13 +753,64 @@ func _update_satisfaction(season_name: String, shortages: Dictionary, summary: D
 
 
 func _update_skills() -> void:
+	## Season step 4: job skill, school and home literacy, knowledge and church drift (Society §3).
 	for person in persons.values():
 		if not person.alive or person.departed:
 			continue
-		if person.job_id == &"" or not jobs.has(person.job_id):
-			continue
-		var gain: float = 2.0 + float(person.attr("intellect")) / 25.0
+		_update_person_learning(person)
+
+
+func _update_person_learning(person: PersonData) -> void:
+	var intellect := person.attr("intellect")
+	var working: bool = person.job_id != &"" and jobs.has(person.job_id)
+	# Job skill grows by 2 + Intellect/25 per season; a youth apprenticed to a parent's trade learns twice as fast.
+	if working:
+		var gain := 2.0 + intellect / 25.0
+		if person.age >= MIN_WORK_AGE and person.age < ADULT_AGE and _parent_works_as(person, person.job_id):
+			gain *= 2.0
 		person.skills[person.job_id] = minf(100.0, float(person.skills.get(person.job_id, 0.0)) + gain)
+		_add_attribute(person, "knowledge", WORK_KNOWLEDGE_GAIN)
+	# Children and youths: school (ages 6-17 when not apprenticed) and a literate guardian at home.
+	if person.age < ADULT_AGE:
+		var in_school: bool = has_school and person.age >= SCHOOL_MIN_AGE \
+			and (person.age < MIN_WORK_AGE or not working)
+		if in_school:
+			_add_attribute(person, "literacy", 5.0 + intellect / 20.0)
+			_add_attribute(person, "knowledge", SCHOOL_KNOWLEDGE_GAIN)
+		if _has_literate_guardian(person):
+			_add_attribute(person, "literacy", HOME_LITERACY_GAIN)
+	# Church attendance drifts religiousness upward from age 6.
+	if has_church and person.age >= CHURCH_MIN_AGE:
+		_add_attribute(person, "religiousness", CHURCH_RELIGIOUSNESS_GAIN)
+
+
+func _parent_works_as(person: PersonData, job_id: StringName) -> bool:
+	for parent_id in [person.father_id, person.mother_id]:
+		var parent: PersonData = persons.get(parent_id)
+		if parent != null and parent.alive and not parent.departed and parent.job_id == job_id:
+			return true
+	return false
+
+
+func _has_literate_guardian(person: PersonData) -> bool:
+	## A parent or other adult household member with literacy 50+ teaches the children at home.
+	var household: HouseholdData = household_of(person)
+	if household == null:
+		return false
+	for member_id in household.member_ids:
+		if member_id == person.id:
+			continue
+		var member: PersonData = persons.get(member_id)
+		if member != null and member.alive and member.age >= ADULT_AGE \
+				and member.attr("literacy") >= LITERATE_GUARDIAN_THRESHOLD:
+			return true
+	return false
+
+
+func _add_attribute(person: PersonData, key: String, amount: float) -> void:
+	if amount <= 0.0:
+		return
+	person.attributes[key] = clampi(roundi(float(person.attributes.get(key, 0)) + amount), 0, 100)
 
 
 func _household_leaves(household: HouseholdData, summary: Dictionary) -> void:

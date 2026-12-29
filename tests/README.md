@@ -5,6 +5,8 @@ Headless GDScript rule checks (run with `--headless --script`).
 ## Contents
 
 - `run_all.gd` — headless runner (S0): runs every suite below in its own Godot process, prints one `SUITE` line per suite and a `SUMMARY` line, exits 1 if any suite fails.
+- `test_foundations.gd` — S2 gate checks: simulation clock (pause, speed, season end, year rollover), stable unique IDs and seeded RNG determinism, ledger conservation (internal transfers create no money, no account negative without credit, village + trader total constant across seasons), central `EventBus` events, save versioning/migration hook, and save → load → save identical data (plus byte-identical second cycle and matching next season). 47 checks.
+- `test_services.gd` — S6 checks: service costs and treasury → trader payments, refusals (already open, unknown, insufficient treasury), service flags through save/load, satisfaction modifiers (devout without church −10, school +5, healer +5, church removes the devout penalty), healer death-chance reduction, school literacy/knowledge, home literacy from a literate guardian, work knowledge, apprentice double skill gain, church religiousness drift from age 6, optional goals 20 then 50. 44 checks.
 - `test_society.gd` — M01 Society checks: woodcutter formula example, founder setup, job assignment/fit, first-year table (436 coins from trader, treasury +44.4), season-loop invariants (currency, stocks, trader limits, ledger, partner age, single job). 315 checks.
 - `test_family.gd` — M02 family checks: aging and skill growth, conception conditions, birth and religiousness formula, partnership rules (age, kin, religiousness gap), equal inheritance and orphan guardians, loans and repayment, 110-season three-generation run with the family invariants, JSON save/load round-trip. 100 checks.
 - `test_economy.gd` — M03 closed living economy checks: currency conservation and external trade, market stock requirement, clothing slots and equip rules, tool custody and efficiency, goods transfers, wear and repair, daily schedule and single seasonal consumption, purchase priority, living-standard tiers, satisfaction from conditions, JSON save/load of items. 90 checks.
@@ -27,6 +29,7 @@ godot --headless --path . --script res://tests/run_all.gd
 One suite at a time:
 
 ```
+godot --headless --path . --script res://tests/test_foundations.gd
 godot --headless --path . --script res://tests/test_society.gd
 godot --headless --path . --script res://tests/test_family.gd
 godot --headless --path . --script res://tests/test_economy.gd
@@ -36,6 +39,8 @@ godot --headless --path . --script res://tests/test_visuals.gd
 godot --headless --path . --script res://tests/test_animals.gd
 godot --headless --path . --script res://tests/test_weather.gd
 godot --headless --path . --script res://tests/test_challenges.gd
+godot --headless --path . --script res://tests/test_assets.gd
+godot --headless --path . --script res://tests/test_services.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

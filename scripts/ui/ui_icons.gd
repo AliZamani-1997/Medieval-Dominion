@@ -15,7 +15,12 @@ const CATALOG: Array[String] = [
 	"cross", "workshop", "sword", "shield", "armor", "pack", "flame", "bolt", "new_game",
 	"continue", "save", "load", "settings", "quit", "back", "close", "menu", "info", "crest",
 	"fullscreen", "gauge", "weather_cloud", "weather_rain", "weather_fog", "weather_storm",
+	"church", "school", "healer",
 ]
+
+const SERVICE_ICONS: Dictionary = {
+	&"school": "school", &"church": "church", &"healer": "healer",
+}
 
 const JOB_ICONS: Dictionary = {
 	&"farmer": "job_farmer", &"woodcutter": "job_woodcutter", &"quarryman": "job_quarryman",

@@ -230,7 +230,7 @@ func refresh() -> void:
 	_year_label.text = "Year %d" % _time_controller.year()
 	_progress.value = _time_controller.season_progress() * 100.0
 	UiIcons.set_chip(_coins_chip, SocietyPanel._format_coins(_society.treasury.balance("treasury")))
-	UiIcons.set_chip(_pop_chip, "%d / %d" % [_society.population(), PopulationManager.POPULATION_GOAL])
+	UiIcons.set_chip(_pop_chip, "%d / %d" % [_society.population(), _society.population_goal()])
 	UiIcons.set_chip(_soldiers_chip, "%d" % _military.active_count())
 	_soldiers_chip.tooltip_text = "Active soldiers: %d professional, %d militia" % [
 		_military.professional_count(), _military.militia_count()]

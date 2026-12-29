@@ -25,6 +25,7 @@ Visual QA captures (Godot GL Compatibility renderer, 1600x900).
 - `s1_town.png` — S1 town view: church (slate roof), guard keep, market, smithy, bakery and houses.
 - `s1_lod_far.png` — S1 far view (view size 90) where distant buildings swap to their `_LOD1` proxies.
 - `s1_test_stage.png` — S1 test stage gallery: House / Sawmill / Stonecutter L1–L3 and the 7x5 crop plant grid.
+- `s6_services.png` — S6 society panel: services row (school open, church and healer costs), households, jobs and the population goal chip.
 
 ## Regenerate
 

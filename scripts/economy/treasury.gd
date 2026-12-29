@@ -42,4 +42,5 @@ func transfer(from_id: String, to_id: String, amount: int, reason: String) -> bo
 		"amount": amount,
 		"reason": reason,
 	})
+	EventBus.shared().money_transferred.emit(from_id, to_id, amount, reason)
 	return true

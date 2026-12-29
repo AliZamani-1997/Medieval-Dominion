@@ -11,6 +11,7 @@ const PEOPLE_SCROLL_HEIGHT := 236.0
 var society: PopulationManager
 var _summary_coins: PanelContainer
 var _summary_pop: PanelContainer
+var _service_buttons: Dictionary = {}
 var _household_box: VBoxContainer
 var _people_box: VBoxContainer
 var _signature: String = ""
@@ -54,6 +55,26 @@ func setup(p_society: PopulationManager) -> void:
 	summary_row.add_child(_summary_coins)
 	_summary_pop = UiIcons.chip("people", "0 / 20", UiTheme.COLOR_INFO, "Population / village goal")
 	summary_row.add_child(_summary_pop)
+
+	# S6 public services: the player pays from the treasury once, then the service is open.
+	var service_row := HBoxContainer.new()
+	service_row.add_theme_constant_override("separation", 4)
+	root.add_child(service_row)
+	var service_label := Label.new()
+	service_label.theme_type_variation = &"ChipLabel"
+	service_label.text = "Services"
+	service_label.tooltip_text = "Public services: one-time treasury payment, then open for the whole village"
+	service_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	service_row.add_child(service_label)
+	for service_id in PopulationManager.SERVICE_ORDER:
+		var service_button := Button.new()
+		service_button.name = "Service_%s" % str(service_id)
+		service_button.theme_type_variation = &"SmallButton"
+		service_button.icon = UiIcons.texture(UiIcons.SERVICE_ICONS[service_id])
+		service_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		service_button.pressed.connect(_on_service_pressed.bind(service_id))
+		service_row.add_child(service_button)
+		_service_buttons[service_id] = service_button
 
 	root.add_child(HSeparator.new())
 	var household_title := HBoxContainer.new()
@@ -236,7 +257,8 @@ func refresh() -> void:
 		_signature = signature
 		_rebuild()
 	UiIcons.set_chip(_summary_coins, _format_coins(society.treasury.balance("treasury")))
-	UiIcons.set_chip(_summary_pop, "%d / %d" % [society.population(), PopulationManager.POPULATION_GOAL])
+	UiIcons.set_chip(_summary_pop, "%d / %d" % [society.population(), society.population_goal()])
+	_refresh_services()
 	for row in _household_box.get_children():
 		var household: HouseholdData = society.households.get(int(row.get_meta("household_id", -1)))
 		if household == null:
@@ -281,3 +303,45 @@ func refresh() -> void:
 
 static func _format_coins(hundredths: int) -> String:
 	return "%.2f" % (hundredths / 100.0)
+
+
+func _on_service_pressed(service_id: StringName) -> void:
+	if society == null:
+		return
+	society.open_service(service_id)
+	refresh()
+
+
+func _refresh_services() -> void:
+	for service_id in _service_buttons:
+		var button: Button = _service_buttons[service_id]
+		var title := str(service_id).capitalize()
+		var open: bool = society.service_open(service_id)
+		var cost: int = society.service_cost(service_id)
+		var balance: int = society.treasury.balance("treasury")
+		button.disabled = open or balance < cost
+		button.clip_text = true
+		if open:
+			button.text = "Open"
+			button.tooltip_text = "%s is open: %s" % [title, _service_effect(service_id)]
+			button.modulate = UiTheme.COLOR_GOOD
+		else:
+			button.text = _format_coins(cost)
+			button.modulate = Color(1.0, 1.0, 1.0, 1.0)
+			if balance >= cost:
+				button.tooltip_text = "Open the %s for %s coins: %s" % [
+					str(service_id), _format_coins(cost), _service_effect(service_id)]
+			else:
+				button.tooltip_text = "The treasury needs %s more coins to open the %s" % [
+					_format_coins(cost - balance), str(service_id)]
+
+
+static func _service_effect(service_id: StringName) -> String:
+	match service_id:
+		&"school":
+			return "children aged 6-17 learn literacy and knowledge; every household +5 satisfaction"
+		&"church":
+			return "devout households no longer lose 10 satisfaction; religiousness drifts up from age 6"
+		&"healer":
+			return "fewer deaths from age 55; every household +5 satisfaction"
+	return ""

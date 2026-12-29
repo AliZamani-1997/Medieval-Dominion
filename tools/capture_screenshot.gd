@@ -53,6 +53,27 @@ func _init() -> void:
 					time_controller.skip_season()
 				time_controller.season_elapsed = 50.0
 				society.set_schedule_time(50.0)
+	if args.has("society"):
+		var society_demo := scene.get("society") as PopulationManager
+		if society_demo != null:
+			var plan: Array[StringName] = [
+				&"woodcutter", &"farmer", &"quarryman", &"farmer",
+				&"builder", &"farmer", &"guard", &"farmer",
+			]
+			for index in plan.size():
+				society_demo.assign_job(index + 1, plan[index])
+			society_demo.open_service(&"school")
+			var clock := scene.get_node_or_null("TimeController") as TimeController
+			if clock != null:
+				clock.skip_season()
+				clock.season_elapsed = 50.0
+				society_demo.set_schedule_time(50.0)
+			var panel := scene.get("_panel") as SocietyPanel
+			if panel != null:
+				panel.visible = true
+			var hud := scene.get("_hud") as GameHud
+			if hud != null:
+				hud.set_panel_state(true, false)
 	if military_demo or troops_demo:
 		var demo_society := scene.get("society") as PopulationManager
 		var demo_military := scene.get("military") as MilitaryManager

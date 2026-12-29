@@ -290,6 +290,7 @@ func process_season(season_name: String, year: int, summary) -> void:
 			game_over_category = category
 			_record_event("game_over", &"", category, {"season": label})
 			game_over.emit(category)
+			EventBus.shared().game_over.emit(category)
 	if summary != null:
 		summary["challenges_active"] = active_count()
 	challenges_changed.emit()
@@ -444,6 +445,7 @@ func _spawn_instance(def: ChallengeDefinition, severity: int, p_season_index: in
 		"instance_id": instance.instance_id, "severity": instance.severity, "source": source,
 	})
 	challenge_started.emit(instance)
+	EventBus.shared().challenge_started.emit(def.challenge_id, instance.instance_id)
 	challenges_changed.emit()
 	return instance
 
@@ -458,6 +460,7 @@ func _resolve(instance: ChallengeInstance, p_season_index: int, outcome: String)
 		"instance_id": instance.instance_id, "outcome": outcome, "severity": instance.severity,
 	})
 	challenge_resolved.emit(instance)
+	EventBus.shared().challenge_resolved.emit(instance.definition_id, instance.instance_id, outcome)
 	challenges_changed.emit()
 
 

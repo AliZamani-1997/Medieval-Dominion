@@ -1,7 +1,7 @@
 # S1 — Asset pipeline slice
 
 **Date:** 2026-12-29
-**Status:** Completed — waiting for owner approval of the look (gate)
+**Status:** Completed — owner moved on to the next stage on 2026-12-29 (look approved)
 **Roadmap:** `docs/roadmap/New_Roadmap.md` S1 (parallel with S2 gate confirmation; S2 findings are in `docs/PROGRESS.md`)
 
 ## Requested
@@ -43,7 +43,6 @@ After the S0 gate was approved, run **S1 — Asset pipeline slice**: re-run the 
 
 ## Not verified
 
-- Owner approval of the look (the S1 gate).
 - Frame times on hardware other than this GTX 950M machine.
 - LOD pop-in in motion (screenshots show view 34 and view 90; no video capture).
 
@@ -53,7 +52,5 @@ After the S0 gate was approved, run **S1 — Asset pipeline slice**: re-run the 
 
 ## Open items / Next steps
 
-- Owner decision: approve the S1 look and the recorded frame times (gate).
-- S2 gate confirmation: decide on a central event bus (or keep per-manager signals) and the save-migration policy; add a single save → load → save equality gate test if wanted.
-- Next after S1: S6 first playable (services: church/school/healer effects, literacy/knowledge/religiousness drift, 50-person goal, 30-minute owner playtest) — or continue S2/S5 evidence first.
+- S2 gate confirmed in `report/s2-foundations/README.md`; S6 services/learning/goals completed in `report/s6-services/README.md`.
 - Consider the same material budget (10) for characters later; currently characters keep 11–15 materials.
