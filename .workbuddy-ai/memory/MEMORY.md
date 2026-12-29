@@ -1,0 +1,21 @@
+# Medieval Dominion — Project Memory
+
+## Mandatory standing rule
+
+**Always use the skills inside this project.** Load `medieval-project-skills` (index) and follow every project skill under `.workbuddy-ai/skills/` at the start of every task, regardless of topic.
+
+Project skills:
+- `medieval-project-skills` — mandatory entry index; keep it updated when skills change.
+- `medieval-blender-assets` — all 3D items authored in Blender; always reuse `tools/blender/` first; category separation; `wanted/<item>.md` for missing Blender-owned items; `docs/architecture/blender_godot_task_split.md` is the ownership reference.
+- `medieval-folder-readmes` — every project folder has a concise English `README.md`; update in the same operation as any file/folder change.
+- `medieval-naming-conventions` — asset prefixes (`BLD_`, `CHR_`, `ANM_`, `WPN_`, `ARM_`, `VEG_`, `ENV_`, `VFX_`, `MAT_`, `TEX_`), hand-off names, Godot/data IDs, doc/tool names; `docs/rules/Medieval_Dominion_Design_Decisions.md` wins conflicts.
+- `medieval-docs-and-reports` — `docs/` is read-only reference; explicitly ask the user before any docs change; work reports in `report/<task-name>/`.
+- Nine rule skills `medieval-rule-*` — one per file in `docs/rules/`, preserve each system's invariants throughout implementation; `medieval-rule-design-decisions` has highest precedence.
+
+## Toolchain
+
+Godot 4.8 (`C:\Godot_v4.8`), Blender 5.3 (`C:\Program Files\Blender Foundation\Blender 5.3`), per root `Config`.
+
+## Current milestone
+
+Branch `roadmap/initial`: M00 foundation (`b4abd49`), asset-pipeline fix + low-contrast environment (`6cc485c`), visual test stage (`16b5d22`), M01 Society MVP (`0ed5b54`), M02 family/inheritance/loans/save-load (`928c7e6`), M03 living economy/items/clothing/tools/living standards/daily routine (`d6c43d3`). Godot project root = repo root, GL Compatibility, `res://tools/medieval_post_import.gd`, curated GLBs in `assets/models/`, materials in `materials/`, `export/` git- and Godot-ignored. Roadmap: `docs/roadmap/Roadmap.md`. Tests: `test_society.gd` (315), `test_family.gd` (100), `test_economy.gd` (90) — all pass. Next: M04 military (soldiers, equipment production/durability/repair/recovery/salvage, militia).

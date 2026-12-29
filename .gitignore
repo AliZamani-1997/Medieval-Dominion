@@ -39,5 +39,3 @@ Desktop.ini
 *.swp
 *~
 
-# WorkBuddy session logs (project skills under .workbuddy-ai/skills stay tracked)
-.workbuddy-ai/memory/
