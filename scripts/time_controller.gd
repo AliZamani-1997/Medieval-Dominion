@@ -60,6 +60,15 @@ func skip_season() -> void:
 
 
 func cycle_speed() -> void:
-	_speed_index = (_speed_index + 1) % SPEED_STEPS.size()
+	set_speed_index((_speed_index + 1) % SPEED_STEPS.size())
+
+
+func set_speed_index(index: int) -> void:
+	## Sets the time scale step (0 = 1x, 1 = 2x, 2 = 4x).
+	_speed_index = clampi(index, 0, SPEED_STEPS.size() - 1)
 	time_scale = SPEED_STEPS[_speed_index]
 	time_scale_changed.emit(time_scale)
+
+
+func speed_index() -> int:
+	return _speed_index

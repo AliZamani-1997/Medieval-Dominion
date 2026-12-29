@@ -110,6 +110,22 @@ Each milestone is complete only when its exit criteria pass inside the running g
 - Benchmark scenes (open terrain, dense forest, small village, large settlement, military formation, active battlefield, mixed scene) are measured by frame time.
 - Frame-time goals: 30–60 FPS entry-level, 60 FPS mid-range, 60–120 FPS high-end; every preset validated in the same scenes.
 
+### M07 — Game interface: menus, HUD and icons
+**References:** `medieval-naming-conventions`; `medieval-rule-design-decisions` (GL Compatibility); `medieval-rule-closed-living-economy` (UI submits validated commands only).
+**Build**
+- Shared UI theme (palette, panel/button styles, type variations) and an SVG icon family in `assets/ui/icons/` covering resources, jobs, seasons, time controls, soldier roles/readiness, equipment and menu actions.
+- Main menu scene (`scenes/main_menu.tscn`, project main scene): title crest, New Game, Continue (enabled only when a save exists), Settings and Quit with icon-labelled buttons.
+- Pause/system menu on `Esc`: Resume, Save, Load, Settings, Main Menu, Quit; pauses the simulation clock while open and restores the previous state.
+- Settings (default game speed, fullscreen, FPS counter) persisted with `ConfigFile` under `user://settings.cfg`.
+- In-game HUD: top bar with season icon and progress, year/season, coins, population and soldier counts, pause/speed/end-season icon buttons; side tabs toggling the society and military panels; compact toast notifications instead of a text log.
+- Icon-driven society and military panels: icon + value chips for stocks, mood, living standard, wages, readiness and roles; tooltips on every icon-only control; panels open/close from HUD tabs or hotkeys (`C`, `M`).
+- All UI actions call validated manager commands; UI code never edits simulation records directly.
+**Exit**
+- Main menu → New Game → HUD → icon panels → Save → Main Menu → Continue restores the same state; the `Esc` pause menu is usable from the keyboard alone.
+- No screen relies on a wall of text: every HUD value and panel row has an icon and every icon-only button has a tooltip.
+- Headless UI test (`tests/test_ui.gd`) passes: icons load, settings round-trip, menu signals, HUD/time controls, pause menu and panel toggles.
+- Main menu and HUD screenshots are captured for visual QA.
+
 ---
 
 ## 3. Parallel tracks
@@ -137,6 +153,7 @@ Each milestone is complete only when its exit criteria pass inside the running g
 | M04 | Soldiers, equipment, militia | `medieval-rule-soldier-system`, `medieval-rule-military-equipment-production` | Soldier/equipment invariants pass |
 | M05 | Animals, weather, challenges | `medieval-rule-animal-system`, `medieval-rule-challenge-system` | Population simulation and challenges stable |
 | M06 | Graphics and performance | `docs/architecture/Graphics.md`, `docs/quality/Graphics.md` | Benchmark scenes hit frame-time goals |
+| M07 | Game interface: menus, HUD, icons | `medieval-naming-conventions`, `medieval-rule-design-decisions` | Menu → game → panels flow works; UI smoke test passes |
 
 ## 5. Later / not in the initial roadmap
 - Military Unit System (unit organization, command hierarchy) beyond the integration boundary.

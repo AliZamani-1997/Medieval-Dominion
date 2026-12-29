@@ -1,21 +1,27 @@
 class_name MilitaryPanel
 extends PanelContainer
-## Military overview panel (M04): soldiers, citizen candidates, workshop store and
-## produce/buy actions. Displays authoritative manager data and submits validated commands.
+## Icon-driven military panel (M04 data, M07 layout): soldier roster with role/readiness
+## icons, citizen candidates, workshop store and produce/buy actions. Submits validated commands.
+
+signal close_requested
 
 const RANK_NAMES: Array[String] = ["Private", "Corporal", "Sergeant"]
 const MATERIALS: Array[String] = ["wood", "iron", "leather", "cloth"]
+const SOLDIER_SCROLL_HEIGHT := 98.0
+const CANDIDATE_SCROLL_HEIGHT := 176.0
 
 var military: MilitaryManager
 var society: PopulationManager
-var _summary: Label
-var _store_label: Label
-var _message_label: Label
+var _prof_chip: PanelContainer
+var _militia_chip: PanelContainer
+var _equipment_chip: PanelContainer
+var _jobs_chip: PanelContainer
+var _store_chips: Dictionary = {}
 var _soldier_box: VBoxContainer
 var _candidate_box: VBoxContainer
 var _recipe_picker: OptionButton
-var _soldier_labels: Dictionary = {}     # profile id -> Label
-var _candidate_labels: Dictionary = {}   # person id -> Label
+var _message_icon: TextureRect
+var _message_label: Label
 var _signature: String = ""
 var _message: String = ""
 var _updating: bool = false
@@ -28,56 +34,67 @@ func setup(p_military: MilitaryManager, p_society: PopulationManager) -> void:
 	anchor_right = 0.0
 	anchor_top = 0.0
 	anchor_bottom = 0.0
-	offset_left = 12.0
-	offset_right = 520.0
-	offset_top = 176.0
-	offset_bottom = 176.0
+	offset_left = 66.0
+	offset_right = 626.0
+	offset_top = 66.0
+	offset_bottom = 66.0
 	mouse_filter = Control.MOUSE_FILTER_STOP
-
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 10)
-	margin.add_theme_constant_override("margin_right", 10)
-	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 8)
-	add_child(margin)
+	theme_type_variation = &"CardPanel"
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 4)
-	margin.add_child(root)
+	root.add_theme_constant_override("separation", 6)
+	add_child(root)
 
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 6)
+	root.add_child(title_row)
+	title_row.add_child(UiIcons.icon_rect("soldier", UiTheme.COLOR_ACCENT, 22.0))
 	var title := Label.new()
-	title.text = "Military (M04) - press M to toggle"
-	root.add_child(title)
+	title.theme_type_variation = &"HeadingLabel"
+	title.text = "Military"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(title)
+	var close_button := UiIcons.icon_button("close", "Close military panel (M)")
+	close_button.pressed.connect(func() -> void: close_requested.emit())
+	title_row.add_child(close_button)
 
-	_summary = Label.new()
-	root.add_child(_summary)
-	_store_label = Label.new()
-	root.add_child(_store_label)
+	var summary_row := HBoxContainer.new()
+	summary_row.add_theme_constant_override("separation", 6)
+	root.add_child(summary_row)
+	_prof_chip = UiIcons.chip("soldier", "0", UiTheme.COLOR_ACCENT, "Professional soldiers")
+	summary_row.add_child(_prof_chip)
+	_militia_chip = UiIcons.chip("militia", "0", UiTheme.COLOR_INFO, "Militia members")
+	summary_row.add_child(_militia_chip)
+	_equipment_chip = UiIcons.chip("pack", "0", UiTheme.COLOR_TEXT, "Active equipment items")
+	summary_row.add_child(_equipment_chip)
+	_jobs_chip = UiIcons.chip("workshop", "0", UiTheme.COLOR_TEXT, "Production jobs")
+	summary_row.add_child(_jobs_chip)
+
+	var store_row := HBoxContainer.new()
+	store_row.add_theme_constant_override("separation", 6)
+	root.add_child(store_row)
+	for good in MATERIALS:
+		var chip := UiIcons.chip(UiIcons.resource_icon(good), "0", UiIcons.resource_color(good),
+			"Government workshop store: %s" % good)
+		_store_chips[good] = chip
+		store_row.add_child(chip)
+
 	root.add_child(HSeparator.new())
+	root.add_child(_section_title("soldier", "Soldiers"))
+	_soldier_box = _make_scroll_list(root, SOLDIER_SCROLL_HEIGHT)
 
-	var soldiers_title := Label.new()
-	soldiers_title.text = "Soldiers"
-	root.add_child(soldiers_title)
-	_soldier_box = VBoxContainer.new()
-	_soldier_box.add_theme_constant_override("separation", 2)
-	root.add_child(_soldier_box)
 	root.add_child(HSeparator.new())
+	root.add_child(_section_title("person", "Citizens"))
+	_candidate_box = _make_scroll_list(root, CANDIDATE_SCROLL_HEIGHT)
 
-	var candidate_title := Label.new()
-	candidate_title.text = "Citizens (Recruit professional / Mobilize militia)"
-	root.add_child(candidate_title)
-	_candidate_box = VBoxContainer.new()
-	_candidate_box.add_theme_constant_override("separation", 2)
-	root.add_child(_candidate_box)
 	root.add_child(HSeparator.new())
-
-	var workshop_title := Label.new()
-	workshop_title.text = "Workshop: produce equipment / buy materials"
-	root.add_child(workshop_title)
+	root.add_child(_section_title("workshop", "Workshop"))
 	var action_row := HBoxContainer.new()
-	action_row.add_theme_constant_override("separation", 4)
+	action_row.add_theme_constant_override("separation", 5)
 	root.add_child(action_row)
 	_recipe_picker = OptionButton.new()
+	_recipe_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_recipe_picker.tooltip_text = "Equipment recipe"
 	var index := 0
 	for recipe_id in military.equipment.recipes:
 		var recipe: ProductionRecipe = military.equipment.recipes[recipe_id]
@@ -86,22 +103,79 @@ func setup(p_military: MilitaryManager, p_society: PopulationManager) -> void:
 		index += 1
 	action_row.add_child(_recipe_picker)
 	var produce := Button.new()
+	produce.theme_type_variation = &"SmallButton"
+	produce.icon = UiIcons.texture("workshop")
+	produce.expand_icon = true
+	produce.custom_minimum_size = Vector2(86.0, 30.0)
 	produce.text = "Produce"
+	produce.tooltip_text = "Queue a workshop production job (consumes store materials)"
 	produce.pressed.connect(_on_produce)
 	action_row.add_child(produce)
 	for good in MATERIALS:
 		var buy := Button.new()
-		buy.text = "+5 %s" % good
+		buy.theme_type_variation = &"SmallButton"
+		buy.icon = UiIcons.texture(UiIcons.resource_icon(good))
+		buy.expand_icon = true
+		buy.custom_minimum_size = Vector2(52.0, 30.0)
+		buy.text = "+5"
+		buy.tooltip_text = "Buy 5 %s (%s coins)" % [
+			good, SocietyPanel._format_coins(5 * int(EquipmentManager.MATERIAL_PRICES[good]))]
 		buy.pressed.connect(_on_buy_material.bind(good))
 		action_row.add_child(buy)
 
+	var message_row := HBoxContainer.new()
+	message_row.add_theme_constant_override("separation", 5)
+	root.add_child(message_row)
+	_message_icon = UiIcons.icon_rect("info", UiTheme.COLOR_MUTED, 16.0)
+	message_row.add_child(_message_icon)
 	_message_label = Label.new()
+	_message_label.theme_type_variation = &"MutedLabel"
 	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(_message_label)
+	_message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	message_row.add_child(_message_label)
 
 	military.state_changed.connect(refresh)
 	society.state_changed.connect(refresh)
 	refresh()
+
+
+func _section_title(icon_name: String, text: String) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	box.add_child(UiIcons.icon_rect(icon_name, UiTheme.COLOR_ACCENT, 18.0))
+	var label := Label.new()
+	label.theme_type_variation = &"HeadingLabel"
+	label.text = text
+	box.add_child(label)
+	return box
+
+
+func _make_scroll_list(parent: VBoxContainer, height: float) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0.0, height)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	return box
+
+
+func _mini_stat(icon_name: String, icon_color: Color, tooltip: String, value_name: String,
+		width: float) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	box.tooltip_text = tooltip
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(UiIcons.icon_rect(icon_name, icon_color, 16.0))
+	var value := Label.new()
+	value.name = value_name
+	value.theme_type_variation = &"ChipLabel"
+	value.custom_minimum_size = Vector2(width, 0.0)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	box.add_child(value)
+	return box
 
 
 func _active_profile_ids() -> Array[int]:
@@ -131,47 +205,103 @@ func _signature_now() -> String:
 	return "%s|%s|%d" % [str(_active_profile_ids()), str(_candidate_ids()), military.equipment.recipes.size()]
 
 
+func _clear_list(box: VBoxContainer) -> void:
+	## Detaches old rows immediately (safe inside a row button's own signal handler) and frees them.
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
 func _rebuild() -> void:
-	for child in _soldier_box.get_children():
-		child.queue_free()
-	for child in _candidate_box.get_children():
-		child.queue_free()
-	_soldier_labels.clear()
-	_candidate_labels.clear()
+	_clear_list(_soldier_box)
+	_clear_list(_candidate_box)
 	for profile_id in _active_profile_ids():
-		var profile: SoldierServiceProfile = military.profiles[profile_id]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
-		var label := Label.new()
-		label.custom_minimum_size = Vector2(370.0, 0.0)
-		_soldier_labels[profile_id] = label
-		row.add_child(label)
-		var drill := Button.new()
-		drill.text = "Drill"
-		drill.pressed.connect(_on_drill.bind(profile.person_id))
-		row.add_child(drill)
-		var end_button := Button.new()
-		end_button.text = "Discharge" if profile.service_type == MilitaryManager.PROFESSIONAL else "Demobilize"
-		end_button.pressed.connect(_on_end_service.bind(profile.person_id))
-		row.add_child(end_button)
-		_soldier_box.add_child(row)
+		_soldier_box.add_child(_build_soldier_row(military.profiles[profile_id]))
 	for person_id in _candidate_ids():
-		var person: PersonData = society.persons[person_id]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
-		var label := Label.new()
-		label.custom_minimum_size = Vector2(300.0, 0.0)
-		_candidate_labels[person_id] = label
-		row.add_child(label)
-		var recruit := Button.new()
-		recruit.text = "Recruit"
-		recruit.pressed.connect(_on_recruit.bind(person_id))
-		row.add_child(recruit)
-		var mobilize := Button.new()
-		mobilize.text = "Militia"
-		mobilize.pressed.connect(_on_mobilize.bind(person_id))
-		row.add_child(mobilize)
-		_candidate_box.add_child(row)
+		_candidate_box.add_child(_build_candidate_row(person_id))
+
+
+func _build_soldier_row(profile: SoldierServiceProfile) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.set_meta("profile_id", profile.service_profile_id)
+	var professional := profile.service_type == MilitaryManager.PROFESSIONAL
+	var type_icon := UiIcons.icon_rect("soldier" if professional else "militia",
+		UiTheme.COLOR_ACCENT if professional else UiTheme.COLOR_INFO, 18.0)
+	type_icon.tooltip_text = "Professional soldier" if professional else "Militia member"
+	type_icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(type_icon)
+	var name_label := Label.new()
+	name_label.name = "NameLabel"
+	name_label.custom_minimum_size = Vector2(96.0, 0.0)
+	name_label.clip_text = true
+	row.add_child(name_label)
+	var role_icon := UiIcons.icon_rect(UiIcons.role_icon(profile.assigned_role_id), UiTheme.COLOR_TEXT, 18.0)
+	role_icon.name = "RoleIcon"
+	role_icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(role_icon)
+	var readiness_icon := UiIcons.icon_rect(UiIcons.readiness_icon(profile.readiness_state),
+		UiTheme.readiness_color(profile.readiness_state), 18.0)
+	readiness_icon.name = "ReadinessIcon"
+	readiness_icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(readiness_icon)
+	row.add_child(_mini_stat("flame", UiTheme.COLOR_WARN, "Morale (0-100)", "Morale", 22.0))
+	row.add_child(_mini_stat("bolt", UiTheme.COLOR_ACCENT, "Power (derived performance)", "Power", 24.0))
+	row.add_child(_mini_stat("pack", UiTheme.COLOR_TEXT, "Assigned equipment items", "Equip", 16.0))
+	row.add_child(_mini_stat("coin", UiIcons.resource_color("coin"), "Wage per season", "Wage", 44.0))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(spacer)
+	var drill := UiIcons.small_icon_button("target", "Start Basic Drill (40 s, 5.00 coins)",
+		&"SmallButton", UiTheme.COLOR_TEXT, 16.0)
+	drill.pressed.connect(_on_drill.bind(profile.person_id))
+	row.add_child(drill)
+	var end_button := UiIcons.small_icon_button("cross", "Discharge (settles wages and returns equipment)",
+		&"DangerButton", UiTheme.COLOR_BAD, 16.0)
+	end_button.pressed.connect(_on_end_service.bind(profile.person_id))
+	row.add_child(end_button)
+	return row
+
+
+func _build_candidate_row(person_id: int) -> HBoxContainer:
+	var person: PersonData = society.persons[person_id]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.set_meta("person_id", person_id)
+	var job_icon := UiIcons.icon_rect(UiIcons.job_icon(person.job_id), UiTheme.COLOR_ACCENT, 18.0)
+	job_icon.name = "JobIcon"
+	job_icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(job_icon)
+	var name_label := Label.new()
+	name_label.name = "NameLabel"
+	name_label.custom_minimum_size = Vector2(140.0, 0.0)
+	name_label.clip_text = true
+	row.add_child(name_label)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(spacer)
+	var recruit := UiIcons.small_icon_button("soldier",
+		"Recruit as professional soldier (%s coins / season)" % SocietyPanel._format_coins(military.policy.professional_wage),
+		&"SmallButton", UiTheme.COLOR_ACCENT, 18.0)
+	recruit.pressed.connect(_on_recruit.bind(person_id))
+	row.add_child(recruit)
+	var mobilize := UiIcons.small_icon_button("militia",
+		"Mobilize as militia (half civilian work, %s coins per season served)" % SocietyPanel._format_coins(military.policy.militia_compensation_per_season),
+		&"SmallButton", UiTheme.COLOR_INFO, 18.0)
+	mobilize.pressed.connect(_on_mobilize.bind(person_id))
+	row.add_child(mobilize)
+	return row
+
+
+func _set_stat(row: Node, value_name: String, text: String, color: Color = Color(0, 0, 0, 0)) -> void:
+	var label := row.find_child(value_name, true, false) as Label
+	if label == null:
+		return
+	label.text = text
+	if color.a > 0.0:
+		label.add_theme_color_override("font_color", color)
 
 
 func refresh() -> void:
@@ -182,44 +312,60 @@ func refresh() -> void:
 	if signature != _signature:
 		_signature = signature
 		_rebuild()
-	_summary.text = "Soldiers: %d (professional %d, militia %d) | Equipment items: %d | Jobs: %d" % [
-		military.active_count(), military.professional_count(), military.militia_count(),
-		military.equipment.active_instance_count(), military.equipment.jobs.size(),
-	]
-	_store_label.text = "Store: wood %.0f iron %.0f leather %.0f cloth %.0f | Treasury %s c" % [
-		float(military.equipment.store.get("wood", 0.0)), float(military.equipment.store.get("iron", 0.0)),
-		float(military.equipment.store.get("leather", 0.0)), float(military.equipment.store.get("cloth", 0.0)),
-		SocietyPanel._format_coins(society.treasury.balance("treasury")),
-	]
-	for profile in military.profiles.values():
-		var label: Label = _soldier_labels.get(profile.service_profile_id)
-		if label == null or not profile.is_active():
+	UiIcons.set_chip(_prof_chip, "%d" % military.professional_count())
+	UiIcons.set_chip(_militia_chip, "%d" % military.militia_count())
+	UiIcons.set_chip(_equipment_chip, "%d" % military.equipment.active_instance_count())
+	UiIcons.set_chip(_jobs_chip, "%d" % military.equipment.jobs.size())
+	for good in MATERIALS:
+		UiIcons.set_chip(_store_chips[good], "%.0f" % float(military.equipment.store.get(good, 0.0)))
+	for row in _soldier_box.get_children():
+		var profile: SoldierServiceProfile = military.profiles.get(int(row.get_meta("profile_id", -1)))
+		if profile == null or not profile.is_active():
 			continue
 		var person: PersonData = society.persons.get(profile.person_id)
+		var professional := profile.service_type == MilitaryManager.PROFESSIONAL
+		var name_label := row.find_child("NameLabel", true, false) as Label
+		if name_label != null:
+			var rank_name: String = RANK_NAMES[clampi(profile.rank_index, 0, RANK_NAMES.size() - 1)]
+			name_label.text = "%s (%s)" % [person.name if person != null else "?",
+				rank_name if professional else "Militia"]
 		var role_name := "No role"
 		if profile.assigned_role_id != &"" and military.roles.has(profile.assigned_role_id):
 			role_name = military.roles[profile.assigned_role_id].display_name
+		var role_icon := row.find_child("RoleIcon", true, false) as TextureRect
+		if role_icon != null:
+			role_icon.texture = UiIcons.texture(UiIcons.role_icon(profile.assigned_role_id))
+			role_icon.modulate = UiTheme.COLOR_TEXT if profile.assigned_role_id != &"" else UiTheme.COLOR_MUTED
+			role_icon.tooltip_text = "Role: %s" % role_name
+		var readiness_icon := row.find_child("ReadinessIcon", true, false) as TextureRect
+		if readiness_icon != null:
+			readiness_icon.texture = UiIcons.texture(UiIcons.readiness_icon(profile.readiness_state))
+			readiness_icon.modulate = UiTheme.readiness_color(profile.readiness_state)
+			readiness_icon.tooltip_text = "Readiness: %s" % str(profile.readiness_state)
 		var summary := military.soldier_summary(profile.person_id)
-		var rank_name: String = RANK_NAMES[clampi(profile.rank_index, 0, RANK_NAMES.size() - 1)]
-		label.text = "%s (%s %s) | role %s | %s | morale %.0f | power %.0f | eq %d | pay %s%s" % [
-			person.name if person != null else "?",
-			rank_name if profile.service_type == MilitaryManager.PROFESSIONAL else "Militia",
-			str(profile.service_status), role_name, str(profile.readiness_state),
-			profile.morale(), float(summary.get("power", 0.0)),
-			int(summary.get("equipment_count", 0)),
-			SocietyPanel._format_coins(int(summary.get("wage", 0))),
-			" | unpaid %s" % SocietyPanel._format_coins(profile.unpaid_wages) if profile.unpaid_wages > 0 else "",
-		]
-	for person_id in _candidate_ids():
-		var label: Label = _candidate_labels.get(person_id)
-		if label == null:
+		_set_stat(row, "Morale", "%.0f" % profile.morale(), UiTheme.mood_color(profile.morale()))
+		_set_stat(row, "Power", "%.0f" % float(summary.get("power", 0.0)))
+		_set_stat(row, "Equip", "%d" % int(summary.get("equipment_count", 0)))
+		_set_stat(row, "Wage", SocietyPanel._format_coins(int(summary.get("wage", 0))))
+		var end_button := row.find_child("Btn_cross", true, false) as Button
+		if end_button != null:
+			end_button.tooltip_text = "Discharge (settles wages and returns equipment)" if professional \
+				else "Demobilize (settles compensation and returns equipment)"
+	for row in _candidate_box.get_children():
+		var person_id := int(row.get_meta("person_id", -1))
+		var person: PersonData = society.persons.get(person_id)
+		if person == null:
 			continue
-		var person: PersonData = society.persons[person_id]
-		var job_name := "Idle"
-		if person.job_id != &"" and society.jobs.has(person.job_id):
-			job_name = society.jobs[person.job_id].display_name
-		label.text = "%s (%d, %s)" % [person.name, person.age, job_name]
+		var job_icon := row.find_child("JobIcon", true, false) as TextureRect
+		if job_icon != null:
+			job_icon.texture = UiIcons.texture(UiIcons.job_icon(person.job_id))
+		var name_label := row.find_child("NameLabel", true, false) as Label
+		if name_label != null:
+			name_label.text = "%s (%d)" % [person.name, person.age]
 	_message_label.text = _message
+	var is_problem := _message.find("refused") >= 0 or _message.find("Cannot") >= 0
+	_message_icon.texture = UiIcons.texture("alert" if is_problem else "info")
+	_message_icon.modulate = UiTheme.COLOR_WARN if is_problem else UiTheme.COLOR_MUTED
 	_updating = false
 
 

@@ -1,8 +1,6 @@
 extends Node3D
-## M00 foundation scene for Medieval Dominion.
-## Uses StageBuilder for the shared environment, places a sample village from the
-## Blender-exported GLBs, plants crops with MultiMesh, and provides time controls
-## and the save/load skeleton.
+## Main game scene (M00-M07): village from imported GLBs, MultiMesh crop plots,
+## society + military simulation, icon-driven HUD, panels and pause menu.
 
 ## building model name, ground position (x, z), yaw in degrees
 const PLACEMENTS: Array[Dictionary] = [
@@ -27,17 +25,20 @@ const PLOTS: Array[Dictionary] = [
 	{"crop": "Wheat", "stage": 4, "pos": Vector2(6, 40), "cols": 12, "rows": 6, "spacing": Vector2(0.25, 0.40)},
 ]
 
+const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
+
 @onready var camera: IsometricCamera = $IsometricCamera
 @onready var time_controller: TimeController = $TimeController
 @onready var society: PopulationManager = $Society
 
 var military: MilitaryManager
-var _hud: Label
+var _hud: GameHud
 var _panel: SocietyPanel
 var _military_panel: MilitaryPanel
+var _pause_menu: PauseMenu
 var _spawned: int = 0
 var _plot_count: int = 0
-var _message: String = ""
+var _was_paused: bool = false
 
 
 func _ready() -> void:
@@ -50,8 +51,14 @@ func _ready() -> void:
 	military.name = "Military"
 	add_child(military)
 	military.setup(society, 1, true)
+	GameSettings.ensure_loaded()
+	time_controller.set_speed_index(GameSettings.default_speed_index)
+	GameSettings.apply_display()
 	time_controller.season_changed.connect(_on_season_changed)
 	_setup_hud()
+	if GameSession.load_on_start:
+		GameSession.reset()
+		_load()
 
 
 func _spawn_village() -> void:
@@ -114,17 +121,85 @@ func _setup_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "HUD"
 	add_child(layer)
-	_hud = Label.new()
-	_hud.position = Vector2(12.0, 10.0)
+	_hud = GameHud.new()
+	_hud.name = "GameHud"
 	layer.add_child(_hud)
+	_hud.setup(society, military, time_controller)
+	_hud.society_toggle_requested.connect(_toggle_society_panel)
+	_hud.military_toggle_requested.connect(_toggle_military_panel)
+
 	_panel = SocietyPanel.new()
 	layer.add_child(_panel)
 	_panel.setup(society)
+	_panel.visible = false
+	_panel.close_requested.connect(_toggle_society_panel)
+
 	_military_panel = MilitaryPanel.new()
 	layer.add_child(_military_panel)
 	_military_panel.setup(military, society)
 	_military_panel.visible = false
-	_update_hud()
+	_military_panel.close_requested.connect(_toggle_military_panel)
+
+	_pause_menu = PauseMenu.new()
+	_pause_menu.name = "PauseMenu"
+	layer.add_child(_pause_menu)
+	_pause_menu.setup()
+	_pause_menu.resume_requested.connect(_close_pause_menu)
+	_pause_menu.save_requested.connect(_on_pause_save)
+	_pause_menu.load_requested.connect(_on_pause_load)
+	_pause_menu.main_menu_requested.connect(_on_pause_main_menu)
+	_pause_menu.quit_requested.connect(_on_pause_quit)
+	_sync_panel_state()
+
+
+func _toggle_society_panel() -> void:
+	_panel.visible = not _panel.visible
+	_sync_panel_state()
+
+
+func _toggle_military_panel() -> void:
+	_military_panel.visible = not _military_panel.visible
+	_sync_panel_state()
+
+
+func _sync_panel_state() -> void:
+	if _hud != null:
+		_hud.set_panel_state(_panel.visible, _military_panel.visible)
+
+
+func _open_pause_menu() -> void:
+	if _pause_menu.visible:
+		return
+	_was_paused = time_controller.paused
+	time_controller.set_paused(true)
+	_pause_menu.open()
+
+
+func _close_pause_menu() -> void:
+	if not _pause_menu.visible:
+		return
+	_pause_menu.close()
+	if not _was_paused:
+		time_controller.set_paused(false)
+
+
+func _on_pause_save() -> void:
+	if _save():
+		_pause_menu.open()
+
+
+func _on_pause_load() -> void:
+	if _load():
+		_pause_menu.open()
+
+
+func _on_pause_main_menu() -> void:
+	GameSession.reset()
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+
+func _on_pause_quit() -> void:
+	get_tree().quit()
 
 
 func _on_season_changed(season_index: int, _year: int) -> void:
@@ -133,49 +208,20 @@ func _on_season_changed(season_index: int, _year: int) -> void:
 	var ended_season: String = TimeController.SEASONS[ended_index % TimeController.SEASONS.size()]
 	var ended_year := 1 + floori(ended_index / float(TimeController.SEASONS.size()))
 	var summary := society.process_season(ended_season, ended_year)
-	_message = "Ended %d %s - treasury %s c | pop %d | births %d deaths %d | bought %d repairs %d | soldiers %d wages %s" % [
+	_hud.show_message("Ended %d %s — treasury %s | pop %d | births %d, deaths %d | soldiers %d" % [
 		ended_year, ended_season,
 		SocietyPanel._format_coins(int(summary["treasury"])),
 		int(summary.get("population", society.population())),
 		int(summary.get("births", 0)), int(summary.get("deaths", 0)),
-		int(summary.get("bought", 0)), int(summary.get("repairs", 0)),
 		int(summary.get("soldiers_active", military.active_count())),
-		SocietyPanel._format_coins(int(summary.get("soldier_wages", 0)))]
+	], "clock", 8.0)
 
 
 func _process(delta: float) -> void:
 	society.set_schedule_time(time_controller.season_elapsed)
 	# Simulation-time progress for training, production and repair; paused time passes 0.
 	military.advance(0.0 if time_controller.paused else delta * time_controller.time_scale)
-	_update_hud()
-
-
-func _update_hud() -> void:
-	if _hud == null:
-		return
-	var paused_text := "PAUSED" if time_controller.paused else "%.0fx" % time_controller.time_scale
-	var lines := PackedStringArray([
-		"Medieval Dominion - M04 military (%d models, %d crop plots)" % [_spawned, _plot_count],
-		"WASD/arrows pan | wheel zoom | middle-drag pan",
-		"Space pause | T speed | N end season | M military | F5 save | F9 load | Home reset view",
-		"Year %d  %s  %d%%  %s" % [
-			time_controller.year(),
-			time_controller.season_name(),
-			int(time_controller.season_progress() * 100.0),
-			paused_text,
-		],
-		"Treasury %s coins | Population %d / %d | Soldiers %d (prof %d, militia %d)" % [
-			SocietyPanel._format_coins(society.treasury.balance("treasury")),
-			society.population(),
-			PopulationManager.POPULATION_GOAL,
-			military.active_count(),
-			military.professional_count(),
-			military.militia_count(),
-		],
-	])
-	if _message != "":
-		lines.append(_message)
-	_hud.text = "\n".join(lines)
+	_hud.refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -184,6 +230,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if not key.pressed or key.echo:
 		return
+	if key.physical_keycode == KEY_ESCAPE:
+		_handle_escape()
+		get_viewport().set_input_as_handled()
+		return
+	if _pause_menu.visible:
+		return
 	match key.physical_keycode:
 		KEY_SPACE:
 			time_controller.toggle_pause()
@@ -191,8 +243,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			time_controller.cycle_speed()
 		KEY_N:
 			time_controller.skip_season()
+		KEY_C:
+			_toggle_society_panel()
 		KEY_M:
-			_military_panel.visible = not _military_panel.visible
+			_toggle_military_panel()
 		KEY_F5:
 			_save()
 		KEY_F9:
@@ -203,7 +257,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera._apply()
 
 
-func _save() -> void:
+func _handle_escape() -> void:
+	if _pause_menu.visible:
+		if _pause_menu.handle_back():
+			return
+		_close_pause_menu()
+	else:
+		_open_pause_menu()
+
+
+func _save() -> bool:
 	var state := {
 		"season_index": time_controller.season_index,
 		"season_elapsed": time_controller.season_elapsed,
@@ -213,14 +276,18 @@ func _save() -> void:
 		"military": military.to_dict(),
 	}
 	var err := SaveManager.save_game(state)
-	_message = "Saved." if err == OK else "Save failed (%d)." % err
+	if err == OK:
+		_hud.show_message("Village saved.", "save")
+	else:
+		_hud.show_message("Save failed (%d)." % err, "alert")
+	return err == OK
 
 
-func _load() -> void:
+func _load() -> bool:
 	var state := SaveManager.load_game()
 	if state.is_empty():
-		_message = "No save found."
-		return
+		_hud.show_message("No save file found.", "alert")
+		return false
 	time_controller.season_index = int(state.get("season_index", 0))
 	time_controller.season_elapsed = float(state.get("season_elapsed", 0.0))
 	var cam_target: Array = state.get("camera_target", [0.0, 0.0, 0.0])
@@ -234,4 +301,6 @@ func _load() -> void:
 			military.from_dict(state["military"])
 		_panel.refresh()
 		_military_panel.refresh()
-	_message = "Loaded."
+	_hud.refresh()
+	_hud.show_message("Village loaded.", "load")
+	return true

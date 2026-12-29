@@ -7,7 +7,8 @@ extends SceneTree
 ##   godot --path . --script res://tools/capture_screenshot.gd -- res://scenes/test_stage.tscn res://screenshots/test_stage_overview.png
 ## "demo" assigns the first-year table jobs and ends one season on scenes that have a Society node.
 ## "military" also arms the workshop, recruits a professional soldier, trains and equips him,
-## mobilizes a militia member and opens the military panel (M04).
+## mobilizes a militia member and opens the society + military panels (M04/M07).
+## "pause" opens the pause menu overlay; add "settings" to open the settings card inside it.
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -19,6 +20,8 @@ func _init() -> void:
 		out_path = args[1]
 	var demo := args.has("demo")
 	var military_demo := args.has("military")
+	var pause_demo := args.has("pause")
+	var settings_demo := args.has("settings")
 	var packed := load(scene_path) as PackedScene
 	if packed == null:
 		print("CAPTURE failed to load ", scene_path)
@@ -75,9 +78,20 @@ func _init() -> void:
 			demo_military.advance(40.0)
 			demo_military.assign_role(1, &"role_infantry")
 			demo_military.mobilize_militia(2)
-			var panel := scene.get("_military_panel") as MilitaryPanel
-			if panel != null:
-				panel.visible = true
+			var military_panel := scene.get("_military_panel") as MilitaryPanel
+			if military_panel != null:
+				military_panel.visible = true
+			var society_panel := scene.get("_panel") as SocietyPanel
+			if society_panel != null:
+				society_panel.visible = true
+			var hud := scene.get("_hud") as GameHud
+			if hud != null:
+				hud.set_panel_state(true, true)
+	if pause_demo and scene.has_method("_open_pause_menu"):
+		scene.call("_open_pause_menu")
+		var pause_menu := scene.get("_pause_menu") as PauseMenu
+		if pause_menu != null and settings_demo:
+			pause_menu._open_settings()
 	for i in 10:
 		await process_frame
 	var image := root.get_texture().get_image()

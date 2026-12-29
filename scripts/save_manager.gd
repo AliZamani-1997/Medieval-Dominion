@@ -8,6 +8,10 @@ const SAVE_DIR := "user://saves"
 const SAVE_PATH := "user://saves/savegame.json"
 
 
+static func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
 static func save_game(state: Dictionary) -> Error:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var payload := {

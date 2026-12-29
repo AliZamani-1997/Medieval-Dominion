@@ -5,6 +5,7 @@ Completed-work reports, one dedicated subfolder per task.
 ## Contents
 
 - `m04-military/` — M04 military milestone report: Soldier System, Military Equipment System, integration, tests and verification. See [m04-military/README.md](m04-military/README.md).
+- `m07-interface/` — M07 interface milestone report: roadmap addition, icon family, theme, main menu, settings, pause menu, HUD and icon-driven panels, tests and screenshots. See [m07-interface/README.md](m07-interface/README.md).
 
 ## Conventions
 
