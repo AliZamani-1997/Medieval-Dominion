@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TrainingProgram" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/training_program.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+program_id = &"training_fitness"
+display_name = "Fitness March"
+description = "Hard marching and conditioning work."
+eligible_service_types = Array[StringName]([&"PROFESSIONAL", &"MILITIA"])
+duration_seconds = 60.0
+cost = 400
+skill_targets = {
+"physical_conditioning": 80.0
+}
+fatigue_change = 15.0
+discipline_gain = 1.0
+experience_gain = 6.0
+required_facility = &""

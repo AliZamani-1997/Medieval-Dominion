@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SoldierRoleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/soldier_role_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+role_id = &"role_sentinel"
+display_name = "Sentinel"
+description = "Defensive support soldier holding a shield and body armour."
+required_skills = {
+"discipline_training": 1,
+"general_training": 1
+}
+min_readiness = 45.0
+allowed_service_types = Array[StringName]([&"PROFESSIONAL", &"MILITIA"])
+required_equipment = {
+&"BODY": ["light_armor", "heavy_armor"],
+&"OFF_HAND": ["shield"]
+}
+attribute_weights = {
+"resilience": 0.5,
+"speed": 0.2,
+"strength": 0.3
+}
+skill_weights = {
+"discipline_training": 0.5,
+"general_training": 0.25,
+"group_coordination": 0.25
+}

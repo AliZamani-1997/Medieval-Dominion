@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ServicePolicy" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/service_policy.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+policy_id = &"default"
+professional_wage = 3500
+rank_wage_multipliers = Array[float]([1.0, 1.25, 1.5])
+leave_wage_factor = 0.5
+militia_compensation_per_season = 1500
+militia_work_factor = 0.5
+professional_min_age = 18
+professional_max_age = 45
+militia_min_age = 18
+militia_max_age = 50
+professional_min_resilience = 15.0
+militia_min_resilience = 10.0
+retirement_age = 55
+starting_morale = 60.0
+morale_baseline = 60.0
+morale_recovery_per_season = 15.0
+fatigue_recovery_per_season = 20.0
+fatigue_rest_threshold = 75.0
+fatigue_limited_threshold = 50.0
+training_max_fatigue = 70.0
+recovering_health_threshold = 25.0
+experience_per_season = 4.0
+discipline_per_season = 0.5
+reliability_gain_per_season = 1.0
+cohesion_gain_per_season = 0.25
+leadership_gain_per_season = 0.1
+stress_resilience_gain_per_season = 0.25
+professional_skill_xp = {
+"equipment_handling": 4.0,
+"general_training": 8.0,
+"physical_conditioning": 6.0
+}
+militia_skill_xp = {
+"general_training": 3.0,
+"physical_conditioning": 2.0
+}
+promotion_experience = Array[float]([60.0, 180.0])
+promotion_leadership = Array[float]([35.0, 55.0])
+promotion_discipline = Array[float]([45.0, 65.0])

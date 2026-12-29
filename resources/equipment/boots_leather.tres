@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"boots_leather"
+display_name = "Leather Boots"
+description = "Sturdy leather boots for service on foot."
+category = &"footwear"
+compatible_slots = Array[StringName]([&"FEET"])
+tags = Array[StringName]([&"boots"])
+base_attributes = {
+&"attack": 0.0,
+&"handling": 0.0,
+&"mobility": 0.0,
+&"protection": 2.0
+}
+production_recipe_id = &"recipe_boots_leather"
+base_production_time = 20.0
+base_market_value = 300
+base_durability = 70.0
+wear_per_season = 3.0
+repair_profile_id = &"repair_boots_leather"
+salvage_profile_id = &"salvage_boots_leather"
+weight = 1.0
+visual_asset = ""
+repairable = true
+repair_material = &"leather"
+repair_material_per_step = 1
+repair_cost_per_point = 1
+repair_seconds_per_point = 0.4
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_boots_leather"

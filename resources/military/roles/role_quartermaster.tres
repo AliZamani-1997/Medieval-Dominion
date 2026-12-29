@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SoldierRoleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/soldier_role_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+role_id = &"role_quartermaster"
+display_name = "Quartermaster"
+description = "Logistics and support soldier handling stores and supplies."
+required_skills = {
+"logistics_support": 1
+}
+min_readiness = 35.0
+allowed_service_types = Array[StringName]([&"PROFESSIONAL", &"MILITIA"])
+required_equipment = {}
+attribute_weights = {
+"intellect": 0.5,
+"resilience": 0.2,
+"technical": 0.3
+}
+skill_weights = {
+"discipline_training": 0.2,
+"group_coordination": 0.2,
+"logistics_support": 0.6
+}

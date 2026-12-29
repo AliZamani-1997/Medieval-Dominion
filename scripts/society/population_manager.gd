@@ -102,6 +102,13 @@ var has_school: bool = false
 var has_healer: bool = false
 var last_summary: Dictionary = {}
 var _last_year: int = -1
+## Optional MilitaryManager attached for service effects (M04); null keeps M01-M03 behaviour.
+var military = null
+
+
+func attach_military(manager) -> void:
+	## Connects the Soldier System: work availability, wages, season hooks, death/departure.
+	military = manager
 
 
 func setup(seed_value: int = 1, with_starting_stock: bool = true) -> void:
@@ -283,6 +290,8 @@ func assign_job(person_id: int, job_id: StringName) -> bool:
 		return false
 	if job_id != &"" and person.age < MIN_WORK_AGE:
 		return false    # 0-13: no work; 14-17 apprentice at 0.5 output via age factor
+	if job_id != &"" and military != null and military.is_professional_active(person_id):
+		return false    # professional soldiers are unavailable for civilian work
 	if person.job_id == job_id:
 		return true
 	person.job_id = job_id
@@ -512,6 +521,8 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		var good := String(job.product)
 		var amount := SocietyRules.job_output(person, job, household.satisfaction)
 		amount *= tool_efficiency(person, job)
+		if military != null:
+			amount *= military.work_factor(person.id)
 		if job.id == &"farmer":
 			amount *= float(SocietyRules.FARM_MULTIPLIER.get(season_name, 1.0))
 		household.stock[good] = float(household.stock.get(good, 0.0)) + amount
@@ -583,6 +594,8 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		if treasury.transfer("treasury", _account(household.id), job.wage, "wage"):
 			summary["wages"] = int(summary["wages"]) + job.wage
 			season_income[household.id] = int(season_income.get(household.id, 0)) + job.wage
+	if military != null:
+		military.pay_season_wages(treasury, summary)
 	for household_id in loans.keys():
 		var loan: Dictionary = loans[household_id]
 		if not loan.get("recalled", false) or int(loan.get("principal", 0)) <= 0:
@@ -616,6 +629,10 @@ func process_season(season_name: String, year: int) -> Dictionary:
 
 	# 6. Aging, births, deaths and arrivals.
 	_update_population(season_name, shortages, summary)
+
+	# 6b. Military service: experience, skills, morale, fatigue, readiness and equipment wear.
+	if military != null:
+		military.process_season(season_name, year, summary)
 
 	summary["treasury"] = treasury.balance("treasury")
 	summary["household_coins"] = {}
@@ -695,6 +712,8 @@ func _household_leaves(household: HouseholdData, summary: Dictionary) -> void:
 			member.departed = true
 			member.job_id = &""
 			_release_person_items(member)
+			if military != null:
+				military.on_person_departed(member.id)
 			member.household_id = -1
 	_close_household(household, "household_departure", summary)
 
@@ -865,6 +884,8 @@ func _kill_person(person: PersonData, summary: Dictionary) -> void:
 	person.job_id = &""
 	person.pregnant = false
 	_release_person_items(person)
+	if military != null:
+		military.on_person_died(person.id)
 	var household := household_of(person)
 	if household != null:
 		household.member_ids.erase(person.id)

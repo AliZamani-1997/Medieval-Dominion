@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/skill_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+skill_id = &"equipment_handling"
+display_name = "Equipment Handling"
+description = "Care and effective use of assigned weapons and armour."
+category = &"military"
+max_level = 50
+base_xp = 20.0
+xp_growth = 4.0
+related_role_tags = Array[StringName]([])
+performance_contribution = 1.0

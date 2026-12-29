@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentTemplate" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_template.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+template_id = &"template_guard_service"
+display_name = "Guard Service"
+description = "Spear, wooden shield, gambeson and iron helmet for gate and patrol duty."
+revision = 1
+slots = {
+&"BODY": &"armor_gambeson",
+&"HEAD": &"helmet_iron",
+&"MAIN_HAND": &"weapon_spear",
+&"OFF_HAND": &"shield_wooden"
+}

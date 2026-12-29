@@ -4,7 +4,7 @@ Completed-work reports, one dedicated subfolder per task.
 
 ## Contents
 
-No task reports yet. Add a subfolder per task (`report/<task-name>/`) with a `README.md` from the `medieval-docs-and-reports` skill template, and list it here.
+- `m04-military/` — M04 military milestone report: Soldier System, Military Equipment System, integration, tests and verification. See [m04-military/README.md](m04-military/README.md).
 
 ## Conventions
 

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"weapon_spear"
+display_name = "Spear"
+description = "Ash shaft with an iron head; the standard infantry polearm."
+category = &"weapon"
+compatible_slots = Array[StringName]([&"MAIN_HAND"])
+tags = Array[StringName]([&"melee", &"polearm"])
+base_attributes = {
+&"attack": 12.0,
+&"handling": 0.0,
+&"mobility": 0.0,
+&"protection": 0.0
+}
+production_recipe_id = &"recipe_weapon_spear"
+base_production_time = 30.0
+base_market_value = 500
+base_durability = 80.0
+wear_per_season = 3.5
+repair_profile_id = &"repair_weapon_spear"
+salvage_profile_id = &"salvage_weapon_spear"
+weight = 2.0
+visual_asset = ""
+repairable = true
+repair_material = &"wood"
+repair_material_per_step = 1
+repair_cost_per_point = 2
+repair_seconds_per_point = 0.5
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_weapon_spear"

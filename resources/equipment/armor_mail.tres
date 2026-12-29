@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"armor_mail"
+display_name = "Mail Shirt"
+description = "Heavy iron mail; high protection, noticeable mobility loss."
+category = &"body_armor"
+compatible_slots = Array[StringName]([&"BODY"])
+tags = Array[StringName]([&"heavy_armor"])
+base_attributes = {
+&"attack": 0.0,
+&"handling": 0.0,
+&"mobility": -0.1,
+&"protection": 30.0
+}
+production_recipe_id = &"recipe_armor_mail"
+base_production_time = 70.0
+base_market_value = 2500
+base_durability = 120.0
+wear_per_season = 2.0
+repair_profile_id = &"repair_armor_mail"
+salvage_profile_id = &"salvage_armor_mail"
+weight = 9.0
+visual_asset = ""
+repairable = true
+repair_material = &"iron"
+repair_material_per_step = 2
+repair_cost_per_point = 5
+repair_seconds_per_point = 0.8
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_armor_mail"

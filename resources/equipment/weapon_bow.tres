@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"weapon_bow"
+display_name = "Hunting Bow"
+description = "Simple bow for ranged support roles."
+category = &"weapon"
+compatible_slots = Array[StringName]([&"MAIN_HAND"])
+tags = Array[StringName]([&"ranged", &"bow"])
+base_attributes = {
+&"attack": 10.0,
+&"handling": 3.0,
+&"mobility": 0.0,
+&"protection": 0.0
+}
+production_recipe_id = &"recipe_weapon_bow"
+base_production_time = 35.0
+base_market_value = 600
+base_durability = 60.0
+wear_per_season = 3.0
+repair_profile_id = &"repair_weapon_bow"
+salvage_profile_id = &"salvage_weapon_bow"
+weight = 0.8
+visual_asset = ""
+repairable = true
+repair_material = &"wood"
+repair_material_per_step = 1
+repair_cost_per_point = 2
+repair_seconds_per_point = 0.5
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_weapon_bow"

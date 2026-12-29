@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipmentTemplate" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_template.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+template_id = &"template_standard_issue"
+display_name = "Standard Issue"
+description = "Spear, padded gambeson and leather boots for the line infantry."
+revision = 1
+slots = {
+&"BODY": &"armor_gambeson",
+&"FEET": &"boots_leather",
+&"MAIN_HAND": &"weapon_spear"
+}

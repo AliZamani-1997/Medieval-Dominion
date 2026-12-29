@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"armor_gambeson"
+display_name = "Padded Gambeson"
+description = "Quilted cloth armour; light protection with little mobility loss."
+category = &"body_armor"
+compatible_slots = Array[StringName]([&"BODY"])
+tags = Array[StringName]([&"light_armor"])
+base_attributes = {
+&"attack": 0.0,
+&"handling": 0.0,
+&"mobility": -0.02,
+&"protection": 14.0
+}
+production_recipe_id = &"recipe_armor_gambeson"
+base_production_time = 30.0
+base_market_value = 800
+base_durability = 90.0
+wear_per_season = 3.0
+repair_profile_id = &"repair_armor_gambeson"
+salvage_profile_id = &"salvage_armor_gambeson"
+weight = 2.5
+visual_asset = ""
+repairable = true
+repair_material = &"cloth"
+repair_material_per_step = 1
+repair_cost_per_point = 2
+repair_seconds_per_point = 0.5
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_armor_gambeson"

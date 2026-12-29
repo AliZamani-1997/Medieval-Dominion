@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"weapon_sword"
+display_name = "Sword"
+description = "Balanced iron blade; strong attack and easy handling."
+category = &"weapon"
+compatible_slots = Array[StringName]([&"MAIN_HAND"])
+tags = Array[StringName]([&"melee", &"sword"])
+base_attributes = {
+&"attack": 18.0,
+&"handling": 4.0,
+&"mobility": 0.0,
+&"protection": 0.0
+}
+production_recipe_id = &"recipe_weapon_sword"
+base_production_time = 45.0
+base_market_value = 1200
+base_durability = 100.0
+wear_per_season = 2.5
+repair_profile_id = &"repair_weapon_sword"
+salvage_profile_id = &"salvage_weapon_sword"
+weight = 1.6
+visual_asset = ""
+repairable = true
+repair_material = &"iron"
+repair_material_per_step = 1
+repair_cost_per_point = 4
+repair_seconds_per_point = 0.6
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_weapon_sword"

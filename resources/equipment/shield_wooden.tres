@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"shield_wooden"
+display_name = "Wooden Shield"
+description = "Plank shield that absorbs blows at a small mobility cost."
+category = &"shield"
+compatible_slots = Array[StringName]([&"OFF_HAND"])
+tags = Array[StringName]([&"shield"])
+base_attributes = {
+&"attack": 0.0,
+&"handling": 0.0,
+&"mobility": -0.03,
+&"protection": 10.0
+}
+production_recipe_id = &"recipe_shield_wooden"
+base_production_time = 25.0
+base_market_value = 400
+base_durability = 70.0
+wear_per_season = 4.0
+repair_profile_id = &"repair_shield_wooden"
+salvage_profile_id = &"salvage_shield_wooden"
+weight = 3.0
+visual_asset = ""
+repairable = true
+repair_material = &"wood"
+repair_material_per_step = 1
+repair_cost_per_point = 2
+repair_seconds_per_point = 0.5
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_shield_wooden"

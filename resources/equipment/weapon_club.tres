@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"weapon_club"
+display_name = "Wooden Club"
+description = "Cheap melee weapon carved from a single log."
+category = &"weapon"
+compatible_slots = Array[StringName]([&"MAIN_HAND"])
+tags = Array[StringName]([&"melee"])
+base_attributes = {
+&"attack": 6.0,
+&"handling": 2.0,
+&"mobility": 0.0,
+&"protection": 0.0
+}
+production_recipe_id = &"recipe_weapon_club"
+base_production_time = 20.0
+base_market_value = 200
+base_durability = 60.0
+wear_per_season = 5.0
+repair_profile_id = &"repair_weapon_club"
+salvage_profile_id = &"salvage_weapon_club"
+weight = 1.5
+visual_asset = ""
+repairable = true
+repair_material = &"wood"
+repair_material_per_step = 1
+repair_cost_per_point = 1
+repair_seconds_per_point = 0.4
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_weapon_club"

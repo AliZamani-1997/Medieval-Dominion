@@ -31,8 +31,10 @@ const PLOTS: Array[Dictionary] = [
 @onready var time_controller: TimeController = $TimeController
 @onready var society: PopulationManager = $Society
 
+var military: MilitaryManager
 var _hud: Label
 var _panel: SocietyPanel
+var _military_panel: MilitaryPanel
 var _spawned: int = 0
 var _plot_count: int = 0
 var _message: String = ""
@@ -44,6 +46,10 @@ func _ready() -> void:
 	_spawn_village()
 	_spawn_plots()
 	society.setup(1, true)
+	military = MilitaryManager.new()
+	military.name = "Military"
+	add_child(military)
+	military.setup(society, 1, true)
 	time_controller.season_changed.connect(_on_season_changed)
 	_setup_hud()
 
@@ -114,6 +120,10 @@ func _setup_hud() -> void:
 	_panel = SocietyPanel.new()
 	layer.add_child(_panel)
 	_panel.setup(society)
+	_military_panel = MilitaryPanel.new()
+	layer.add_child(_military_panel)
+	_military_panel.setup(military, society)
+	_military_panel.visible = false
 	_update_hud()
 
 
@@ -123,16 +133,20 @@ func _on_season_changed(season_index: int, _year: int) -> void:
 	var ended_season: String = TimeController.SEASONS[ended_index % TimeController.SEASONS.size()]
 	var ended_year := 1 + floori(ended_index / float(TimeController.SEASONS.size()))
 	var summary := society.process_season(ended_season, ended_year)
-	_message = "Ended %d %s - treasury %s c | pop %d | births %d deaths %d | bought %d repairs %d" % [
+	_message = "Ended %d %s - treasury %s c | pop %d | births %d deaths %d | bought %d repairs %d | soldiers %d wages %s" % [
 		ended_year, ended_season,
 		SocietyPanel._format_coins(int(summary["treasury"])),
 		int(summary.get("population", society.population())),
 		int(summary.get("births", 0)), int(summary.get("deaths", 0)),
-		int(summary.get("bought", 0)), int(summary.get("repairs", 0))]
+		int(summary.get("bought", 0)), int(summary.get("repairs", 0)),
+		int(summary.get("soldiers_active", military.active_count())),
+		SocietyPanel._format_coins(int(summary.get("soldier_wages", 0)))]
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	society.set_schedule_time(time_controller.season_elapsed)
+	# Simulation-time progress for training, production and repair; paused time passes 0.
+	military.advance(0.0 if time_controller.paused else delta * time_controller.time_scale)
 	_update_hud()
 
 
@@ -141,19 +155,22 @@ func _update_hud() -> void:
 		return
 	var paused_text := "PAUSED" if time_controller.paused else "%.0fx" % time_controller.time_scale
 	var lines := PackedStringArray([
-		"Medieval Dominion - M03 living economy (%d models, %d crop plots)" % [_spawned, _plot_count],
+		"Medieval Dominion - M04 military (%d models, %d crop plots)" % [_spawned, _plot_count],
 		"WASD/arrows pan | wheel zoom | middle-drag pan",
-		"Space pause | T speed | N end season | F5 save | F9 load | Home reset view",
+		"Space pause | T speed | N end season | M military | F5 save | F9 load | Home reset view",
 		"Year %d  %s  %d%%  %s" % [
 			time_controller.year(),
 			time_controller.season_name(),
 			int(time_controller.season_progress() * 100.0),
 			paused_text,
 		],
-		"Treasury %s coins | Population %d / %d" % [
+		"Treasury %s coins | Population %d / %d | Soldiers %d (prof %d, militia %d)" % [
 			SocietyPanel._format_coins(society.treasury.balance("treasury")),
 			society.population(),
 			PopulationManager.POPULATION_GOAL,
+			military.active_count(),
+			military.professional_count(),
+			military.militia_count(),
 		],
 	])
 	if _message != "":
@@ -174,6 +191,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			time_controller.cycle_speed()
 		KEY_N:
 			time_controller.skip_season()
+		KEY_M:
+			_military_panel.visible = not _military_panel.visible
 		KEY_F5:
 			_save()
 		KEY_F9:
@@ -191,6 +210,7 @@ func _save() -> void:
 		"camera_target": [camera.target.x, camera.target.y, camera.target.z],
 		"camera_size": camera.view_size,
 		"society": society.to_dict(),
+		"military": military.to_dict(),
 	}
 	var err := SaveManager.save_game(state)
 	_message = "Saved." if err == OK else "Save failed (%d)." % err
@@ -210,5 +230,8 @@ func _load() -> void:
 	camera._apply()
 	if state.has("society"):
 		society.from_dict(state["society"])
+		if state.has("military"):
+			military.from_dict(state["military"])
 		_panel.refresh()
+		_military_panel.refresh()
 	_message = "Loaded."

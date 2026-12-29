@@ -40,7 +40,7 @@ func setup(p_society: PopulationManager) -> void:
 	margin.add_child(root_box)
 
 	var title := Label.new()
-	title.text = "Village - Society (M03)"
+	title.text = "Village - Society (M04)"
 	root_box.add_child(title)
 
 	_summary = Label.new()

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+definition_id = &"helmet_iron"
+display_name = "Iron Helmet"
+description = "Open iron helmet for head protection."
+category = &"head_armor"
+compatible_slots = Array[StringName]([&"HEAD"])
+tags = Array[StringName]([&"helmet"])
+base_attributes = {
+&"attack": 0.0,
+&"handling": 0.0,
+&"mobility": -0.01,
+&"protection": 8.0
+}
+production_recipe_id = &"recipe_helmet_iron"
+base_production_time = 30.0
+base_market_value = 600
+base_durability = 90.0
+wear_per_season = 2.5
+repair_profile_id = &"repair_helmet_iron"
+salvage_profile_id = &"salvage_helmet_iron"
+weight = 1.5
+visual_asset = ""
+repairable = true
+repair_material = &"iron"
+repair_material_per_step = 1
+repair_cost_per_point = 3
+repair_seconds_per_point = 0.5
+repair_restore_fraction = 0.85
+repair_max_durability_loss = 1.5
+salvage_recipe_id = &"salvage_helmet_iron"

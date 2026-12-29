@@ -5,7 +5,7 @@ Project tooling: Blender asset generators and the Godot post-import script.
 ## Contents
 
 - `medieval_post_import.gd` — Godot `EditorScenePostImport` script (`res://tools/medieval_post_import.gd`); rebuilds bump detail with triplanar noise and shares materials in `res://materials/`. Local source copy lives in `godot_tools/medieval_post_import.gd`.
-- `capture_screenshot.gd` — screenshot helper for visual QA (`godot --path . --rendering-driver opengl3 --script res://tools/capture_screenshot.gd -- <scene> <out.png> [target_x target_z view_size] [demo]`; `demo` assigns the table jobs and ends one year).
+- `capture_screenshot.gd` — screenshot helper for visual QA (`godot --path . --rendering-driver opengl3 --script res://tools/capture_screenshot.gd -- <scene> <out.png> [target_x target_z view_size] [demo] [military]`; `demo` assigns the table jobs and ends one year; `military` additionally recruits/trains/equips a soldier, mobilizes a militia member and opens the M04 military panel).
 - `blender/` — Blender Python generators for every 3D item and batch GLB export. See [blender/README.md](blender/README.md).
 
 ## Conventions

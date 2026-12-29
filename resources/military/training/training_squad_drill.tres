@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TrainingProgram" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/training_program.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+program_id = &"training_squad_drill"
+display_name = "Squad Drill"
+description = "Small-unit manoeuvres and group discipline."
+eligible_service_types = Array[StringName]([&"PROFESSIONAL", &"MILITIA"])
+duration_seconds = 60.0
+cost = 900
+skill_targets = {
+"discipline_training": 35.0,
+"group_coordination": 70.0
+}
+fatigue_change = 20.0
+discipline_gain = 3.0
+experience_gain = 10.0
+required_facility = &""

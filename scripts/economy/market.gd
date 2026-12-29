@@ -10,6 +10,10 @@ const ITEM_STOCK_DEFAULT: Dictionary = {
 	"clothing_tunic": 100, "clothing_shoes": 100, "clothing_cloak": 60, "clothing_cap": 60,
 	"tool_axe": 40, "tool_pickaxe": 40, "tool_hoe": 40, "tool_hammer": 40,
 	"furniture_bed": 20, "furniture_blanket": 40, "furniture_pot": 30, "furniture_chest": 20,
+	# Military equipment on the market shelves (citizens may buy personal equipment, M04).
+	"weapon_club": 10, "weapon_spear": 10, "weapon_sword": 6, "weapon_bow": 6,
+	"shield_wooden": 8, "armor_gambeson": 8, "armor_mail": 4, "helmet_iron": 6,
+	"boots_leather": 10,
 }
 
 ## Units bought by the trader this year per good.

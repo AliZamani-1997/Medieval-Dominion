@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SoldierRoleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/soldier_role_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+role_id = &"role_scout"
+display_name = "Scout"
+description = "Reconnaissance soldier who ranges ahead of the main force."
+required_skills = {
+"physical_conditioning": 1
+}
+min_readiness = 45.0
+allowed_service_types = Array[StringName]([&"PROFESSIONAL", &"MILITIA"])
+required_equipment = {}
+attribute_weights = {
+"intellect": 0.2,
+"resilience": 0.3,
+"speed": 0.5
+}
+skill_weights = {
+"general_training": 0.2,
+"group_coordination": 0.2,
+"physical_conditioning": 0.6
+}

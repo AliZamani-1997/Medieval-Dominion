@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SoldierRoleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/soldier_role_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+role_id = &"role_infantry"
+display_name = "Infantry"
+description = "General line infantry carrying a melee weapon."
+required_skills = {
+"general_training": 1
+}
+min_readiness = 40.0
+allowed_service_types = Array[StringName]([&"PROFESSIONAL", &"MILITIA"])
+required_equipment = {
+&"MAIN_HAND": ["melee", "polearm"]
+}
+attribute_weights = {
+"resilience": 0.3,
+"speed": 0.3,
+"strength": 0.4
+}
+skill_weights = {
+"discipline_training": 0.25,
+"general_training": 0.5,
+"physical_conditioning": 0.25
+}

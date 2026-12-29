@@ -7,6 +7,7 @@ Headless GDScript rule checks (run with `--headless --script`).
 - `test_society.gd` — M01 Society checks: woodcutter formula example, founder setup, job assignment/fit, first-year table (436 coins from trader, treasury +44.4), season-loop invariants (currency, stocks, trader limits, ledger, partner age, single job). 315 checks.
 - `test_family.gd` — M02 family checks: aging and skill growth, conception conditions, birth and religiousness formula, partnership rules (age, kin, religiousness gap), equal inheritance and orphan guardians, loans and repayment, 110-season three-generation run with the family invariants, JSON save/load round-trip. 100 checks.
 - `test_economy.gd` — M03 closed living economy checks: currency conservation and external trade, market stock requirement, clothing slots and equip rules, tool custody and efficiency, goods transfers, wear and repair, daily schedule and single seasonal consumption, purchase priority, living-standard tiers, satisfaction from conditions, JSON save/load of items. 90 checks.
+- `test_military.gd` — M04 soldier and equipment checks: equipment core (unique ids, ownership vs custody, slots), templates/loadouts (preview, confirm, no silent overwrite, missing slots), performance model (equipment and condition affect only relevant derived values), workshop production (real inputs, quality, workers, pause/time scale, single output), citizen equipment and militia (ownership retained, compensation ledger), durability/wear and repair (materials, fee, max-durability loss, single application), battlefield recovery and salvage (no duplication, ownership policy), soldier identity/lifecycle (no second person, one active profile, leave, discharge, retirement, re-enlistment), wages/morale/promotion/death hooks, skills/roles/training (eligibility reasons, idempotent rewards, readiness states), season integration (recruiting a woodcutter lowers wood output; militia work factor), JSON save/load round-trip and post-load double-apply guards. 421 checks.
 
 ## Run
 
@@ -14,6 +15,7 @@ Headless GDScript rule checks (run with `--headless --script`).
 godot --headless --path . --script res://tests/test_society.gd
 godot --headless --path . --script res://tests/test_family.gd
 godot --headless --path . --script res://tests/test_economy.gd
+godot --headless --path . --script res://tests/test_military.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

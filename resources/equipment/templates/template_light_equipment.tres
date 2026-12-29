@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipmentTemplate" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_template.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+template_id = &"template_light_equipment"
+display_name = "Light Equipment"
+description = "Wooden club and leather boots; minimal cost for a new recruit."
+revision = 1
+slots = {
+&"FEET": &"boots_leather",
+&"MAIN_HAND": &"weapon_club"
+}

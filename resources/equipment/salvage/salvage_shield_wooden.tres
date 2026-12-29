@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SalvageRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/salvage_recipe.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = &"salvage_shield_wooden"
+definition_id = &"shield_wooden"
+outputs = {
+"wood": 1.0
+}
+recipe_version = 1

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ProductionRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/production_recipe.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = &"recipe_armor_gambeson"
+display_name = "Sew Gambeson"
+output_definition_id = &"armor_gambeson"
+inputs = {
+"cloth": 2.0,
+"leather": 1.0
+}
+required_workshop_type = &"textile"
+required_worker_role = &""
+base_duration = 30.0
+skill_requirements = {}
+quality_base = 0.6
+worker_quality_bonus = 0.3
+workshop_quality_bonus = 0.1
+recipe_version = 1

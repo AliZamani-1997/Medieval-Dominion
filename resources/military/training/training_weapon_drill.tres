@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TrainingProgram" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/training_program.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+program_id = &"training_weapon_drill"
+display_name = "Weapon Drill"
+description = "Practice with spear, sword and shield under an instructor."
+eligible_service_types = Array[StringName]([&"PROFESSIONAL", &"MILITIA"])
+duration_seconds = 50.0
+cost = 800
+skill_targets = {
+"equipment_handling": 70.0,
+"general_training": 25.0
+}
+fatigue_change = 25.0
+discipline_gain = 1.0
+experience_gain = 8.0
+required_facility = &""

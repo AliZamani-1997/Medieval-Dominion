@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TrainingProgram" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/soldiers/training_program.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+program_id = &"training_command"
+display_name = "Leadership Course"
+description = "Command studies for professional soldiers only."
+eligible_service_types = Array[StringName]([&"PROFESSIONAL"])
+duration_seconds = 90.0
+cost = 2000
+skill_targets = {
+"group_coordination": 30.0,
+"leadership": 90.0
+}
+fatigue_change = 15.0
+discipline_gain = 2.0
+experience_gain = 15.0
+required_facility = &""

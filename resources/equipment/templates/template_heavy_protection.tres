@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EquipmentTemplate" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/equipment/equipment_template.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+template_id = &"template_heavy_protection"
+display_name = "Heavy Protection"
+description = "Sword, wooden shield, mail shirt and iron helmet for assault troops."
+revision = 1
+slots = {
+&"BODY": &"armor_mail",
+&"HEAD": &"helmet_iron",
+&"MAIN_HAND": &"weapon_sword",
+&"OFF_HAND": &"shield_wooden"
+}
