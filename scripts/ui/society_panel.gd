@@ -10,6 +10,8 @@ var _people_box: VBoxContainer
 var _household_labels: Dictionary = {}   # household id -> Label
 var _job_buttons: Dictionary = {}        # person id -> OptionButton
 var _fit_labels: Dictionary = {}         # person id -> Label
+var _built_person_ids: Array[int] = []
+var _built_household_ids: Array[int] = []
 var _updating: bool = false
 
 
@@ -37,7 +39,7 @@ func setup(p_society: PopulationManager) -> void:
 	margin.add_child(root_box)
 
 	var title := Label.new()
-	title.text = "Village - Society (M01)"
+	title.text = "Village - Society (M02)"
 	root_box.add_child(title)
 
 	_summary = Label.new()
@@ -57,10 +59,28 @@ func setup(p_society: PopulationManager) -> void:
 	root_box.add_child(_people_box)
 
 	_build_households()
+	_built_household_ids = _active_household_ids()
+	_built_person_ids = _alive_person_ids()
 	_build_people()
 
 	society.state_changed.connect(refresh)
 	refresh()
+
+
+func _active_household_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for household in society.households.values():
+		ids.append(household.id)
+	ids.sort()
+	return ids
+
+
+func _rebuild_households() -> void:
+	for child in _household_box.get_children():
+		child.queue_free()
+	_household_labels.clear()
+	_built_household_ids = _active_household_ids()
+	_build_households()
 
 
 func _build_households() -> void:
@@ -70,8 +90,28 @@ func _build_households() -> void:
 		_household_box.add_child(label)
 
 
+func _alive_person_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for person in society.persons.values():
+		if person.alive and not person.departed:
+			ids.append(person.id)
+	ids.sort()
+	return ids
+
+
+func _rebuild_people() -> void:
+	for child in _people_box.get_children():
+		child.queue_free()
+	_job_buttons.clear()
+	_fit_labels.clear()
+	_built_person_ids = _alive_person_ids()
+	_build_people()
+
+
 func _build_people() -> void:
 	for person in society.persons.values():
+		if not person.alive or person.departed:
+			continue
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 
@@ -114,6 +154,10 @@ func refresh() -> void:
 	if society == null:
 		return
 	_updating = true
+	if _active_household_ids() != _built_household_ids:
+		_rebuild_households()
+	if _alive_person_ids() != _built_person_ids:
+		_rebuild_people()
 	_summary.text = "Treasury: %s coins   Population: %d / %d" % [
 		_format_coins(society.treasury.balance("treasury")),
 		society.population(),
@@ -123,13 +167,15 @@ func refresh() -> void:
 		var label: Label = _household_labels.get(household.id)
 		if label == null:
 			continue
-		label.text = "%s: %s c | food %.0f | wood %.0f | stone %.0f | mood %.0f" % [
+		label.text = "%s (%d): %s c | food %.0f | wood %.0f | stone %.0f | mood %.0f%s" % [
 			household.name,
+			household.member_ids.size(),
 			_format_coins(society.treasury.balance("house_%d" % household.id)),
 			float(household.stock.get("food", 0.0)),
 			float(household.stock.get("wood", 0.0)),
 			float(household.stock.get("stone", 0.0)),
 			household.satisfaction,
+			" [orphans]" if household.orphaned else "",
 		]
 	for person in society.persons.values():
 		var button: OptionButton = _job_buttons.get(person.id)

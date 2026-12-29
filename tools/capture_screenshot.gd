@@ -41,7 +41,8 @@ func _init() -> void:
 				society.assign_job(index + 1, plan[index])
 			var time_controller := scene.get_node_or_null("TimeController") as TimeController
 			if time_controller != null:
-				time_controller.skip_season()
+				for season in 4:
+					time_controller.skip_season()
 	for i in 10:
 		await process_frame
 	var image := root.get_texture().get_image()

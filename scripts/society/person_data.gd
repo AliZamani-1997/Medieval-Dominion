@@ -15,9 +15,13 @@ var skills: Dictionary = {}
 var job_id: StringName = &""
 var pregnant: bool = false
 var household_id: int = -1
+var family_id: int = -1
 var father_id: int = -1
 var mother_id: int = -1
 var partner_id: int = -1
+var alive: bool = true
+## True when the person left the village (household departure), not a death.
+var departed: bool = false
 
 
 func attr(key: String) -> float:

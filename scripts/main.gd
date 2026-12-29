@@ -123,8 +123,11 @@ func _on_season_changed(season_index: int, _year: int) -> void:
 	var ended_season: String = TimeController.SEASONS[ended_index % TimeController.SEASONS.size()]
 	var ended_year := 1 + floori(ended_index / float(TimeController.SEASONS.size()))
 	var summary := society.process_season(ended_season, ended_year)
-	_message = "Ended %d %s - treasury %s coins" % [
-		ended_year, ended_season, SocietyPanel._format_coins(int(summary["treasury"]))]
+	_message = "Ended %d %s - treasury %s c | pop %d | births %d deaths %d" % [
+		ended_year, ended_season,
+		SocietyPanel._format_coins(int(summary["treasury"])),
+		int(summary.get("population", society.population())),
+		int(summary.get("births", 0)), int(summary.get("deaths", 0))]
 
 
 func _process(_delta: float) -> void:
@@ -136,7 +139,7 @@ func _update_hud() -> void:
 		return
 	var paused_text := "PAUSED" if time_controller.paused else "%.0fx" % time_controller.time_scale
 	var lines := PackedStringArray([
-		"Medieval Dominion - M01 society MVP (%d models, %d crop plots)" % [_spawned, _plot_count],
+		"Medieval Dominion - M02 society & family (%d models, %d crop plots)" % [_spawned, _plot_count],
 		"WASD/arrows pan | wheel zoom | middle-drag pan",
 		"Space pause | T speed | N end season | F5 save | F9 load | Home reset view",
 		"Year %d  %s  %d%%  %s" % [
@@ -185,6 +188,7 @@ func _save() -> void:
 		"season_elapsed": time_controller.season_elapsed,
 		"camera_target": [camera.target.x, camera.target.y, camera.target.z],
 		"camera_size": camera.view_size,
+		"society": society.to_dict(),
 	}
 	var err := SaveManager.save_game(state)
 	_message = "Saved." if err == OK else "Save failed (%d)." % err
@@ -202,4 +206,7 @@ func _load() -> void:
 		camera.target = Vector3(float(cam_target[0]), float(cam_target[1]), float(cam_target[2]))
 	camera.view_size = float(state.get("camera_size", 34.0))
 	camera._apply()
+	if state.has("society"):
+		society.from_dict(state["society"])
+		_panel.refresh()
 	_message = "Loaded."

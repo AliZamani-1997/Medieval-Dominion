@@ -9,6 +9,7 @@ Visual QA captures of the M00 scenes (Godot GL Compatibility renderer, 1600x900)
 - `test_stage_plants_closeup.png` — tight close-up of several crop plants.
 - `main_village_overview.png` — the main foundation scene at default camera (houses, sawmill, stonecutter, MultiMesh crop plots).
 - `main_m01_society.png` — main scene with the M01 society panel (jobs assigned, one season ended: treasury 1012.23 coins).
+- `main_m02_family.png` — main scene with the M02 panel after one year (household resident counts, stocks, mood, ages).
 
 ## Regenerate
 
