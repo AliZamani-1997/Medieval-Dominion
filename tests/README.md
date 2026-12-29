@@ -18,7 +18,7 @@ Headless GDScript rule checks (run with `--headless --script`).
 
 ## Run
 
-All suites at once (about 25 s):
+All suites at once (about 30 s):
 
 ```
 godot --headless --path . --script res://tests/run_all.gd
