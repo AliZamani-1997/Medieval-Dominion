@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AnimalSpeciesDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animals/animal_species_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+species_id = &"wolf"
+display_name = "Wolf"
+category = &"carnivore"
+model_key = "CHR_Animal_Wolf_A"
+mature_age_seasons = 2.0
+senior_age_seasons = 7.0
+lifespan_seasons = 11.0
+social_structure = &"pack"
+group_size = 4
+habitat = &"forest"
+habitat_capacity = 8
+base_health = 100.0
+base_strength = 75.0
+base_speed = 80.0
+base_defense = 45.0
+aggression = 0.9
+can_attack_workers = true
+can_attack_livestock = true
+threat_chance_per_season = 0.25
+breeding_seasons = Array[StringName]([&"WINTER"])
+gestation_seasons = 1
+litter_min = 1
+litter_max = 2
+recovery_seasons = 2
+domesticatable = false
+domestication_threshold = 5
+products = {}
+hunt_meat = 10.0
+hunt_hide = 3.0
+background_growth = 0.08
+background_mortality = 0.1
+background_min = 1

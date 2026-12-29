@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ChallengeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/challenges/challenge_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+challenge_id = &"predator_threat"
+title = "Predator Threat"
+description = "Wolves prowl near the village and threaten workers and livestock."
+category = &"ECOLOGICAL"
+event_kind = &"SIMULATION"
+positive = false
+weight = 1.0
+cooldown_seasons = 1
+max_concurrent = 1
+min_population = 0
+seasons = Array[StringName]([])
+weather = Array[StringName]([])
+min_treasury = 0
+responses = [{
+"cost": 1000,
+"id": "guard_hunt",
+"label": "Send the guard to drive them off",
+"resolve": true,
+"severity_delta": -2
+}]
+chain_child_id = &""
+chain_severity = 3
+auto_resolve_seasons = 1
+failure_category = &""
+failure_severity = 3

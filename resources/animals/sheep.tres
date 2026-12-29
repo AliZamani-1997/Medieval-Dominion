@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AnimalSpeciesDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animals/animal_species_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+species_id = &"sheep"
+display_name = "Sheep"
+category = &"domestic"
+model_key = "CHR_Animal_Sheep_A"
+mature_age_seasons = 1.5
+senior_age_seasons = 7.0
+lifespan_seasons = 12.0
+social_structure = &"herd"
+group_size = 6
+habitat = &"pasture"
+habitat_capacity = 18
+base_health = 70.0
+base_strength = 30.0
+base_speed = 40.0
+base_defense = 20.0
+aggression = 0.0
+can_attack_workers = false
+can_attack_livestock = false
+threat_chance_per_season = 0.0
+breeding_seasons = Array[StringName]([&"AUTUMN"])
+gestation_seasons = 1
+litter_min = 1
+litter_max = 2
+recovery_seasons = 1
+domesticatable = true
+domestication_threshold = 3
+products = {
+"food": 2.0,
+"wool": 2.0
+}
+hunt_meat = 20.0
+hunt_hide = 2.0
+background_growth = 0.04
+background_mortality = 0.04
+background_min = 0

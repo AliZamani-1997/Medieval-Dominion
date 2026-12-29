@@ -124,7 +124,7 @@ func icon_buttons_have_tooltips(node: Node) -> bool:
 # ------------------------------------------------------------------ 1. icons and theme
 
 func test_icons_and_theme() -> void:
-	check(UiIcons.CATALOG.size() == 58, "icon catalog lists 58 icons (%d)" % UiIcons.CATALOG.size())
+	check(UiIcons.CATALOG.size() == 62, "icon catalog lists 62 icons (%d)" % UiIcons.CATALOG.size())
 	var missing: Array[String] = []
 	for icon_name in UiIcons.CATALOG:
 		var texture := UiIcons.texture(icon_name)
@@ -175,16 +175,21 @@ func test_settings_and_speed() -> void:
 	if FileAccess.file_exists(temp_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
 	GameSettings.load_settings(temp_path)
-	check(GameSettings.default_speed_index == 0 and not GameSettings.fullscreen and not GameSettings.show_fps, "missing settings file falls back to defaults")
+	check(GameSettings.default_speed_index == 0 and not GameSettings.fullscreen and not GameSettings.show_fps
+		and GameSettings.graphics_quality == 2, "missing settings file falls back to defaults")
 	GameSettings.default_speed_index = 2
 	GameSettings.fullscreen = true
 	GameSettings.show_fps = true
+	GameSettings.graphics_quality = 1
 	check(GameSettings.save_settings(temp_path) == OK, "settings save to disk")
 	GameSettings.default_speed_index = 0
 	GameSettings.fullscreen = false
 	GameSettings.show_fps = false
+	GameSettings.graphics_quality = 2
 	GameSettings.load_settings(temp_path)
-	check(GameSettings.default_speed_index == 2 and GameSettings.fullscreen and GameSettings.show_fps, "settings round-trip through ConfigFile")
+	check(GameSettings.default_speed_index == 2 and GameSettings.fullscreen and GameSettings.show_fps
+		and GameSettings.graphics_quality == 1, "settings round-trip through ConfigFile")
+	GameSettings.graphics_quality = 2
 	if FileAccess.file_exists(temp_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
 	GameSettings.load_settings()
@@ -204,7 +209,8 @@ func test_main_menu() -> void:
 	var backup: Variant = backup_save()
 	if FileAccess.file_exists(SaveManager.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveManager.SAVE_PATH))
-	var original_settings := [GameSettings.default_speed_index, GameSettings.fullscreen, GameSettings.show_fps]
+	var original_settings := [GameSettings.default_speed_index, GameSettings.fullscreen, GameSettings.show_fps,
+		GameSettings.graphics_quality]
 	var packed := load("res://scenes/main_menu.tscn") as PackedScene
 	var menu := packed.instantiate() as MainMenu
 	root.add_child(menu)
@@ -243,7 +249,7 @@ func test_main_menu() -> void:
 	check(not menu_panel.visible, "menu card is hidden while settings are open")
 	var options: Array = []
 	collect_option_buttons(settings_panel, options)
-	check(options.size() == 3, "settings card has speed, fullscreen and FPS selectors")
+	check(options.size() == 4, "settings card has speed, fullscreen, FPS and graphics quality selectors")
 	(options[0] as OptionButton).select(2)
 	(options[0] as OptionButton).item_selected.emit(2)
 	check(GameSettings.default_speed_index == 2, "speed selector updates the default speed setting")
@@ -253,6 +259,9 @@ func test_main_menu() -> void:
 	(options[2] as OptionButton).select(1)
 	(options[2] as OptionButton).item_selected.emit(1)
 	check(GameSettings.show_fps, "FPS selector updates the setting")
+	(options[3] as OptionButton).select(0)
+	(options[3] as OptionButton).item_selected.emit(0)
+	check(GameSettings.graphics_quality == 0, "graphics quality selector updates the preset")
 	var settings_close := settings_panel.find_child("Btn_close", true, false) as Button
 	check(settings_close != null and settings_close.tooltip_text != "", "settings close button has a tooltip")
 	settings_close.pressed.emit()
@@ -264,6 +273,7 @@ func test_main_menu() -> void:
 	GameSettings.default_speed_index = original_settings[0]
 	GameSettings.fullscreen = original_settings[1]
 	GameSettings.show_fps = original_settings[2]
+	GameSettings.graphics_quality = original_settings[3]
 	GameSettings.save_settings()
 	GameSession.reset()
 	restore_save(backup)
@@ -276,6 +286,10 @@ func test_hud_panels_and_pause_menu() -> void:
 	society.setup(1, true)
 	var military := MilitaryManager.new()
 	military.setup(society, 1, true)
+	var weather := WeatherController.new()
+	root.add_child(weather)
+	weather.setup(1)
+	weather.set_weather(WeatherController.RAIN, "SPRING")
 	var clock := TimeController.new()
 	root.add_child(clock)
 	var layer := CanvasLayer.new()
@@ -283,11 +297,16 @@ func test_hud_panels_and_pause_menu() -> void:
 
 	var hud := GameHud.new()
 	layer.add_child(hud)
-	hud.setup(society, military, clock)
+	hud.setup(society, military, clock, weather)
 	await process_frame
 	var people_tab := hud.find_child("Tab_people", true, false) as Button
 	var soldier_tab := hud.find_child("Tab_soldier", true, false) as Button
-	check(people_tab != null and soldier_tab != null, "HUD side tabs exist for society and military")
+	var alert_tab := hud.find_child("Tab_alert", true, false) as Button
+	check(people_tab != null and soldier_tab != null and alert_tab != null,
+		"HUD side tabs exist for society, military and challenges")
+	check(find_label_with_text(hud, "Rain") != null, "HUD weather chip shows the current weather")
+	weather.set_weather(WeatherController.FOG, "AUTUMN")
+	check(find_label_with_text(hud, "Fog") != null, "HUD weather chip follows weather changes")
 	check(find_label_with_text(hud, "Spring") != null and find_label_with_text(hud, "Year 1") != null,
 		"HUD shows the season name and year")
 	check(find_label_with_text(hud, "8 / 20") != null and find_label_with_text(hud, "0.00") != null
@@ -428,6 +447,7 @@ func test_hud_panels_and_pause_menu() -> void:
 
 	layer.queue_free()
 	clock.queue_free()
+	weather.queue_free()
 	military.queue_free()
 	society.queue_free()
 	await process_frame
@@ -439,10 +459,12 @@ func test_main_scene_integration() -> void:
 	var backup: Variant = backup_save()
 	if FileAccess.file_exists(SaveManager.SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveManager.SAVE_PATH))
-	var original_settings := [GameSettings.default_speed_index, GameSettings.fullscreen, GameSettings.show_fps]
+	var original_settings := [GameSettings.default_speed_index, GameSettings.fullscreen, GameSettings.show_fps,
+		GameSettings.graphics_quality]
 	GameSettings.default_speed_index = 0
 	GameSettings.fullscreen = false
 	GameSettings.show_fps = false
+	GameSettings.graphics_quality = 2
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	var scene := packed.instantiate()
 	root.add_child(scene)
@@ -451,21 +473,27 @@ func test_main_scene_integration() -> void:
 	var hud := scene.get("_hud") as GameHud
 	var society_panel := scene.get("_panel") as SocietyPanel
 	var military_panel := scene.get("_military_panel") as MilitaryPanel
+	var challenges_panel := scene.get("_challenges_panel") as ChallengePanel
 	var pause_menu := scene.get("_pause_menu") as PauseMenu
 	var clock := scene.get_node("TimeController") as TimeController
 	var military := scene.get("military") as MilitaryManager
-	check(hud != null and society_panel != null and military_panel != null and pause_menu != null,
-		"main scene builds the HUD, society/military panels and pause menu")
-	check(not society_panel.visible and not military_panel.visible, "panels start closed and open from the HUD tabs")
+	check(hud != null and society_panel != null and military_panel != null and pause_menu != null
+		and challenges_panel != null, "main scene builds the HUD, panels, pause menu and challenge panel")
+	check(not society_panel.visible and not military_panel.visible and not challenges_panel.visible,
+		"panels start closed and open from the HUD tabs")
 	scene.call("_toggle_society_panel")
 	check(society_panel.visible and (hud.find_child("Tab_people", true, false) as Button).button_pressed,
 		"society tab opens the society panel and stays pressed")
 	scene.call("_toggle_military_panel")
-	check(military_panel.visible and (hud.find_child("Tab_soldier", true, false) as Button).button_pressed,
-		"military tab opens the military panel")
-	scene.call("_toggle_society_panel")
-	scene.call("_toggle_military_panel")
-	check(not society_panel.visible and not military_panel.visible, "tabs close the panels again")
+	check(military_panel.visible and not society_panel.visible
+		and (hud.find_child("Tab_soldier", true, false) as Button).button_pressed,
+		"military tab opens the military panel and closes the society panel")
+	scene.call("_toggle_challenges_panel")
+	check(challenges_panel.visible and not military_panel.visible
+		and (hud.find_child("Tab_alert", true, false) as Button).button_pressed,
+		"challenges tab opens the challenges panel exclusively")
+	scene.call("_toggle_challenges_panel")
+	check(not challenges_panel.visible, "challenges tab closes the panel again")
 	scene.call("_handle_escape")
 	check(pause_menu.visible and clock.paused, "Esc opens the pause menu and pauses the clock")
 	scene.call("_handle_escape")
@@ -502,6 +530,7 @@ func test_main_scene_integration() -> void:
 	GameSettings.default_speed_index = original_settings[0]
 	GameSettings.fullscreen = original_settings[1]
 	GameSettings.show_fps = original_settings[2]
+	GameSettings.graphics_quality = original_settings[3]
 	GameSettings.save_settings()
 	GameSession.reset()
 	restore_save(backup)

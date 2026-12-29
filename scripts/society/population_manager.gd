@@ -1191,6 +1191,35 @@ func repair_tool(household: HouseholdData, inst: ItemInstance, summary) -> bool:
 	return true
 
 
+func challenge_food_relief(amount_each: float, reason: String = "challenge_food_purchase") -> int:
+	## External purchase: the treasury pays the trader so every household receives food
+	## (recorded ledger transfer; no goods are created without a transaction).
+	if amount_each <= 0.0 or treasury == null:
+		return 0
+	var price := roundi(amount_each * float(Market.PRICES["food"]))
+	var spent := 0
+	for household in households.values():
+		if treasury.transfer("treasury", "trader", price, reason):
+			household.stock["food"] = float(household.stock.get("food", 0.0)) + amount_each
+			spent += price
+	state_changed.emit()
+	return spent
+
+
+func challenge_wood_relief(amount_each: float, reason: String = "challenge_wood_purchase") -> int:
+	## External purchase of firewood for every household, paid by the treasury to the trader.
+	if amount_each <= 0.0 or treasury == null:
+		return 0
+	var price := roundi(amount_each * float(Market.PRICES["wood"]))
+	var spent := 0
+	for household in households.values():
+		if treasury.transfer("treasury", "trader", price, reason):
+			household.stock["wood"] = float(household.stock.get("wood", 0.0)) + amount_each
+			spent += price
+	state_changed.emit()
+	return spent
+
+
 func transfer_goods(from_household_id: int, to_household_id: int, good: String, amount: float) -> bool:
 	## Move goods between household stores: source decreases and destination increases by the same amount.
 	if from_household_id == to_household_id or amount <= 0.0:

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ibp4cf202cj0"]
+
+[resource]
+resource_name = "MH_Mark_050302_0_80_0_0_8"
+cull_mode = 2
+albedo_color = Color(0.15170372, 0.12835404, 0.09985284, 1)
+roughness = 0.8

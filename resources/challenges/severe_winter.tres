@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ChallengeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/challenges/challenge_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+challenge_id = &"severe_winter"
+title = "Severe Winter"
+description = "A harsh winter tests fuel and food stores."
+category = &"ENVIRONMENTAL"
+event_kind = &"SIMULATION"
+positive = false
+weight = 1.0
+cooldown_seasons = 1
+max_concurrent = 1
+min_population = 0
+seasons = Array[StringName]([])
+weather = Array[StringName]([])
+min_treasury = 0
+responses = [{
+"cost": 2000,
+"id": "distribute_firewood",
+"label": "Distribute firewood",
+"resolve": false,
+"severity_delta": -2,
+"wood_per_household": 4.0
+}]
+chain_child_id = &""
+chain_severity = 3
+auto_resolve_seasons = 1
+failure_category = &""
+failure_severity = 3

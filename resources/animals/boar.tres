@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AnimalSpeciesDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animals/animal_species_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+species_id = &"boar"
+display_name = "Wild Boar"
+category = &"omnivore"
+model_key = "CHR_Animal_Boar_A"
+mature_age_seasons = 1.5
+senior_age_seasons = 7.0
+lifespan_seasons = 11.0
+social_structure = &"solitary"
+group_size = 1
+habitat = &"woodland"
+habitat_capacity = 16
+base_health = 95.0
+base_strength = 70.0
+base_speed = 55.0
+base_defense = 55.0
+aggression = 0.5
+can_attack_workers = false
+can_attack_livestock = false
+threat_chance_per_season = 0.0
+breeding_seasons = Array[StringName]([&"SPRING"])
+gestation_seasons = 1
+litter_min = 2
+litter_max = 3
+recovery_seasons = 1
+domesticatable = false
+domestication_threshold = 4
+products = {}
+hunt_meat = 26.0
+hunt_hide = 2.0
+background_growth = 0.08
+background_mortality = 0.07
+background_min = 2

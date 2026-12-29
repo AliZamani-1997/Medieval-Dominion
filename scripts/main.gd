@@ -1,6 +1,7 @@
 extends Node3D
-## Main game scene (M00-M07): village from imported GLBs, MultiMesh crop plots,
-## society + military simulation, icon-driven HUD, panels and pause menu.
+## Main game scene (M00-M08): village from imported GLBs, MultiMesh crop plots, society +
+## military + animals + weather + challenges simulation, living village visuals, icon HUD,
+## panels, pause menu, game-over overlay and quality presets.
 
 ## building model name, ground position (x, z), yaw in degrees
 const PLACEMENTS: Array[Dictionary] = [
@@ -32,14 +33,22 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 @onready var society: PopulationManager = $Society
 
 var military: MilitaryManager
+var weather: WeatherController
+var animals: AnimalManager
+var challenges: ChallengeManager
 var _workers: WorkerVisualManager
+var _decor: WorldDecor
+var _animal_visuals: AnimalVisualManager
 var _hud: GameHud
 var _panel: SocietyPanel
 var _military_panel: MilitaryPanel
+var _challenges_panel: ChallengePanel
 var _pause_menu: PauseMenu
+var _game_over_panel: GameOverPanel
 var _spawned: int = 0
 var _plot_count: int = 0
 var _was_paused: bool = false
+var _applied_quality: int = -1
 
 
 func _ready() -> void:
@@ -56,6 +65,31 @@ func _ready() -> void:
 	_workers.name = "VillageVisuals"
 	add_child(_workers)
 	_workers.setup(society, military)
+
+	weather = WeatherController.new()
+	weather.name = "Weather"
+	add_child(weather)
+	weather.setup(1)
+	weather.roll_for_season(time_controller.season_name(), time_controller.year())
+	animals = AnimalManager.new()
+	animals.name = "Animals"
+	add_child(animals)
+	animals.setup(society, 1, true)
+	challenges = ChallengeManager.new()
+	challenges.name = "Challenges"
+	add_child(challenges)
+	challenges.setup(society, military, weather, animals, 1)
+	var world_env := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	_decor = WorldDecor.new()
+	_decor.name = "WorldDecor"
+	add_child(_decor)
+	_decor.setup(weather, world_env.environment if world_env != null else null, sun)
+	_animal_visuals = AnimalVisualManager.new()
+	_animal_visuals.name = "AnimalVisuals"
+	add_child(_animal_visuals)
+	_animal_visuals.setup(animals)
+
 	GameSettings.ensure_loaded()
 	time_controller.set_speed_index(GameSettings.default_speed_index)
 	GameSettings.apply_display()
@@ -129,9 +163,10 @@ func _setup_hud() -> void:
 	_hud = GameHud.new()
 	_hud.name = "GameHud"
 	layer.add_child(_hud)
-	_hud.setup(society, military, time_controller)
+	_hud.setup(society, military, time_controller, weather)
 	_hud.society_toggle_requested.connect(_toggle_society_panel)
 	_hud.military_toggle_requested.connect(_toggle_military_panel)
+	_hud.challenges_toggle_requested.connect(_toggle_challenges_panel)
 
 	_panel = SocietyPanel.new()
 	layer.add_child(_panel)
@@ -145,6 +180,12 @@ func _setup_hud() -> void:
 	_military_panel.visible = false
 	_military_panel.close_requested.connect(_toggle_military_panel)
 
+	_challenges_panel = ChallengePanel.new()
+	layer.add_child(_challenges_panel)
+	_challenges_panel.setup(challenges)
+	_challenges_panel.visible = false
+	_challenges_panel.close_requested.connect(_toggle_challenges_panel)
+
 	_pause_menu = PauseMenu.new()
 	_pause_menu.name = "PauseMenu"
 	layer.add_child(_pause_menu)
@@ -154,22 +195,50 @@ func _setup_hud() -> void:
 	_pause_menu.load_requested.connect(_on_pause_load)
 	_pause_menu.main_menu_requested.connect(_on_pause_main_menu)
 	_pause_menu.quit_requested.connect(_on_pause_quit)
+
+	_game_over_panel = GameOverPanel.new()
+	_game_over_panel.name = "GameOverPanel"
+	layer.add_child(_game_over_panel)
+	_game_over_panel.setup()
+	_game_over_panel.load_requested.connect(_on_game_over_load)
+	_game_over_panel.main_menu_requested.connect(_on_pause_main_menu)
+
+	challenges.challenge_started.connect(_on_challenge_started)
+	challenges.challenge_resolved.connect(_on_challenge_resolved)
+	challenges.game_over.connect(_on_game_over)
 	_sync_panel_state()
 
 
 func _toggle_society_panel() -> void:
-	_panel.visible = not _panel.visible
+	var opening := not _panel.visible
+	_panel.visible = opening
+	if opening:
+		_military_panel.visible = false
+		_challenges_panel.visible = false
 	_sync_panel_state()
 
 
 func _toggle_military_panel() -> void:
-	_military_panel.visible = not _military_panel.visible
+	var opening := not _military_panel.visible
+	_military_panel.visible = opening
+	if opening:
+		_panel.visible = false
+		_challenges_panel.visible = false
+	_sync_panel_state()
+
+
+func _toggle_challenges_panel() -> void:
+	var opening := not _challenges_panel.visible
+	_challenges_panel.visible = opening
+	if opening:
+		_panel.visible = false
+		_military_panel.visible = false
 	_sync_panel_state()
 
 
 func _sync_panel_state() -> void:
 	if _hud != null:
-		_hud.set_panel_state(_panel.visible, _military_panel.visible)
+		_hud.set_panel_state(_panel.visible, _military_panel.visible, _challenges_panel.visible)
 
 
 func _open_pause_menu() -> void:
@@ -207,28 +276,81 @@ func _on_pause_quit() -> void:
 	get_tree().quit()
 
 
+func _on_challenge_started(instance: ChallengeInstance) -> void:
+	var def := challenges.definition_of(instance)
+	var title := def.title if def != null else String(instance.definition_id)
+	var positive := def != null and def.positive
+	if positive:
+		_hud.show_message("Opportunity: %s" % title, "star", 7.0)
+	else:
+		_hud.show_message("Challenge: %s (%s)" % [title, instance.severity_name()], "alert", 7.0)
+
+
+func _on_challenge_resolved(instance: ChallengeInstance) -> void:
+	var def := challenges.definition_of(instance)
+	var title := def.title if def != null else String(instance.definition_id)
+	_hud.show_message("Resolved: %s" % title, "check", 5.0)
+
+
+func _on_game_over(category: StringName) -> void:
+	time_controller.set_paused(true)
+	var reason := _failure_reason(category)
+	_game_over_panel.open(reason)
+	_hud.show_message("Game over: %s" % reason, "cross", 10.0)
+
+
+func _failure_reason(category: StringName) -> String:
+	match category:
+		&"SURVIVAL":
+			return "The village could no longer sustain its people."
+		&"ECONOMIC":
+			return "The treasury ran dry for too long."
+		&"MILITARY":
+			return "The village could not defend itself."
+		&"SOCIAL":
+			return "The village emptied as families left."
+	return "The settlement has fallen."
+
+
+func _on_game_over_load() -> void:
+	if _load():
+		_game_over_panel.close()
+		time_controller.set_paused(false)
+
+
 func _on_season_changed(season_index: int, _year: int) -> void:
 	## The season that just ended is the one before the new season index.
 	var ended_index := season_index - 1
 	var ended_season: String = TimeController.SEASONS[ended_index % TimeController.SEASONS.size()]
 	var ended_year := 1 + floori(ended_index / float(TimeController.SEASONS.size()))
 	var summary := society.process_season(ended_season, ended_year)
-	_hud.show_message("Ended %d %s — treasury %s | pop %d | births %d, deaths %d | soldiers %d" % [
+	animals.process_season(ended_season, ended_year, summary)
+	weather.roll_for_season(ended_season, ended_year)
+	challenges.process_season(ended_season, ended_year, summary)
+	_decor.apply_weather()
+	_hud.show_message("Ended %d %s — treasury %s | pop %d | births %d, deaths %d | challenges %d" % [
 		ended_year, ended_season,
 		SocietyPanel._format_coins(int(summary["treasury"])),
 		int(summary.get("population", society.population())),
 		int(summary.get("births", 0)), int(summary.get("deaths", 0)),
-		int(summary.get("soldiers_active", military.active_count())),
+		int(summary.get("challenges_active", challenges.active_count())),
 	], "clock", 8.0)
 
 
 func _process(delta: float) -> void:
 	society.set_schedule_time(time_controller.season_elapsed)
+	var sim_delta := 0.0 if time_controller.paused else delta * time_controller.time_scale
 	# Visual daily routine: villagers walk to work, work, eat at home and sleep indoors.
-	_workers.update_visuals(delta, time_controller.season_elapsed)
+	var focus := Vector2(camera.target.x, camera.target.z)
+	_workers.update_visuals(sim_delta, time_controller.season_elapsed, focus)
+	animals.update_animals(sim_delta)
+	_animal_visuals.update_visuals(sim_delta, focus)
 	# Simulation-time progress for training, production and repair; paused time passes 0.
-	military.advance(0.0 if time_controller.paused else delta * time_controller.time_scale)
+	military.advance(sim_delta)
 	_hud.refresh()
+	if GameSettings.graphics_quality != _applied_quality:
+		_applied_quality = GameSettings.graphics_quality
+		_decor.apply_quality(_applied_quality)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -254,6 +376,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_society_panel()
 		KEY_M:
 			_toggle_military_panel()
+		KEY_K:
+			_toggle_challenges_panel()
 		KEY_F5:
 			_save()
 		KEY_F9:
@@ -281,6 +405,9 @@ func _save() -> bool:
 		"camera_size": camera.view_size,
 		"society": society.to_dict(),
 		"military": military.to_dict(),
+		"weather": weather.to_dict(),
+		"animals": animals.to_dict(),
+		"challenges": challenges.to_dict(),
 	}
 	var err := SaveManager.save_game(state)
 	if err == OK:
@@ -306,9 +433,19 @@ func _load() -> bool:
 		society.from_dict(state["society"])
 		if state.has("military"):
 			military.from_dict(state["military"])
+		if state.has("weather"):
+			weather.from_dict(state["weather"])
+		if state.has("animals"):
+			animals.from_dict(state["animals"])
+		if state.has("challenges"):
+			challenges.from_dict(state["challenges"])
 		_panel.refresh()
 		_military_panel.refresh()
+		_challenges_panel.refresh()
 		_workers.reset()
+		_animal_visuals.reset()
+		_decor.apply_weather()
+		_game_over_panel.close()
 	_hud.refresh()
 	_hud.show_message("Village loaded.", "load")
 	return true

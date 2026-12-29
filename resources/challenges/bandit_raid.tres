@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ChallengeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/challenges/challenge_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+challenge_id = &"bandit_raid"
+title = "Bandit Raid"
+description = "Bandits demand tribute from the village."
+category = &"MILITARY_SECURITY"
+event_kind = &"RANDOM"
+positive = false
+weight = 0.6
+cooldown_seasons = 4
+max_concurrent = 1
+min_population = 8
+seasons = Array[StringName]([])
+weather = Array[StringName]([])
+min_treasury = 0
+responses = [{
+"cost": 2000,
+"id": "pay_guard_bonus",
+"label": "Pay the guard a bounty",
+"resolve": true,
+"severity_delta": -2
+}, {
+"cost": 0,
+"id": "ignore",
+"label": "Ignore the raid",
+"resolve": false,
+"severity_delta": 1
+}]
+chain_child_id = &""
+chain_severity = 4
+auto_resolve_seasons = 2
+failure_category = &"MILITARY"
+failure_severity = 4

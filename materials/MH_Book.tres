@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bnagcslvrw4gy"]
+
+[resource]
+resource_name = "MH_Book"
+cull_mode = 2
+albedo_color = Color(0.40537518, 0.33183005, 0.36556464, 1)
+roughness = 0.8

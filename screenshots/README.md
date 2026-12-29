@@ -17,6 +17,9 @@ Visual QA captures (Godot GL Compatibility renderer, 1600x900).
 - `main_m07_pause.png` — M07 pause menu overlay on `Esc`: Resume, Save Game, Load Game, Settings, Main Menu, Quit to Desktop.
 - `main_m08_village.png` — M08 living village at morning work time: farmers with hoes in the crop fields, builder with hammer and guard with spear near the village centre, HUD bar and toast.
 - `main_m08_soldiers.png` — M08 close-up of the guard post: chainmail soldier with spear and shield, militia spearman, civilian guard and the builder.
+- `main_m06_village.png` — M06 settlement overview: houses, church, school, healer, market, smithy, builder yard, guard keep, mill, bakery, roads, forest ring, rocks, villagers and animals in clear summer weather.
+- `main_m06_weather.png` — M06 snowstorm: snow cover over the ground, denser depth fog, weather chip showing Snowstorm.
+- `main_m06_challenges.png` — M05 challenges panel: Food Shortage (Major), Tool Shortage (Moderate) and Trader Caravan (Moderate) with response buttons, weather chip and toast.
 
 ## Regenerate
 
@@ -25,5 +28,5 @@ godot --path . --rendering-driver opengl3 --resolution 1600x900 \
   --script res://tools/capture_screenshot.gd -- res://scenes/test_stage.tscn res://screenshots/test_stage_overview.png
 ```
 
-Optional trailing arguments `target_x target_z view_size` move the isometric camera for a close-up. Add `demo` to assign the first-year table jobs, end one year and set the clock to 50 s (morning work) before capturing; add `military` for the M04/M07 panels demo, `troops` for the same recruitment without panels, `pause` to open the pause menu and `settings` to open the settings card inside it.
+Optional trailing arguments `target_x target_z view_size` move the isometric camera for a close-up. Flags: `demo` (table jobs, one year, 50 s morning work), `military` (recruit/train/equip + open society and military panels), `troops` (same recruitment without panels), `pause`, `settings`, `clear` (clear summer weather), `rain`, `snow`, `fog`, `challenges` (short households, end a season and open the challenges panel).
 `.gdignore` keeps this folder out of Godot's asset import.

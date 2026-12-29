@@ -9,6 +9,7 @@ signal settings_changed
 var _speed_option: OptionButton
 var _fullscreen_option: OptionButton
 var _fps_option: OptionButton
+var _quality_option: OptionButton
 var _updating: bool = false
 
 
@@ -44,6 +45,9 @@ func setup() -> void:
 	_fps_option = _add_option_row(root, "gauge", "FPS counter",
 		"Show the frame rate in the HUD", ["Off", "On"],
 		1 if GameSettings.show_fps else 0, _on_fps_selected)
+	_quality_option = _add_option_row(root, "star", "Graphics quality",
+		"Visual quality preset: shadows, grass, trees and weather particles",
+		GameSettings.QUALITY_LABELS, GameSettings.graphics_quality, _on_quality_selected)
 
 	var hint := Label.new()
 	hint.theme_type_variation = &"MutedLabel"
@@ -91,6 +95,13 @@ func _on_fps_selected(index: int) -> void:
 	if _updating:
 		return
 	GameSettings.show_fps = index == 1
+	_commit()
+
+
+func _on_quality_selected(index: int) -> void:
+	if _updating:
+		return
+	GameSettings.graphics_quality = clampi(index, 0, GameSettings.MAX_QUALITY_INDEX)
 	_commit()
 
 

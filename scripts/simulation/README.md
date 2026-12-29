@@ -1,14 +1,16 @@
 # scripts/simulation
 
-Visual daily routine and the living-village body layer (Closed Living Economy §17, M08).
+Visual daily routine, weather state and the living-village body layer (Closed Living Economy §17, M05, M08).
 
 ## Contents
 
 - `daily_schedule.gd` — `DailySchedule`: visual daily routine inside a 180 s season (breakfast 20 s, travel + morning work 60 s, meal 20 s, work 40 s, home 20 s, sleep 20 s) and the §5.2 activity states (`EATING`, `TRAVELLING`, `WORKING`, `RESTING`, `SLEEPING`, `IDLE`, ...).
+- `weather_controller.gd` — `WeatherController`: seven weather types (clear, cloudy, rain, heavy rain, fog, snow, snowstorm) with seasonal weighted rolls (seeded, idempotent per season label), snow cover/wetness accumulation, visual modifier profiles and save/load.
 - `worker_visual.gd` — `WorkerVisual` (`Node3D`): one villager/soldier body; instantiates the `CHR_*` model, plays `idle`/`walk`/work clips, walks toward targets, turns smoothly and hides at home while asleep.
-- `worker_visual_manager.gd` — `WorkerVisualManager` (`Node3D`): one `WorkerVisual` per living Society person; picks the model by service status → age → job → sex; maps households to house doors and jobs to workplaces (fields, sawmill, stonecutter, builder yard, guard post); follows the daily routine and posts on-duty soldiers at the guard post; rebuilds on death/departure/save-load.
+- `worker_visual_manager.gd` — `WorkerVisualManager` (`Node3D`): one `WorkerVisual` per living Society person; picks the model by service status → age → job → sex; maps households to house doors and jobs to workplaces (fields, sawmill, stonecutter, builder yard, guard post); follows the daily routine and posts on-duty soldiers at the guard post; rebuilds on death/departure/save-load; distance-throttled updates from the camera focus.
 
 ## Conventions
 
 - Daily routines are visual only (Design Decisions §1): they update each person's `current_activity` and never change stocks or money; consumption settles once at season end.
 - Bodies are views of `PersonData` (`person_id`); Society and Military remain authoritative. Walking speed = `base x (0.8 + Speed / 250)` (Society System §10), children walk slower.
+- Weather is visual state plus challenge input (severe winter detection); it never changes season settlement numbers.

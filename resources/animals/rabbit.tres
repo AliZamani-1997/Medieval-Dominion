@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AnimalSpeciesDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animals/animal_species_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+species_id = &"rabbit"
+display_name = "Rabbit"
+category = &"herbivore"
+model_key = "CHR_Animal_Rabbit_A"
+mature_age_seasons = 0.5
+senior_age_seasons = 3.0
+lifespan_seasons = 6.0
+social_structure = &"herd"
+group_size = 5
+habitat = &"grassland"
+habitat_capacity = 40
+base_health = 30.0
+base_strength = 10.0
+base_speed = 75.0
+base_defense = 5.0
+aggression = 0.0
+can_attack_workers = false
+can_attack_livestock = false
+threat_chance_per_season = 0.0
+breeding_seasons = Array[StringName]([&"SPRING", &"SUMMER"])
+gestation_seasons = 1
+litter_min = 2
+litter_max = 4
+recovery_seasons = 1
+domesticatable = false
+domestication_threshold = 3
+products = {}
+hunt_meat = 4.0
+hunt_hide = 1.0
+background_growth = 0.35
+background_mortality = 0.12
+background_min = 3

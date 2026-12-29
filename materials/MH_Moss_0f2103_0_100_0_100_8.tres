@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bck8kstg27oxu"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_gya46"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_2tlri"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_gya46")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Moss_0f2103_0_100_0_100_8"
+cull_mode = 2
+albedo_color = Color(0.2716998, 0.39588127, 0.12835404, 1)
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_2tlri")
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 1.0,
+"surface_scale": 8.0
+}

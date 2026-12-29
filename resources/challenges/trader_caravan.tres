@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ChallengeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/challenges/challenge_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+challenge_id = &"trader_caravan"
+title = "Trader Caravan"
+description = "A caravan offers food and wood at fair prices."
+category = &"ECONOMIC"
+event_kind = &"RANDOM"
+positive = true
+weight = 0.8
+cooldown_seasons = 3
+max_concurrent = 1
+min_population = 6
+seasons = Array[StringName]([])
+weather = Array[StringName]([])
+min_treasury = 0
+responses = [{
+"cost": 0,
+"food_per_household": 3.0,
+"id": "trade",
+"label": "Trade with the caravan",
+"resolve": true,
+"severity_delta": 0,
+"wood_per_household": 2.0
+}, {
+"cost": 0,
+"id": "decline",
+"label": "Decline the offer",
+"resolve": true,
+"severity_delta": 0
+}]
+chain_child_id = &""
+chain_severity = 4
+auto_resolve_seasons = 1
+failure_category = &""
+failure_severity = 4

@@ -1,0 +1,25 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bruh11b3d8bbw"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ehycw"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_1v31a"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_ehycw")
+seamless = true
+as_normal_map = true
+
+[resource]
+resource_name = "MH_Bark_1c0c05_0_95_0_100_22"
+cull_mode = 2
+albedo_color = Color(0.36556464, 0.24269372, 0.16007765, 1)
+roughness = 0.95
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_1v31a")
+uv1_scale = Vector3(2.75, 2.75, 2.75)
+uv1_triplanar = true
+metadata/extras = {
+"surface_bump": 1.0,
+"surface_scale": 22.0
+}

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://geespvj2sb0y"]
+
+[resource]
+resource_name = "MH_Chalk_bfbfb2_0_80_0_0_8"
+cull_mode = 2
+albedo_color = Color(0.88082504, 0.88082504, 0.85430586, 1)
+roughness = 0.8

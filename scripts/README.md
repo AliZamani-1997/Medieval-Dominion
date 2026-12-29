@@ -5,9 +5,9 @@ GDScript runtime code for the Godot 4 project.
 ## Contents
 
 - `stage_builder.gd` — `StageBuilder`: shared low-contrast daylight setup (sky, AgX tonemap, depth fog, sun), ground plane, GLB spawning and mesh extraction helpers.
-- `main.gd` — game scene: village from imported GLBs, MultiMesh crop plots, society + military wiring (season settlement on season change, simulation-time advance respecting pause/time scale), icon HUD, panels, pause menu, save/load and hotkeys (`Esc` pause menu, `Space` pause, `T` speed, `N` end season, `C` society panel, `M` military panel, `F5` save, `F9` load).
+- `main.gd` — game scene: village from imported GLBs, MultiMesh crop plots, society + military + animals + weather + challenges wiring (season settlement, simulation-time advance respecting pause/time scale), living village visuals, environment decor, icon HUD, panels, pause menu, game-over overlay, save/load and hotkeys (`Esc` pause menu, `Space` pause, `T` speed, `N` end season, `C` society panel, `M` military panel, `K` challenges panel, `F5` save, `F9` load).
 - `game_session.gd` — `GameSession`: cross-scene flag telling the game scene to load the save (set by the main menu's Continue button).
-- `game_settings.gd` — `GameSettings`: persisted UI settings (default speed, fullscreen, FPS counter) in `user://settings.cfg`.
+- `game_settings.gd` — `GameSettings`: persisted UI settings (default speed, fullscreen, FPS counter, graphics quality Low/Medium/High/Ultra) in `user://settings.cfg`.
 - `test_stage.gd` — visual QA gallery: lays out all 9 building levels and 7x5 crop plants; Home resets the overview camera.
 - `isometric_camera.gd` — fixed-angle orthographic isometric camera with ground-plane pan, stepped zoom and bounds clamping.
 - `time_controller.gd` — simulation clock: 180 s seasons at 1x, pause, 1x/2x/4x speed, `set_speed_index()`, `skip_season()`, season/year signals.
@@ -15,9 +15,12 @@ GDScript runtime code for the Godot 4 project.
 - `society/` — people, households, jobs, society rules, season settlement, items/purchases, living standards. See [society/README.md](society/README.md).
 - `economy/` — treasury ledger and fixed-price market. See [economy/README.md](economy/README.md).
 - `items/` — durable item definitions and instances. See [items/README.md](items/README.md).
-- `simulation/` — visual daily schedule and the M08 villager/soldier body layer (`WorkerVisual`, `WorkerVisualManager`). See [simulation/README.md](simulation/README.md).
+- `simulation/` — visual daily schedule, weather controller and the M08 villager/soldier body layer. See [simulation/README.md](simulation/README.md).
 - `military/` — M04 Soldier System and Military Equipment System (profiles, recruitment, militia, roles, training, wages, equipment, production, repair, recovery, salvage). See [military/README.md](military/README.md).
-- `ui/` — M07 interface: theme, icon catalog, main menu, settings, HUD, pause menu and icon-driven panels. See [ui/README.md](ui/README.md).
+- `animals/` — M05 Animal System: species, individuals, hunting, background populations, domestication, products, visuals. See [animals/README.md](animals/README.md).
+- `challenges/` — M05 Challenge System: definitions, instances, detection, random events, chains, responses, failure configuration, difficulty. See [challenges/README.md](challenges/README.md).
+- `world/` — M06 environment layer: town buildings, forest, grass, rocks, pond, roads, weather effects, quality presets. See [world/README.md](world/README.md).
+- `ui/` — M07 interface: theme, icon catalog, main menu, settings, HUD, pause menu, challenge panel, game-over overlay and icon-driven panels. See [ui/README.md](ui/README.md).
 
 ## Conventions
 

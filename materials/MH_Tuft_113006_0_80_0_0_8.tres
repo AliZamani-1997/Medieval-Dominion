@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://mq0vt3pditka"]
+
+[resource]
+resource_name = "MH_Tuft_113006_0_80_0_0_8"
+cull_mode = 2
+albedo_color = Color(0.29337206, 0.47312066, 0.17184411, 1)
+roughness = 0.8

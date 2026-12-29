@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ChallengeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/challenges/challenge_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+challenge_id = &"low_satisfaction"
+title = "Low Satisfaction"
+description = "Households are unhappy with their living conditions."
+category = &"SOCIAL"
+event_kind = &"SIMULATION"
+positive = false
+weight = 1.0
+cooldown_seasons = 1
+max_concurrent = 1
+min_population = 0
+seasons = Array[StringName]([])
+weather = Array[StringName]([])
+min_treasury = 0
+responses = [{
+"cost": 1200,
+"id": "hold_festival",
+"label": "Hold a festival",
+"resolve": false,
+"severity_delta": -2
+}]
+chain_child_id = &"social_unrest"
+chain_severity = 3
+auto_resolve_seasons = 2
+failure_category = &"SOCIAL"
+failure_severity = 4

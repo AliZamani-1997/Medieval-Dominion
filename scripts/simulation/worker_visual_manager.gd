@@ -82,14 +82,18 @@ func sync() -> void:
 				worker.set_model(_scene(key), key)
 
 
-func update_visuals(delta: float, _season_seconds: float = 0.0) -> void:
+func update_visuals(delta: float, _season_seconds: float = 0.0, focus: Vector2 = Vector2.ZERO,
+		max_distance: float = 70.0) -> void:
 	## Called every frame from the game scene: drives movement and animation state.
-	if society == null:
+	## Workers farther than max_distance from the camera focus are not updated (distance LOD).
+	if society == null or delta <= 0.0:
 		return
 	for person_id in workers:
 		var person: PersonData = society.persons.get(person_id)
 		var worker: WorkerVisual = workers[person_id]
 		if person == null or not person.alive or person.departed:
+			continue
+		if Vector2(worker.position.x - focus.x, worker.position.z - focus.y).length() > max_distance:
 			continue
 		var activity: StringName = person.current_activity
 		var home := home_for(person)

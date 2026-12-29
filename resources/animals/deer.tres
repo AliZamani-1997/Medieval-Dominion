@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AnimalSpeciesDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/animals/animal_species_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+species_id = &"deer"
+display_name = "Deer"
+category = &"herbivore"
+model_key = "CHR_Animal_Deer_A"
+mature_age_seasons = 2.0
+senior_age_seasons = 8.0
+lifespan_seasons = 13.0
+social_structure = &"herd"
+group_size = 4
+habitat = &"forest"
+habitat_capacity = 30
+base_health = 90.0
+base_strength = 45.0
+base_speed = 85.0
+base_defense = 25.0
+aggression = 0.0
+can_attack_workers = false
+can_attack_livestock = false
+threat_chance_per_season = 0.0
+breeding_seasons = Array[StringName]([&"AUTUMN"])
+gestation_seasons = 1
+litter_min = 1
+litter_max = 1
+recovery_seasons = 1
+domesticatable = false
+domestication_threshold = 3
+products = {}
+hunt_meat = 18.0
+hunt_hide = 2.0
+background_growth = 0.1
+background_mortality = 0.06
+background_min = 2

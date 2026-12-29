@@ -94,6 +94,34 @@ func _init() -> void:
 		var pause_menu := scene.get("_pause_menu") as PauseMenu
 		if pause_menu != null and settings_demo:
 			pause_menu._open_settings()
+	if args.has("clear"):
+		var clear_weather := scene.get("weather") as WeatherController
+		var clear_decor := scene.get("_decor") as WorldDecor
+		if clear_weather != null and clear_decor != null:
+			clear_weather.snow_cover = 0.0
+			clear_weather.wetness = 0.0
+			clear_weather.set_weather(WeatherController.CLEAR, "SUMMER")
+			clear_weather.snow_cover = 0.0
+			clear_decor.apply_weather()
+	if args.has("rain") or args.has("snow") or args.has("fog"):
+		var weather := scene.get("weather") as WeatherController
+		var decor := scene.get("_decor") as WorldDecor
+		if weather != null and decor != null:
+			if args.has("rain"):
+				weather.set_weather(WeatherController.HEAVY_RAIN, "SPRING")
+			elif args.has("snow"):
+				weather.set_weather(WeatherController.SNOWSTORM, "WINTER")
+			else:
+				weather.set_weather(WeatherController.FOG, "AUTUMN")
+			decor.apply_weather()
+	if args.has("challenges") and scene.has_method("_toggle_challenges_panel"):
+		var challenge_society := scene.get("society") as PopulationManager
+		var challenge_clock := scene.get_node_or_null("TimeController") as TimeController
+		if challenge_society != null and challenge_clock != null:
+			for household in challenge_society.households.values():
+				household.stock["food"] = 0.0
+			challenge_clock.skip_season()
+			scene.call("_toggle_challenges_panel")
 	if (demo or military_demo or troops_demo) and scene.get("_workers") != null:
 		# Let the villagers walk to their current daily destinations before capturing.
 		var workers := scene.get("_workers") as WorkerVisualManager

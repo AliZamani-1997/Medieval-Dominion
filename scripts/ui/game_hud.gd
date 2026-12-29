@@ -5,14 +5,17 @@ extends Control
 
 signal society_toggle_requested
 signal military_toggle_requested
+signal challenges_toggle_requested
 
 var _society: PopulationManager
 var _military: MilitaryManager
 var _time_controller: TimeController
+var _weather: WeatherController = null
 var _season_icon: TextureRect
 var _season_label: Label
 var _year_label: Label
 var _progress: ProgressBar
+var _weather_chip: PanelContainer
 var _coins_chip: PanelContainer
 var _pop_chip: PanelContainer
 var _soldiers_chip: PanelContainer
@@ -22,16 +25,19 @@ var _speed_button: Button
 var _end_season_button: Button
 var _society_tab: Button
 var _military_tab: Button
+var _challenges_tab: Button
 var _toast: PanelContainer
 var _toast_icon: TextureRect
 var _toast_label: Label
 var _toast_remaining: float = 0.0
 
 
-func setup(society: PopulationManager, military: MilitaryManager, time_controller: TimeController) -> void:
+func setup(society: PopulationManager, military: MilitaryManager, time_controller: TimeController,
+		weather: WeatherController = null) -> void:
 	_society = society
 	_military = military
 	_time_controller = time_controller
+	_weather = weather
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	if is_inside_tree():
 		_fit_viewport()
@@ -46,6 +52,8 @@ func setup(society: PopulationManager, military: MilitaryManager, time_controlle
 	_time_controller.season_changed.connect(func(_index: int, _year: int) -> void: refresh())
 	_society.state_changed.connect(refresh)
 	_military.state_changed.connect(refresh)
+	if _weather != null:
+		_weather.weather_changed.connect(func(_w: StringName, _s: String) -> void: refresh())
 	refresh()
 
 
@@ -88,6 +96,8 @@ func _build_bar() -> void:
 	_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_progress.tooltip_text = "Season progress"
 	row.add_child(_progress)
+	_weather_chip = UiIcons.chip("season_summer", "Clear", UiTheme.COLOR_TEXT, "Weather")
+	row.add_child(_weather_chip)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -142,6 +152,8 @@ func _build_tabs() -> void:
 	tabs.add_child(_society_tab)
 	_military_tab = _make_tab("soldier", "Military panel (M)", func() -> void: military_toggle_requested.emit())
 	tabs.add_child(_military_tab)
+	_challenges_tab = _make_tab("alert", "Challenges panel (K)", func() -> void: challenges_toggle_requested.emit())
+	tabs.add_child(_challenges_tab)
 
 
 func _make_tab(icon_name: String, tooltip: String, handler: Callable) -> Button:
@@ -200,9 +212,10 @@ func show_message(text: String, icon_name: String = "info", duration: float = 6.
 	_toast_remaining = duration
 
 
-func set_panel_state(society_open: bool, military_open: bool) -> void:
+func set_panel_state(society_open: bool, military_open: bool, challenges_open: bool = false) -> void:
 	_society_tab.set_pressed_no_signal(society_open)
 	_military_tab.set_pressed_no_signal(military_open)
+	_challenges_tab.set_pressed_no_signal(challenges_open)
 
 
 func refresh() -> void:
@@ -221,6 +234,14 @@ func refresh() -> void:
 	UiIcons.set_chip(_soldiers_chip, "%d" % _military.active_count())
 	_soldiers_chip.tooltip_text = "Active soldiers: %d professional, %d militia" % [
 		_military.professional_count(), _military.militia_count()]
+	if _weather != null:
+		var weather_key := _weather.current_weather
+		UiIcons.set_chip(_weather_chip, _weather.display_name())
+		var weather_icon := _weather_chip.find_child("Icon_*", true, false) as TextureRect
+		if weather_icon != null:
+			weather_icon.texture = UiIcons.texture(UiIcons.weather_icon(weather_key))
+			weather_icon.modulate = UiIcons.weather_color(weather_key)
+		_weather_chip.tooltip_text = "Weather: %s (%s)" % [_weather.display_name(), _weather.current_season.capitalize()]
 	var paused := _time_controller.paused
 	_pause_button.icon = UiIcons.texture("play" if paused else "pause")
 	_pause_button.tooltip_text = "Resume (Space)" if paused else "Pause (Space)"

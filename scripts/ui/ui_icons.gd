@@ -14,7 +14,7 @@ const CATALOG: Array[String] = [
 	"role_scout", "role_quartermaster", "role_leader", "check", "alert", "moon", "target",
 	"cross", "workshop", "sword", "shield", "armor", "pack", "flame", "bolt", "new_game",
 	"continue", "save", "load", "settings", "quit", "back", "close", "menu", "info", "crest",
-	"fullscreen", "gauge",
+	"fullscreen", "gauge", "weather_cloud", "weather_rain", "weather_fog", "weather_storm",
 ]
 
 const JOB_ICONS: Dictionary = {
@@ -29,6 +29,16 @@ const ROLE_ICONS: Dictionary = {
 const SEASON_ICONS: Dictionary = {
 	"SPRING": "season_spring", "SUMMER": "season_summer",
 	"AUTUMN": "season_autumn", "WINTER": "season_winter",
+}
+const WEATHER_ICONS: Dictionary = {
+	&"CLEAR": "season_summer", &"CLOUDY": "weather_cloud", &"RAIN": "weather_rain",
+	&"HEAVY_RAIN": "weather_storm", &"FOG": "weather_fog", &"SNOW": "season_winter",
+	&"SNOWSTORM": "weather_storm",
+}
+const WEATHER_COLORS: Dictionary = {
+	&"CLEAR": Color("#f2c65c"), &"CLOUDY": Color("#b9c2cc"), &"RAIN": Color("#8fb4d8"),
+	&"HEAVY_RAIN": Color("#6f93bd"), &"FOG": Color("#c4c9cf"), &"SNOW": Color("#b8d8f0"),
+	&"SNOWSTORM": Color("#d9e6f5"),
 }
 const READINESS_ICONS: Dictionary = {
 	&"READY": "check", &"READY_WITH_LIMITATIONS": "alert", &"RESTING": "moon",
@@ -157,6 +167,14 @@ static func role_icon(role_id: StringName) -> String:
 
 static func season_icon(season: String) -> String:
 	return str(SEASON_ICONS.get(season, "season_spring"))
+
+
+static func weather_icon(weather: StringName) -> String:
+	return str(WEATHER_ICONS.get(weather, "season_summer"))
+
+
+static func weather_color(weather: StringName) -> Color:
+	return WEATHER_COLORS.get(weather, UiTheme.COLOR_TEXT)
 
 
 static func readiness_icon(state: StringName) -> String:

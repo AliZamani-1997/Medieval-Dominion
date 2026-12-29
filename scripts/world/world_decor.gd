@@ -1,0 +1,390 @@
+class_name WorldDecor
+extends Node3D
+## M06 environment prototype: extra town buildings (church, school, healer, market, smithy,
+## builder yard, guard keep, mill, bakery), forest ring, grass, rocks, pond, roads, snow
+## cover, rain/snow particles, weather visuals and Low/Medium/High/Ultra quality presets.
+## Visual only: never changes simulation state.
+
+const QUALITY_NAMES: Array[String] = ["Low", "Medium", "High", "Ultra"]
+const TREE_COUNTS: Array[int] = [14, 28, 44, 60]
+const GRASS_COUNTS: Array[int] = [0, 250, 500, 800]
+const PARTICLE_FACTORS: Array[float] = [0.4, 0.7, 1.0, 1.25]
+const SHADOW_DISTANCES: Array[float] = [0.0, 80.0, 110.0, 140.0]
+const RAIN_BASE := 520
+const SNOW_BASE := 360
+const TREE_MODELS: Array[String] = ["VEG_Tree_Oak_A", "VEG_Tree_Pine_A", "VEG_Tree_Birch_A"]
+const SEASON_GROUND: Dictionary = {
+	"SPRING": Color(0.36, 0.46, 0.26), "SUMMER": Color(0.40, 0.46, 0.25),
+	"AUTUMN": Color(0.45, 0.40, 0.22), "WINTER": Color(0.50, 0.52, 0.52),
+}
+
+const EXTRA_BUILDINGS: Array[Dictionary] = [
+	{"model": "BLD_Church_L2", "pos": Vector2(-2, -27), "yaw": 0.0},
+	{"model": "BLD_School_L1", "pos": Vector2(16, 16), "yaw": 0.0},
+	{"model": "BLD_Healer_L1", "pos": Vector2(-20, 16), "yaw": 0.0},
+	{"model": "BLD_Market_L2", "pos": Vector2(26, -2), "yaw": 0.0},
+	{"model": "BLD_Smithy_L1", "pos": Vector2(19, -21), "yaw": 0.0},
+	{"model": "BLD_Builder_L1", "pos": Vector2(-12, -21), "yaw": 0.0},
+	{"model": "BLD_Guard_L2", "pos": Vector2(5, -11), "yaw": 0.0},
+	{"model": "BLD_Mill_L2", "pos": Vector2(-44, -6), "yaw": 0.0},
+	{"model": "BLD_Bakery_L1", "pos": Vector2(28, 26), "yaw": 0.0},
+]
+const HOUSE_CENTERS: Array[Vector2] = [
+	Vector2(-12, 6), Vector2(0, 12), Vector2(12, 6), Vector2(14, -8), Vector2(-14, -8),
+	Vector2(-26, 2), Vector2(28, -14), Vector2(-28, -14),
+]
+const FIELD_CENTERS: Array[Vector2] = [
+	Vector2(-24, 22), Vector2(-10, 26), Vector2(6, 24), Vector2(22, 20), Vector2(-38, 10),
+	Vector2(34, 6), Vector2(6, 40),
+]
+const POND_CENTER := Vector2(-40, -26)
+const POND_RADIUS := 5.5
+const ROADS: Array = [
+	[Vector2(-24, -16.5), Vector2(24, -16.5)],
+	[Vector2(-24, -16.5), Vector2(-36.5, -22.5)],
+	[Vector2(0, 0), Vector2(-1, -16.5)],
+]
+const ROCK_SPOTS: Array[Vector2] = [
+	Vector2(-34, 18), Vector2(-36, 16.5), Vector2(38, 12), Vector2(36, 14),
+	Vector2(-30, -30), Vector2(-31.5, -29), Vector2(40, -20), Vector2(20, 34),
+]
+
+var weather: WeatherController = null
+var env: Environment = null
+var sun: DirectionalLight3D = null
+var quality: int = 2
+var ground_material: StandardMaterial3D = null
+var snow_material: StandardMaterial3D = null
+var snow_plane: MeshInstance3D = null
+var rain_particles: CPUParticles3D = null
+var snow_particles: CPUParticles3D = null
+var _tree_nodes: Array[MultiMeshInstance3D] = []
+var _grass_node: MultiMeshInstance3D = null
+var _grass_mesh: Mesh = null
+
+
+func setup(weather_ref: WeatherController, env_ref: Environment, sun_ref: DirectionalLight3D) -> void:
+	weather = weather_ref
+	env = env_ref
+	sun = sun_ref
+	_place_extra_buildings()
+	_build_roads()
+	_build_pond()
+	_build_rocks()
+	_build_grass_mesh()
+	_build_snow_cover()
+	_build_particles()
+	_capture_ground()
+	apply_quality(quality)
+	apply_weather()
+
+
+func _capture_ground() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var ground := parent.get_node_or_null("Ground") as MeshInstance3D
+	if ground != null and ground.mesh != null and ground.mesh.surface_get_material(0) is StandardMaterial3D:
+		ground_material = ground.mesh.surface_get_material(0) as StandardMaterial3D
+
+
+func _place_extra_buildings() -> void:
+	for entry in EXTRA_BUILDINGS:
+		StageBuilder.spawn_model(self, str(entry["model"]), entry["pos"], float(entry["yaw"]))
+
+
+func _build_roads() -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.36, 0.29, 0.20)
+	material.roughness = 1.0
+	for segment in ROADS:
+		var a: Vector2 = segment[0]
+		var b: Vector2 = segment[1]
+		var delta := b - a
+		var length := delta.length()
+		if length < 0.01:
+			continue
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(length, 0.04, 1.7)
+		mesh.material = material
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		node.position = Vector3((a.x + b.x) * 0.5, 0.03, (a.y + b.y) * 0.5)
+		node.rotation.y = atan2(-delta.y, delta.x)
+		node.name = "Road"
+		add_child(node)
+
+
+func _build_pond() -> void:
+	var rim_material := StandardMaterial3D.new()
+	rim_material.albedo_color = Color(0.42, 0.38, 0.28)
+	rim_material.roughness = 1.0
+	var rim_mesh := CylinderMesh.new()
+	rim_mesh.top_radius = POND_RADIUS + 0.7
+	rim_mesh.bottom_radius = POND_RADIUS + 0.9
+	rim_mesh.height = 0.04
+	rim_mesh.radial_segments = 24
+	rim_mesh.material = rim_material
+	var rim := MeshInstance3D.new()
+	rim.name = "PondRim"
+	rim.mesh = rim_mesh
+	rim.position = Vector3(POND_CENTER.x, 0.015, POND_CENTER.y)
+	add_child(rim)
+
+	var water_material := StandardMaterial3D.new()
+	water_material.albedo_color = Color(0.16, 0.32, 0.42, 0.86)
+	water_material.roughness = 0.08
+	water_material.metallic = 0.1
+	water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var water_mesh := CylinderMesh.new()
+	water_mesh.top_radius = POND_RADIUS
+	water_mesh.bottom_radius = POND_RADIUS
+	water_mesh.height = 0.04
+	water_mesh.radial_segments = 24
+	water_mesh.material = water_material
+	var water := MeshInstance3D.new()
+	water.name = "PondWater"
+	water.mesh = water_mesh
+	water.position = Vector3(POND_CENTER.x, 0.035, POND_CENTER.y)
+	add_child(water)
+
+
+func _build_rocks() -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.42, 0.40, 0.37)
+	material.roughness = 1.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 404
+	for spot in ROCK_SPOTS:
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.75
+		mesh.height = 1.1
+		mesh.radial_segments = 7
+		mesh.rings = 4
+		mesh.material = material
+		var rock := MeshInstance3D.new()
+		rock.name = "Rock"
+		rock.mesh = mesh
+		var scale_factor := rng.randf_range(0.7, 1.3)
+		rock.scale = Vector3(scale_factor * rng.randf_range(1.0, 1.5), scale_factor * 0.7,
+			scale_factor * rng.randf_range(0.8, 1.2))
+		rock.position = Vector3(spot.x, 0.22 * scale_factor, spot.y)
+		rock.rotation.y = rng.randf_range(0.0, TAU)
+		add_child(rock)
+
+
+func _build_grass_mesh() -> void:
+	var prism := PrismMesh.new()
+	prism.size = Vector3(0.16, 0.42, 0.05)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.24, 0.38, 0.15)
+	material.roughness = 1.0
+	prism.material = material
+	_grass_mesh = prism
+
+
+func _build_snow_cover() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(170.0, 170.0)
+	snow_material = StandardMaterial3D.new()
+	snow_material.albedo_color = Color(0.92, 0.94, 0.97, 0.0)
+	snow_material.roughness = 1.0
+	snow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	plane.material = snow_material
+	snow_plane = MeshInstance3D.new()
+	snow_plane.name = "SnowCover"
+	snow_plane.mesh = plane
+	snow_plane.position = Vector3(0.0, 0.06, 8.0)
+	snow_plane.visible = false
+	add_child(snow_plane)
+
+
+func _build_particles() -> void:
+	rain_particles = CPUParticles3D.new()
+	rain_particles.name = "Rain"
+	rain_particles.amount = RAIN_BASE
+	rain_particles.lifetime = 0.8
+	rain_particles.preprocess = 0.4
+	rain_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain_particles.emission_box_extents = Vector3(32.0, 0.5, 32.0)
+	rain_particles.position = Vector3(0.0, 26.0, 8.0)
+	rain_particles.direction = Vector3(0.12, -1.0, 0.05)
+	rain_particles.spread = 4.0
+	rain_particles.gravity = Vector3(0.0, -38.0, 0.0)
+	rain_particles.initial_velocity_min = 22.0
+	rain_particles.initial_velocity_max = 28.0
+	var rain_mesh := QuadMesh.new()
+	rain_mesh.size = Vector2(0.025, 0.55)
+	var rain_material := StandardMaterial3D.new()
+	rain_material.albedo_color = Color(0.72, 0.80, 0.92, 0.55)
+	rain_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rain_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rain_mesh.material = rain_material
+	rain_particles.mesh = rain_mesh
+	rain_particles.emitting = false
+	rain_particles.visibility_range_end = 120.0
+	add_child(rain_particles)
+
+	snow_particles = CPUParticles3D.new()
+	snow_particles.name = "Snow"
+	snow_particles.amount = SNOW_BASE
+	snow_particles.lifetime = 5.0
+	snow_particles.preprocess = 2.0
+	snow_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	snow_particles.emission_box_extents = Vector3(32.0, 1.0, 32.0)
+	snow_particles.position = Vector3(0.0, 24.0, 8.0)
+	snow_particles.direction = Vector3(0.2, -1.0, 0.0)
+	snow_particles.spread = 25.0
+	snow_particles.gravity = Vector3(0.0, -1.6, 0.0)
+	snow_particles.initial_velocity_min = 1.5
+	snow_particles.initial_velocity_max = 3.0
+	snow_particles.scale_amount_min = 0.6
+	snow_particles.scale_amount_max = 1.2
+	var snow_mesh := QuadMesh.new()
+	snow_mesh.size = Vector2(0.12, 0.12)
+	var snow_particle_material := StandardMaterial3D.new()
+	snow_particle_material.albedo_color = Color(0.95, 0.97, 1.0, 0.9)
+	snow_particle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	snow_particle_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	snow_mesh.material = snow_particle_material
+	snow_particles.mesh = snow_mesh
+	snow_particles.emitting = false
+	snow_particles.visibility_range_end = 120.0
+	add_child(snow_particles)
+
+
+# ------------------------------------------------------------------ weather and quality
+
+func apply_weather() -> void:
+	if weather == null:
+		return
+	var profile := weather.profile()
+	if env != null:
+		env.fog_density = float(profile["fog_density"])
+		env.fog_light_color = profile["fog_color"]
+		env.ambient_light_energy = float(profile["ambient_energy"])
+	if sun != null:
+		sun.light_energy = float(profile["sun_energy"])
+	if ground_material != null:
+		var season_color: Color = SEASON_GROUND.get(weather.current_season, SEASON_GROUND["SPRING"])
+		ground_material.albedo_color = season_color.lerp(season_color.darkened(0.5), weather.wetness * 0.25)
+	if snow_plane != null:
+		var cover := weather.snow_cover
+		snow_plane.visible = cover > 0.02
+		if snow_material != null:
+			snow_material.albedo_color.a = clampf(cover * 0.8, 0.0, 0.85)
+	var factor: float = PARTICLE_FACTORS[clampi(quality, 0, 3)]
+	if rain_particles != null:
+		var rain_amount := float(profile["rain"])
+		rain_particles.emitting = rain_amount > 0.0
+		if rain_amount > 0.0:
+			rain_particles.amount = maxi(1, int(RAIN_BASE * rain_amount * factor))
+	if snow_particles != null:
+		var snow_amount := float(profile["snow"])
+		snow_particles.emitting = snow_amount > 0.0
+		if snow_amount > 0.0:
+			snow_particles.amount = maxi(1, int(SNOW_BASE * snow_amount * factor))
+
+
+func apply_quality(level: int) -> void:
+	quality = clampi(level, 0, 3)
+	_rebuild_trees()
+	_rebuild_grass()
+	if sun != null:
+		var distance: float = SHADOW_DISTANCES[quality]
+		sun.shadow_enabled = distance > 0.0
+		if distance > 0.0:
+			sun.directional_shadow_max_distance = distance
+	apply_weather()
+
+
+func _is_reserved(pos: Vector2, building_radius: float, field_radius: float) -> bool:
+	for center in HOUSE_CENTERS:
+		if pos.distance_to(center) < building_radius:
+			return true
+	for entry in EXTRA_BUILDINGS:
+		if pos.distance_to(entry["pos"]) < building_radius:
+			return true
+	for center in FIELD_CENTERS:
+		if pos.distance_to(center) < field_radius:
+			return true
+	if pos.distance_to(POND_CENTER) < POND_RADIUS + 1.5:
+		return true
+	return false
+
+
+func _rebuild_trees() -> void:
+	for node in _tree_nodes:
+		node.queue_free()
+	_tree_nodes.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2026
+	var count: int = TREE_COUNTS[quality]
+	var transforms: Array = [[], [], []]
+	var placed := 0
+	var attempts := 0
+	while placed < count and attempts < count * 6:
+		attempts += 1
+		var angle := rng.randf_range(0.0, TAU)
+		var radius := rng.randf_range(34.0, 62.0)
+		var pos := Vector2(0.0, 6.0) + Vector2(cos(angle), sin(angle)) * radius
+		if _is_reserved(pos, 7.0, 6.0):
+			continue
+		var variant := placed % TREE_MODELS.size()
+		var scale_factor := rng.randf_range(0.85, 1.3)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale_factor)
+		transforms[variant].append(Transform3D(basis, Vector3(pos.x, 0.0, pos.y)))
+		placed += 1
+	for variant in TREE_MODELS.size():
+		var entries: Array = transforms[variant]
+		if entries.is_empty():
+			continue
+		var mesh := StageBuilder.load_mesh("%s%s.glb" % [StageBuilder.MODEL_DIR, TREE_MODELS[variant]])
+		if mesh == null:
+			continue
+		var multimesh := MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = mesh
+		multimesh.instance_count = entries.size()
+		for index in entries.size():
+			multimesh.set_instance_transform(index, entries[index])
+		var node := MultiMeshInstance3D.new()
+		node.name = "Trees_%s" % TREE_MODELS[variant]
+		node.multimesh = multimesh
+		node.visibility_range_end = 130.0
+		add_child(node)
+		_tree_nodes.append(node)
+
+
+func _rebuild_grass() -> void:
+	if _grass_node != null:
+		_grass_node.queue_free()
+		_grass_node = null
+	var count: int = GRASS_COUNTS[quality]
+	if count <= 0 or _grass_mesh == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = _grass_mesh
+	var entries: Array[Transform3D] = []
+	var attempts := 0
+	while entries.size() < count and attempts < count * 4:
+		attempts += 1
+		var angle := rng.randf_range(0.0, TAU)
+		var radius := rng.randf_range(5.0, 36.0)
+		var pos := Vector2(0.0, 8.0) + Vector2(cos(angle), sin(angle)) * radius
+		if _is_reserved(pos, 4.6, 4.0):
+			continue
+		var scale_factor := rng.randf_range(0.7, 1.4)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale_factor)
+		entries.append(Transform3D(basis, Vector3(pos.x, 0.0, pos.y)))
+	multimesh.instance_count = entries.size()
+	for index in entries.size():
+		multimesh.set_instance_transform(index, entries[index])
+	_grass_node = MultiMeshInstance3D.new()
+	_grass_node.name = "Grass"
+	_grass_node.multimesh = multimesh
+	_grass_node.visibility_range_end = 90.0
+	add_child(_grass_node)
