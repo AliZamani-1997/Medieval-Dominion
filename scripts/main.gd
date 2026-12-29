@@ -29,8 +29,10 @@ const PLOTS: Array[Dictionary] = [
 
 @onready var camera: IsometricCamera = $IsometricCamera
 @onready var time_controller: TimeController = $TimeController
+@onready var society: PopulationManager = $Society
 
 var _hud: Label
+var _panel: SocietyPanel
 var _spawned: int = 0
 var _plot_count: int = 0
 var _message: String = ""
@@ -41,6 +43,8 @@ func _ready() -> void:
 	StageBuilder.setup_ground(self)
 	_spawn_village()
 	_spawn_plots()
+	society.setup(1, true)
+	time_controller.season_changed.connect(_on_season_changed)
 	_setup_hud()
 
 
@@ -107,7 +111,20 @@ func _setup_hud() -> void:
 	_hud = Label.new()
 	_hud.position = Vector2(12.0, 10.0)
 	layer.add_child(_hud)
+	_panel = SocietyPanel.new()
+	layer.add_child(_panel)
+	_panel.setup(society)
 	_update_hud()
+
+
+func _on_season_changed(season_index: int, _year: int) -> void:
+	## The season that just ended is the one before the new season index.
+	var ended_index := season_index - 1
+	var ended_season: String = TimeController.SEASONS[ended_index % TimeController.SEASONS.size()]
+	var ended_year := 1 + floori(ended_index / float(TimeController.SEASONS.size()))
+	var summary := society.process_season(ended_season, ended_year)
+	_message = "Ended %d %s - treasury %s coins" % [
+		ended_year, ended_season, SocietyPanel._format_coins(int(summary["treasury"]))]
 
 
 func _process(_delta: float) -> void:
@@ -119,14 +136,19 @@ func _update_hud() -> void:
 		return
 	var paused_text := "PAUSED" if time_controller.paused else "%.0fx" % time_controller.time_scale
 	var lines := PackedStringArray([
-		"Medieval Dominion - M00 foundation (%d models, %d crop plots)" % [_spawned, _plot_count],
+		"Medieval Dominion - M01 society MVP (%d models, %d crop plots)" % [_spawned, _plot_count],
 		"WASD/arrows pan | wheel zoom | middle-drag pan",
-		"Space pause | T speed | F5 save | F9 load | Home reset view",
+		"Space pause | T speed | N end season | F5 save | F9 load | Home reset view",
 		"Year %d  %s  %d%%  %s" % [
 			time_controller.year(),
 			time_controller.season_name(),
 			int(time_controller.season_progress() * 100.0),
 			paused_text,
+		],
+		"Treasury %s coins | Population %d / %d" % [
+			SocietyPanel._format_coins(society.treasury.balance("treasury")),
+			society.population(),
+			PopulationManager.POPULATION_GOAL,
 		],
 	])
 	if _message != "":
@@ -145,6 +167,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			time_controller.toggle_pause()
 		KEY_T:
 			time_controller.cycle_speed()
+		KEY_N:
+			time_controller.skip_season()
 		KEY_F5:
 			_save()
 		KEY_F9:

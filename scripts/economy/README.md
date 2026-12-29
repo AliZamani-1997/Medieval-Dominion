@@ -1,0 +1,13 @@
+# scripts/economy
+
+Money and market code (Society System §6, Closed Living Economy currency invariants).
+
+## Contents
+
+- `treasury.gd` — `Treasury`: accounts (`treasury`, `house_<id>`, external `trader`), single `transfer(from, to, amount, reason)` in integer hundredths, ledger log.
+- `market.gd` — `Market`: fixed prices (food 1, wood 2, stone 3), yearly trader limits (200 / 100 / 80), sell to trader and buy from trader.
+
+## Conventions
+
+- Internal transfers never create money; only the trader (external account) adds coins.
+- No account except `trader` may go negative.

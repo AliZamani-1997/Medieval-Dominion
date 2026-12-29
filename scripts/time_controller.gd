@@ -52,6 +52,13 @@ func toggle_pause() -> void:
 	set_paused(not paused)
 
 
+func skip_season() -> void:
+	## End the current season immediately (playtesting / "End season" button).
+	season_elapsed = 0.0
+	season_index += 1
+	season_changed.emit(season_index, year())
+
+
 func cycle_speed() -> void:
 	_speed_index = (_speed_index + 1) % SPEED_STEPS.size()
 	time_scale = SPEED_STEPS[_speed_index]

@@ -1,14 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/time_controller.gd" id="2_time"]
 [ext_resource type="Script" path="res://scripts/isometric_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/society/population_manager.gd" id="4_society"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
 [node name="TimeController" type="Node" parent="."]
 script = ExtResource("2_time")
+
+[node name="Society" type="Node" parent="."]
+script = ExtResource("4_society")
 
 [node name="IsometricCamera" type="Camera3D" parent="."]
 current = true

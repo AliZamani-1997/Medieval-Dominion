@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="JobDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/society/job_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"farmer"
+display_name = "Farmer"
+weights = {
+"knowledge": 0.3,
+"speed": 0.3,
+"strength": 0.4
+}
+base_output = 30.0
+product = &"food"
+state_resource = &"land"
+wage = 0

@@ -8,6 +8,7 @@ Visual QA captures of the M00 scenes (Godot GL Compatibility renderer, 1600x900)
 - `test_stage_plants.png` — closer view of the crop plant grid.
 - `test_stage_plants_closeup.png` — tight close-up of several crop plants.
 - `main_village_overview.png` — the main foundation scene at default camera (houses, sawmill, stonecutter, MultiMesh crop plots).
+- `main_m01_society.png` — main scene with the M01 society panel (jobs assigned, one season ended: treasury 1012.23 coins).
 
 ## Regenerate
 
@@ -16,5 +17,5 @@ godot --path . --rendering-driver opengl3 --resolution 1600x900 \
   --script res://tools/capture_screenshot.gd -- res://scenes/test_stage.tscn res://screenshots/test_stage_overview.png
 ```
 
-Optional trailing arguments `target_x target_z view_size` move the isometric camera for a close-up.
+Optional trailing arguments `target_x target_z view_size` move the isometric camera for a close-up. Add `demo` to assign the first-year table jobs and end one season before capturing.
 `.gdignore` keeps this folder out of Godot's asset import.

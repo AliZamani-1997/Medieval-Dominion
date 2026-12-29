@@ -1,10 +1,10 @@
 # resources
 
-Static, data-driven Godot `Resource` definitions (jobs, species, recipes, item definitions).
+Static, data-driven Godot `Resource` definitions.
 
 ## Contents
 
-No resources yet. Definitions will be added here as milestones implement data-driven systems (see `docs/roadmap/Roadmap.md`).
+- `jobs/` — one `.tres` per job (Farmer, Woodcutter, Quarryman, Builder, Guard). See [jobs/README.md](jobs/README.md).
 
 ## Conventions
 

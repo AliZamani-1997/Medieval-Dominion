@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JobDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/society/job_definition.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"quarryman"
+display_name = "Quarryman"
+weights = {
+"strength": 0.8,
+"technical": 0.2
+}
+base_output = 15.0
+product = &"stone"
+state_resource = &"quarry"
+wage = 0
