@@ -5,7 +5,7 @@ Live status for `docs/roadmap/New_Roadmap.md` (S0–S14). Read this at the start
 ## Current stage
 
 **S7 — Household depth: done (gate: the 14 Closed Living Economy §23.5 scenarios pass in `tests/test_household_depth.gd`).**
-S0–S2, S6, S7 done; S3, S4, S5, S9, S11, S12 already existed from M01–M05. Next stage: **S8 — Production and living standards**.
+S0, S1, S2, S3, S6, S7 done; S4, S5, S9, S11, S12 already existed from M01–M05 (S4 gate passes via the first-year fixture; S5 gate test runs 110 of the asked 200 seasons). Next stage: **S8 — Production and living standards**.
 
 ## Finished stages and tasks
 
@@ -15,6 +15,8 @@ S0–S2, S6, S7 done; S3, S4, S5, S9, S11, S12 already existed from M01–M05. N
   - Materials collapsed to 10 per building, `_LOD1.glb` proxies (25% triangles, 4 materials), 18 curated buildings replaced, 186 shared materials rebuilt; `StageBuilder.spawn_model` adds collision box, `NavigationObstacle3D` and 80 m LOD1 switching; 30-building profile draw calls 1391 → 658 (view 75), 914 → 436 (view 34); `tests/test_assets.gd` (254 checks).
 - **S2 — Foundations gate confirmed (2026-12-29)** — report `report/s2-foundations/README.md`.
   - Central `EventBus` (`scripts/core/event_bus.gd`, shared instance, no autoload) wired to treasury, society and challenge events; `SaveManager.migrate()` hook (schema v1); `tests/test_foundations.gd` (47 checks: clock, IDs, seeded RNG, ledger conservation, save → load → save identical).
+- **S3 — Founders and jobs gate confirmed (2026-12-29)** — report `report/s3-founders-jobs/README.md`.
+  - Delivered earlier by M01/M08; confirmed with `tests/test_founders_jobs.gd` (90 checks): coin accounts (no single Gold), 8 founders over 30 seeds (ages 18–25, born-with 20–80 + male +5 strength, literacy 0–40, knowledge 10–40, religiousness 0–100), Worker bodies linked to `person_id` with walk speed `1.7 × (0.8 + Speed/250)`, five JobDefinition resources, star-rated assignment panel, and the gate flow in the main scene: assign all eight through the panel → walk → work with job clips → season → save → change → load restores assignments, skill and bodies. No production code changes needed.
 - **S6 — Services, learning, goals (done, owner moved on to S7 2026-12-29)** — report `report/s6-services/README.md`.
   - Services school 150.00 / church 120.00 / healer 100.00 through `open_service()`; school/home literacy, work knowledge, apprentice ×2 skill, church religiousness drift; goals 20 then 50; society panel services row (65 icons); `tests/test_services.gd` (44 checks).
 - **S7 — Household depth (done 2026-12-29)** — report `report/s7-household-depth/README.md`.

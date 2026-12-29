@@ -12,6 +12,7 @@ Completed-work reports, one dedicated subfolder per task.
 - `s0-audit/` — S0 audit and baseline for the New_Roadmap: project inventory, toolchain, test runner, benchmark baseline and document comparison. See [s0-audit/README.md](s0-audit/README.md).
 - `s1-asset-pipeline/` — S1 asset pipeline slice: building material merge to 10 or fewer, LOD1 proxies, collision and navigation obstacles, 30-building profile and look check. See [s1-asset-pipeline/README.md](s1-asset-pipeline/README.md).
 - `s2-foundations/` — S2 gate confirmation: EventBus, save migration hook, foundations gate test (clock, IDs, RNG, ledger conservation, save → load → save). See [s2-foundations/README.md](s2-foundations/README.md).
+- `s3-founders-jobs/` — S3 gate confirmation: coin accounts, founder ranges over 30 seeds, Worker person_id and walk speed, five JobDefinition resources, star-rated assignment panel, assign-all-eight → walk/work → save/load flow. See [s3-founders-jobs/README.md](s3-founders-jobs/README.md).
 - `s6-services/` — S6 services and first playable: school/church/healer, literacy/knowledge/religiousness drift, goals 20 and 50, society panel services row, tests. See [s6-services/README.md](s6-services/README.md).
 - `s7-household-depth/` — S7 household depth: personal ration and packed food through the representative day, no double charging at season end, spoilage records and storage capacity, government-to-household workshop sales, the 14 Closed Living Economy §23.5 scenarios. See [s7-household-depth/README.md](s7-household-depth/README.md).
 
