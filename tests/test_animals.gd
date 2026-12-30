@@ -270,12 +270,15 @@ func test_domestication_products_and_threats() -> void:
 	var food_before := float(household.stock.get("food", 0.0))
 	var summary: Dictionary = {}
 	animals.process_season("SPRING", 1, summary)
-	# food: domesticated cow 6 + cow 6 + sheep 2 + chicken 2 = 16; male and calf give nothing; wool 2 recorded
-	check(absf(float(household.stock.get("food", 0.0)) - (food_before + 16.0)) < 0.001,
-		"adult domestic females add their food products to the owner household (%.1f)" % (float(household.stock.get("food", 0.0)) - food_before))
+	# food: domesticated cow 6 + cow 6 + sheep 2 + chicken 2 = 16; male and calf give nothing; wool 2 recorded.
+	# Feeding (S9): three adult cows x2 + sheep 1 + chicken 0.5 = 7.5 food eaten from the household stock.
+	check(absf(float(household.stock.get("food", 0.0)) - (food_before + 16.0 - 7.5)) < 0.001,
+		"adult domestic females add 16 food and the adult herd eats 7.5 feed (%.1f)" % (float(household.stock.get("food", 0.0)) - food_before))
 	var products: Dictionary = summary.get("animal_products", {})
 	check(absf(float(products.get("food", 0.0)) - 16.0) < 0.001 and absf(float(products.get("wool", 0.0)) - 2.0) < 0.001,
 		"season summary records food and wool products")
+	check(absf(float(summary.get("animal_feed", {}).get("food", 0.0)) - 7.5) < 0.001,
+		"season summary records the feed eaten by the domestic herd")
 	var wool_found := false
 	for entry in animals.season_products:
 		if str(entry.get("good", "")) == "wool" and int(entry.get("animal_id", -1)) == sheep_female:

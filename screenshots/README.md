@@ -30,6 +30,7 @@ Visual QA captures (Godot GL Compatibility renderer, 1600x900).
 - `s8_workshops.png` — S8 workshop panel: store chips, five recipe rows (planks 75%, bricks 50%, others idle) with Buy / Start / Sell buttons and the fourth HUD tab.
 - `s8_society_needs.png` — S8 society panel after a season: household rows with the condition-tinted house icon and living standard, person rows with the personal satisfaction mood stat (93/85).
 - `s8_evening_routine.png` — S8 evening routine at 150 s with the church open: villagers at the market, at the church and around the village.
+- `s9_animals.png` — S9 animal panel after one season: species count chips (active + distant), deer herd rows with group ids and Hunt buttons, boar and wolf rows.
 
 ## Regenerate
 
@@ -38,5 +39,5 @@ godot --path . --rendering-driver opengl3 --resolution 1600x900 \
   --script res://tools/capture_screenshot.gd -- res://scenes/test_stage.tscn res://screenshots/test_stage_overview.png
 ```
 
-Optional trailing arguments `target_x target_z view_size` move the isometric camera for a close-up. Flags: `demo` (table jobs, one year, 50 s morning work), `military` (recruit/train/equip + open society and military panels), `troops` (same recruitment without panels), `pause`, `settings`, `clear` (clear summer weather), `rain`, `snow`, `fog`, `challenges` (short households, end a season and open the challenges panel), `society` (open the school, end a season and open the society panel), `workshop` (open the workshop panel), `evening` (jobs, open church, one season, 150 s evening routine).
+Optional trailing arguments `target_x target_z view_size` move the isometric camera for a close-up. Flags: `demo` (table jobs, one year, 50 s morning work), `military` (recruit/train/equip + open society and military panels), `troops` (same recruitment without panels), `pause`, `settings`, `clear` (clear summer weather), `rain`, `snow`, `fog`, `challenges` (short households, end a season and open the challenges panel), `society` (open the school, end a season and open the society panel), `workshop` (open the workshop panel), `evening` (jobs, open church, one season, 150 s evening routine), `animals` (one season, open the animal panel).
 `.gdignore` keeps this folder out of Godot's asset import.

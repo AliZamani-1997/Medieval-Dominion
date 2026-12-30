@@ -20,6 +20,10 @@ base_strength = 5.0
 base_speed = 30.0
 base_defense = 5.0
 aggression = 0.0
+fear_threshold = 0.25
+detection_range = 8.0
+defend_threshold = 1.0
+can_defend = false
 can_attack_workers = false
 can_attack_livestock = false
 threat_chance_per_season = 0.0
@@ -30,6 +34,9 @@ litter_max = 2
 recovery_seasons = 1
 domesticatable = true
 domestication_threshold = 2
+feed_per_season = 0.5
+work_role = &""
+work_bonus = 0.0
 products = {
 "food": 2.0
 }

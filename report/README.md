@@ -16,6 +16,7 @@ Completed-work reports, one dedicated subfolder per task.
 - `s6-services/` — S6 services and first playable: school/church/healer, literacy/knowledge/religiousness drift, goals 20 and 50, society panel services row, tests. See [s6-services/README.md](s6-services/README.md).
 - `s7-household-depth/` — S7 household depth: personal ration and packed food through the representative day, no double charging at season end, spoilage records and storage capacity, government-to-household workshop sales, the 14 Closed Living Economy §23.5 scenarios. See [s7-household-depth/README.md](s7-household-depth/README.md).
 - `s8-production/` — S8 production and living standards: data-driven workshop recipes (planks, firewood, flour, bread, bricks), government workshops and panel, trader-limited sales, house condition decay and maintenance, housing score in living-standard tiers, personal needs and village quality-of-life indicators, full evening daily routines, and the near/distant equivalence gate. See [s8-production/README.md](s8-production/README.md).
+- `s9-animals/` — S9 animals gate: species threat/feed/work profiles, herds and packs, behavior state machine, threat responses and one-time threat outcomes for livestock and workers, predation pressure, hunting yields, taming/pen/ownership/caretaker/feeding/controlled breeding/work, invariants, schema version, animal panel and HUD tab. See [s9-animals/README.md](s9-animals/README.md).
 
 ## Conventions
 

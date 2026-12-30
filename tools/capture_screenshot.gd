@@ -74,6 +74,12 @@ func _init() -> void:
 			var hud := scene.get("_hud") as GameHud
 			if hud != null:
 				hud.set_panel_state(true, false)
+	if args.has("animals") and scene.has_method("_toggle_animal_panel"):
+		# S9: one season so herds, growth and threats exist, then open the animal panel.
+		var animal_clock := scene.get_node_or_null("TimeController") as TimeController
+		if animal_clock != null:
+			animal_clock.skip_season()
+		scene.call("_toggle_animal_panel")
 	if args.has("evening"):
 		# S8 evening routine: jobs, an open church, one season, clock at 150 s (chores, shopping, worship).
 		var evening_society := scene.get("society") as PopulationManager

@@ -56,8 +56,15 @@ var hunger: float = 0.0
 var condition: float = 1.0
 var behavior_state: StringName = STATE_IDLE
 var group_id: int = -1
-## Household id for domestic animals; -1 for wild animals.
+## Household id for domestic animals; -1 for wild animals (ownership, Animal System §13.2).
 var owner_id: int = -1
+## Person id who cares for or works with the animal; -1 = none. Custody is separate from
+## ownership: a caretaker never becomes the owner (Animal System §13.2, invariant 9).
+var custodian_person_id: int = -1
+## Work role assigned by the owner (e.g. "plow"); empty = none (Animal System §14.2).
+var work_role: StringName = &""
+## Controlled breeding switch; owners may disable breeding for a domestic animal.
+var breeding_allowed: bool = true
 var domestication_state: StringName = DOMESTICATION_WILD
 var habituation: int = 0
 var parent_ids: Array[int] = []
@@ -113,6 +120,9 @@ func to_dict() -> Dictionary:
 		"behavior_state": String(behavior_state),
 		"group_id": group_id,
 		"owner_id": owner_id,
+		"custodian_person_id": custodian_person_id,
+		"work_role": String(work_role),
+		"breeding_allowed": breeding_allowed,
 		"domestication_state": String(domestication_state),
 		"habituation": habituation,
 		"parent_ids": parent_ids.duplicate(),
@@ -143,6 +153,9 @@ static func from_dict(raw: Dictionary) -> AnimalData:
 	animal.behavior_state = StringName(str(raw.get("behavior_state", "IDLE")))
 	animal.group_id = int(raw.get("group_id", -1))
 	animal.owner_id = int(raw.get("owner_id", -1))
+	animal.custodian_person_id = int(raw.get("custodian_person_id", -1))
+	animal.work_role = StringName(str(raw.get("work_role", "")))
+	animal.breeding_allowed = bool(raw.get("breeding_allowed", true))
 	animal.domestication_state = StringName(str(raw.get("domestication_state", "WILD")))
 	animal.habituation = int(raw.get("habituation", 0))
 	var parents: Array[int] = []

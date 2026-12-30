@@ -167,11 +167,18 @@ var last_summary: Dictionary = {}
 var _last_year: int = -1
 ## Optional MilitaryManager attached for service effects (M04); null keeps M01-M03 behaviour.
 var military = null
+## Optional AnimalManager attached for work animals (S9): a plow cow raises farm output.
+var animals = null
 
 
 func attach_military(manager) -> void:
 	## Connects the Soldier System: work availability, wages, season hooks, death/departure.
 	military = manager
+
+
+func attach_animals(manager) -> void:
+	## Connects the Animal System: working animals owned by a household add a job bonus.
+	animals = manager
 
 
 func setup(seed_value: int = 1, with_starting_stock: bool = true) -> void:
@@ -651,6 +658,8 @@ func process_season(season_name: String, year: int) -> Dictionary:
 			amount *= military.work_factor(person.id)
 		if job.id == &"farmer":
 			amount *= float(SocietyRules.FARM_MULTIPLIER.get(season_name, 1.0))
+		if animals != null:
+			amount *= 1.0 + animals.work_bonus(household.id, job.id)
 		household.stock[good] = float(household.stock.get(good, 0.0)) + amount
 		var ex: Dictionary = extracted.get(household.id, {})
 		ex[good] = float(ex.get(good, 0.0)) + amount

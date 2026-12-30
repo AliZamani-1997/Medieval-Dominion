@@ -45,6 +45,7 @@ var _panel: SocietyPanel
 var _military_panel: MilitaryPanel
 var _challenges_panel: ChallengePanel
 var _production_panel: ProductionPanel
+var _animal_panel: AnimalPanel
 var _pause_menu: PauseMenu
 var _game_over_panel: GameOverPanel
 var _spawned: int = 0
@@ -82,6 +83,7 @@ func _ready() -> void:
 	animals.name = "Animals"
 	add_child(animals)
 	animals.setup(society, 1, true)
+	society.attach_animals(animals)
 	challenges = ChallengeManager.new()
 	challenges.name = "Challenges"
 	add_child(challenges)
@@ -175,6 +177,7 @@ func _setup_hud() -> void:
 	_hud.military_toggle_requested.connect(_toggle_military_panel)
 	_hud.challenges_toggle_requested.connect(_toggle_challenges_panel)
 	_hud.production_toggle_requested.connect(_toggle_production_panel)
+	_hud.animals_toggle_requested.connect(_toggle_animal_panel)
 
 	_panel = SocietyPanel.new()
 	layer.add_child(_panel)
@@ -199,6 +202,12 @@ func _setup_hud() -> void:
 	_production_panel.setup(production)
 	_production_panel.visible = false
 	_production_panel.close_requested.connect(_toggle_production_panel)
+
+	_animal_panel = AnimalPanel.new()
+	layer.add_child(_animal_panel)
+	_animal_panel.setup(animals)
+	_animal_panel.visible = false
+	_animal_panel.close_requested.connect(_toggle_animal_panel)
 
 	_pause_menu = PauseMenu.new()
 	_pause_menu.name = "PauseMenu"
@@ -230,6 +239,7 @@ func _toggle_society_panel() -> void:
 		_military_panel.visible = false
 		_challenges_panel.visible = false
 		_production_panel.visible = false
+		_animal_panel.visible = false
 	_sync_panel_state()
 
 
@@ -240,6 +250,7 @@ func _toggle_military_panel() -> void:
 		_panel.visible = false
 		_challenges_panel.visible = false
 		_production_panel.visible = false
+		_animal_panel.visible = false
 	_sync_panel_state()
 
 
@@ -250,6 +261,7 @@ func _toggle_challenges_panel() -> void:
 		_panel.visible = false
 		_military_panel.visible = false
 		_production_panel.visible = false
+		_animal_panel.visible = false
 	_sync_panel_state()
 
 
@@ -260,13 +272,26 @@ func _toggle_production_panel() -> void:
 		_panel.visible = false
 		_military_panel.visible = false
 		_challenges_panel.visible = false
+		_animal_panel.visible = false
+	_sync_panel_state()
+
+
+func _toggle_animal_panel() -> void:
+	var opening := not _animal_panel.visible
+	_animal_panel.visible = opening
+	if opening:
+		_panel.visible = false
+		_military_panel.visible = false
+		_challenges_panel.visible = false
+		_production_panel.visible = false
+		_animal_panel.refresh()
 	_sync_panel_state()
 
 
 func _sync_panel_state() -> void:
 	if _hud != null:
 		_hud.set_panel_state(_panel.visible, _military_panel.visible, _challenges_panel.visible,
-			_production_panel.visible)
+			_production_panel.visible, _animal_panel.visible)
 
 
 func _open_pause_menu() -> void:
@@ -413,6 +438,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_challenges_panel()
 		KEY_P:
 			_toggle_production_panel()
+		KEY_A:
+			_toggle_animal_panel()
 		KEY_F5:
 			_save()
 		KEY_F9:
@@ -481,6 +508,7 @@ func _load() -> bool:
 		_military_panel.refresh()
 		_challenges_panel.refresh()
 		_production_panel.refresh()
+		_animal_panel.refresh()
 		_workers.reset()
 		_animal_visuals.reset()
 		_decor.apply_weather()
