@@ -1,0 +1,1834 @@
+[
+ {
+  "name": "Wheat",
+  "category": "Crop",
+  "id": "WHEAT",
+  "slug": "wheat",
+  "file": "items/wheat.svg",
+  "model": "models/wheat.glb"
+ },
+ {
+  "name": "Barley",
+  "category": "Crop",
+  "id": "BARLEY",
+  "slug": "barley",
+  "file": "items/barley.svg",
+  "model": "models/barley.glb"
+ },
+ {
+  "name": "Rye",
+  "category": "Crop",
+  "id": "RYE",
+  "slug": "rye",
+  "file": "items/rye.svg",
+  "model": "models/rye.glb"
+ },
+ {
+  "name": "Corn",
+  "category": "Crop",
+  "id": "CORN",
+  "slug": "corn",
+  "file": "items/corn.svg",
+  "model": "models/corn.glb"
+ },
+ {
+  "name": "Potato",
+  "category": "Crop",
+  "id": "POTATO",
+  "slug": "potato",
+  "file": "items/potato.svg",
+  "model": "models/potato.glb"
+ },
+ {
+  "name": "Carrot",
+  "category": "Crop",
+  "id": "CARROT",
+  "slug": "carrot",
+  "file": "items/carrot.svg",
+  "model": "models/carrot.glb"
+ },
+ {
+  "name": "Cabbage",
+  "category": "Crop",
+  "id": "CABBAGE",
+  "slug": "cabbage",
+  "file": "items/cabbage.svg",
+  "model": "models/cabbage.glb"
+ },
+ {
+  "name": "Onion",
+  "category": "Crop",
+  "id": "ONION",
+  "slug": "onion",
+  "file": "items/onion.svg",
+  "model": "models/onion.glb"
+ },
+ {
+  "name": "Beetroot",
+  "category": "Crop",
+  "id": "BEET",
+  "slug": "beetroot",
+  "file": "items/beetroot.svg",
+  "model": "models/beetroot.glb"
+ },
+ {
+  "name": "Grapes",
+  "category": "Crop",
+  "id": "GRAPES",
+  "slug": "grapes",
+  "file": "items/grapes.svg",
+  "model": "models/grapes.glb"
+ },
+ {
+  "name": "Flax",
+  "category": "Crop",
+  "id": "FLAX",
+  "slug": "flax",
+  "file": "items/flax.svg",
+  "model": "models/flax.glb"
+ },
+ {
+  "name": "Cotton",
+  "category": "Crop",
+  "id": "COTTON",
+  "slug": "cotton",
+  "file": "items/cotton.svg",
+  "model": "models/cotton.glb"
+ },
+ {
+  "name": "Beans",
+  "category": "Crop",
+  "id": "",
+  "slug": "beans",
+  "file": "items/beans.svg",
+  "model": "models/beans.glb"
+ },
+ {
+  "name": "Pumpkin",
+  "category": "Crop",
+  "id": "",
+  "slug": "pumpkin",
+  "file": "items/pumpkin.svg",
+  "model": "models/pumpkin.glb"
+ },
+ {
+  "name": "Lettuce",
+  "category": "Crop",
+  "id": "",
+  "slug": "lettuce",
+  "file": "items/lettuce.svg",
+  "model": "models/lettuce.glb"
+ },
+ {
+  "name": "Tomato",
+  "category": "Crop",
+  "id": "",
+  "slug": "tomato",
+  "file": "items/tomato.svg",
+  "model": "models/tomato.glb"
+ },
+ {
+  "name": "Seeds",
+  "category": "Crop",
+  "id": "",
+  "slug": "seeds",
+  "file": "items/seeds.svg",
+  "model": "models/seeds.glb"
+ },
+ {
+  "name": "Apple",
+  "category": "Fruit",
+  "id": "APPLE",
+  "slug": "apple",
+  "file": "items/apple.svg",
+  "model": "models/apple.glb"
+ },
+ {
+  "name": "Pear",
+  "category": "Fruit",
+  "id": "",
+  "slug": "pear",
+  "file": "items/pear.svg",
+  "model": "models/pear.glb"
+ },
+ {
+  "name": "Cherry",
+  "category": "Fruit",
+  "id": "",
+  "slug": "cherry",
+  "file": "items/cherry.svg",
+  "model": "models/cherry.glb"
+ },
+ {
+  "name": "Pomegranate",
+  "category": "Fruit",
+  "id": "",
+  "slug": "pomegranate",
+  "file": "items/pomegranate.svg",
+  "model": "models/pomegranate.glb"
+ },
+ {
+  "name": "Raspberry",
+  "category": "Fruit",
+  "id": "BERRIES",
+  "slug": "raspberry",
+  "file": "items/raspberry.svg",
+  "model": "models/raspberry.glb"
+ },
+ {
+  "name": "Blueberry",
+  "category": "Fruit",
+  "id": "BERRIES",
+  "slug": "blueberry",
+  "file": "items/blueberry.svg",
+  "model": "models/blueberry.glb"
+ },
+ {
+  "name": "Redcurrant",
+  "category": "Fruit",
+  "id": "BERRIES",
+  "slug": "redcurrant",
+  "file": "items/redcurrant.svg",
+  "model": "models/redcurrant.glb"
+ },
+ {
+  "name": "Porcini",
+  "category": "Fungi",
+  "id": "MUSHROOM",
+  "slug": "porcini",
+  "file": "items/porcini.svg",
+  "model": "models/porcini.glb"
+ },
+ {
+  "name": "Chanterelle",
+  "category": "Fungi",
+  "id": "MUSHROOM",
+  "slug": "chanterelle",
+  "file": "items/chanterelle.svg",
+  "model": "models/chanterelle.glb"
+ },
+ {
+  "name": "Field mushroom",
+  "category": "Fungi",
+  "id": "MUSHROOM",
+  "slug": "field_mushroom",
+  "file": "items/field_mushroom.svg",
+  "model": "models/field_mushroom.glb"
+ },
+ {
+  "name": "Fly agaric",
+  "category": "Fungi",
+  "id": "",
+  "slug": "fly_agaric",
+  "file": "items/fly_agaric.svg",
+  "model": "models/fly_agaric.glb"
+ },
+ {
+  "name": "Chamomile",
+  "category": "Herb",
+  "id": "HERBS",
+  "slug": "chamomile",
+  "file": "items/chamomile.svg",
+  "model": "models/chamomile.glb"
+ },
+ {
+  "name": "Lavender",
+  "category": "Herb",
+  "id": "HERBS",
+  "slug": "lavender",
+  "file": "items/lavender.svg",
+  "model": "models/lavender.glb"
+ },
+ {
+  "name": "Sage",
+  "category": "Herb",
+  "id": "HERBS",
+  "slug": "sage",
+  "file": "items/sage.svg",
+  "model": "models/sage.glb"
+ },
+ {
+  "name": "Calendula",
+  "category": "Herb",
+  "id": "HERBS",
+  "slug": "calendula",
+  "file": "items/calendula.svg",
+  "model": "models/calendula.glb"
+ },
+ {
+  "name": "Logs",
+  "category": "Forest",
+  "id": "LOG",
+  "slug": "logs",
+  "file": "items/logs.svg",
+  "model": "models/logs.glb"
+ },
+ {
+  "name": "Branches",
+  "category": "Forest",
+  "id": "BRANCH",
+  "slug": "branches",
+  "file": "items/branches.svg",
+  "model": "models/branches.glb"
+ },
+ {
+  "name": "Resin",
+  "category": "Forest",
+  "id": "RESIN",
+  "slug": "resin",
+  "file": "items/resin.svg",
+  "model": "models/resin.glb"
+ },
+ {
+  "name": "Wild honey",
+  "category": "Forest",
+  "id": "WILD_HONEY",
+  "slug": "wild_honey",
+  "file": "items/wild_honey.svg",
+  "model": "models/wild_honey.glb"
+ },
+ {
+  "name": "Reed",
+  "category": "Forest",
+  "id": "",
+  "slug": "reed",
+  "file": "items/reed.svg",
+  "model": "models/reed.glb"
+ },
+ {
+  "name": "Cattail",
+  "category": "Forest",
+  "id": "",
+  "slug": "cattail",
+  "file": "items/cattail.svg",
+  "model": "models/cattail.glb"
+ },
+ {
+  "name": "Stone",
+  "category": "Mineral",
+  "id": "STONE",
+  "slug": "stone",
+  "file": "items/stone.svg",
+  "model": "models/stone.glb"
+ },
+ {
+  "name": "Limestone",
+  "category": "Mineral",
+  "id": "LIMESTONE",
+  "slug": "limestone",
+  "file": "items/limestone.svg",
+  "model": "models/limestone.glb"
+ },
+ {
+  "name": "Iron ore",
+  "category": "Mineral",
+  "id": "IRON_ORE",
+  "slug": "iron_ore",
+  "file": "items/iron_ore.svg",
+  "model": "models/iron_ore.glb"
+ },
+ {
+  "name": "Copper ore",
+  "category": "Mineral",
+  "id": "COPPER_ORE",
+  "slug": "copper_ore",
+  "file": "items/copper_ore.svg",
+  "model": "models/copper_ore.glb"
+ },
+ {
+  "name": "Coal",
+  "category": "Mineral",
+  "id": "COAL",
+  "slug": "coal",
+  "file": "items/coal.svg",
+  "model": "models/coal.glb"
+ },
+ {
+  "name": "Clay",
+  "category": "Mineral",
+  "id": "CLAY",
+  "slug": "clay",
+  "file": "items/clay.svg",
+  "model": "models/clay.glb"
+ },
+ {
+  "name": "Sand",
+  "category": "Mineral",
+  "id": "SAND",
+  "slug": "sand",
+  "file": "items/sand.svg",
+  "model": "models/sand.glb"
+ },
+ {
+  "name": "Raw salt",
+  "category": "Mineral",
+  "id": "RAW_SALT",
+  "slug": "raw_salt",
+  "file": "items/raw_salt.svg",
+  "model": "models/raw_salt.glb"
+ },
+ {
+  "name": "Gold ore",
+  "category": "Mineral",
+  "id": "GOLD_ORE",
+  "slug": "gold_ore",
+  "file": "items/gold_ore.svg",
+  "model": "models/gold_ore.glb"
+ },
+ {
+  "name": "Milk",
+  "category": "Animal product",
+  "id": "MILK",
+  "slug": "milk",
+  "file": "items/milk.svg",
+  "model": "models/milk.glb"
+ },
+ {
+  "name": "Eggs",
+  "category": "Animal product",
+  "id": "EGG",
+  "slug": "eggs",
+  "file": "items/eggs.svg",
+  "model": "models/eggs.glb"
+ },
+ {
+  "name": "Raw wool",
+  "category": "Animal product",
+  "id": "RAW_WOOL",
+  "slug": "raw_wool",
+  "file": "items/raw_wool.svg",
+  "model": "models/raw_wool.glb"
+ },
+ {
+  "name": "Raw hide",
+  "category": "Animal product",
+  "id": "RAW_HIDE",
+  "slug": "raw_hide",
+  "file": "items/raw_hide.svg",
+  "model": "models/raw_hide.glb"
+ },
+ {
+  "name": "Raw meat",
+  "category": "Animal product",
+  "id": "RAW_MEAT",
+  "slug": "raw_meat",
+  "file": "items/raw_meat.svg",
+  "model": "models/raw_meat.glb"
+ },
+ {
+  "name": "Raw fish",
+  "category": "Animal product",
+  "id": "RAW_FISH",
+  "slug": "raw_fish",
+  "file": "items/raw_fish.svg",
+  "model": "models/raw_fish.glb"
+ },
+ {
+  "name": "Animal fat",
+  "category": "Animal product",
+  "id": "ANIMAL_FAT",
+  "slug": "animal_fat",
+  "file": "items/animal_fat.svg",
+  "model": "models/animal_fat.glb"
+ },
+ {
+  "name": "Feathers",
+  "category": "Animal product",
+  "id": "FEATHER",
+  "slug": "feathers",
+  "file": "items/feathers.svg",
+  "model": "models/feathers.glb"
+ },
+ {
+  "name": "Manure",
+  "category": "Animal product",
+  "id": "MANURE",
+  "slug": "manure",
+  "file": "items/manure.svg",
+  "model": "models/manure.glb"
+ },
+ {
+  "name": "Planks",
+  "category": "Processed",
+  "id": "PLANK",
+  "slug": "planks",
+  "file": "items/planks.svg",
+  "model": "models/planks.glb"
+ },
+ {
+  "name": "Cut stone",
+  "category": "Processed",
+  "id": "",
+  "slug": "cut_stone",
+  "file": "items/cut_stone.svg",
+  "model": "models/cut_stone.glb"
+ },
+ {
+  "name": "Firewood",
+  "category": "Processed",
+  "id": "FIREWOOD",
+  "slug": "firewood",
+  "file": "items/firewood.svg",
+  "model": "models/firewood.glb"
+ },
+ {
+  "name": "Wheat flour",
+  "category": "Processed",
+  "id": "WHEAT_FLOUR",
+  "slug": "wheat_flour",
+  "file": "items/wheat_flour.svg",
+  "model": "models/wheat_flour.glb"
+ },
+ {
+  "name": "Barley flour",
+  "category": "Processed",
+  "id": "BARLEY_FLOUR",
+  "slug": "barley_flour",
+  "file": "items/barley_flour.svg",
+  "model": "models/barley_flour.glb"
+ },
+ {
+  "name": "Rye flour",
+  "category": "Processed",
+  "id": "RYE_FLOUR",
+  "slug": "rye_flour",
+  "file": "items/rye_flour.svg",
+  "model": "models/rye_flour.glb"
+ },
+ {
+  "name": "Brick",
+  "category": "Processed",
+  "id": "BRICK",
+  "slug": "brick",
+  "file": "items/brick.svg",
+  "model": "models/brick.glb"
+ },
+ {
+  "name": "Lime",
+  "category": "Processed",
+  "id": "LIME",
+  "slug": "lime",
+  "file": "items/lime.svg",
+  "model": "models/lime.glb"
+ },
+ {
+  "name": "Iron ingot",
+  "category": "Processed",
+  "id": "IRON_INGOT",
+  "slug": "iron_ingot",
+  "file": "items/iron_ingot.svg",
+  "model": "models/iron_ingot.glb"
+ },
+ {
+  "name": "Copper ingot",
+  "category": "Processed",
+  "id": "COPPER_INGOT",
+  "slug": "copper_ingot",
+  "file": "items/copper_ingot.svg",
+  "model": "models/copper_ingot.glb"
+ },
+ {
+  "name": "Glass",
+  "category": "Processed",
+  "id": "GLASS",
+  "slug": "glass",
+  "file": "items/glass.svg",
+  "model": "models/glass.glb"
+ },
+ {
+  "name": "Wool cloth",
+  "category": "Processed",
+  "id": "WOOL_CLOTH",
+  "slug": "wool_cloth",
+  "file": "items/wool_cloth.svg",
+  "model": "models/wool_cloth.glb"
+ },
+ {
+  "name": "Linen",
+  "category": "Processed",
+  "id": "LINEN",
+  "slug": "linen",
+  "file": "items/linen.svg",
+  "model": "models/linen.glb"
+ },
+ {
+  "name": "Leather",
+  "category": "Processed",
+  "id": "LEATHER",
+  "slug": "leather",
+  "file": "items/leather.svg",
+  "model": "models/leather.glb"
+ },
+ {
+  "name": "Cheese",
+  "category": "Processed",
+  "id": "CHEESE",
+  "slug": "cheese",
+  "file": "items/cheese.svg",
+  "model": "models/cheese.glb"
+ },
+ {
+  "name": "Butter",
+  "category": "Processed",
+  "id": "BUTTER",
+  "slug": "butter",
+  "file": "items/butter.svg",
+  "model": "models/butter.glb"
+ },
+ {
+  "name": "Honey",
+  "category": "Processed",
+  "id": "HONEY",
+  "slug": "honey",
+  "file": "items/honey.svg",
+  "model": "models/honey.glb"
+ },
+ {
+  "name": "Salt",
+  "category": "Processed",
+  "id": "SALT",
+  "slug": "salt",
+  "file": "items/salt.svg",
+  "model": "models/salt.glb"
+ },
+ {
+  "name": "Fertilizer",
+  "category": "Processed",
+  "id": "FERTILIZER",
+  "slug": "fertilizer",
+  "file": "items/fertilizer.svg",
+  "model": "models/fertilizer.glb"
+ },
+ {
+  "name": "Water",
+  "category": "Processed",
+  "id": "",
+  "slug": "water",
+  "file": "items/water.svg",
+  "model": "models/water.glb"
+ },
+ {
+  "name": "Pottery",
+  "category": "Processed",
+  "id": "",
+  "slug": "pottery",
+  "file": "items/pottery.svg",
+  "model": "models/pottery.glb"
+ },
+ {
+  "name": "Thatch",
+  "category": "Processed",
+  "id": "",
+  "slug": "thatch",
+  "file": "items/thatch.svg",
+  "model": "models/thatch.glb"
+ },
+ {
+  "name": "Wheat bread",
+  "category": "Basic food",
+  "id": "BREAD",
+  "slug": "wheat_bread",
+  "file": "items/wheat_bread.svg",
+  "model": "models/wheat_bread.glb"
+ },
+ {
+  "name": "Barley bread",
+  "category": "Basic food",
+  "id": "BARLEY_BREAD",
+  "slug": "barley_bread",
+  "file": "items/barley_bread.svg",
+  "model": "models/barley_bread.glb"
+ },
+ {
+  "name": "Rye bread",
+  "category": "Basic food",
+  "id": "RYE_BREAD",
+  "slug": "rye_bread",
+  "file": "items/rye_bread.svg",
+  "model": "models/rye_bread.glb"
+ },
+ {
+  "name": "Porridge",
+  "category": "Basic food",
+  "id": "PORRIDGE",
+  "slug": "porridge",
+  "file": "items/porridge.svg",
+  "model": "models/porridge.glb"
+ },
+ {
+  "name": "Boiled potato",
+  "category": "Basic food",
+  "id": "BOILED_POTATO",
+  "slug": "boiled_potato",
+  "file": "items/boiled_potato.svg",
+  "model": "models/boiled_potato.glb"
+ },
+ {
+  "name": "Cooked vegetables",
+  "category": "Basic food",
+  "id": "COOKED_VEGETABLES",
+  "slug": "cooked_vegetables",
+  "file": "items/cooked_vegetables.svg",
+  "model": "models/cooked_vegetables.glb"
+ },
+ {
+  "name": "Dried fish",
+  "category": "Basic food",
+  "id": "DRIED_FISH",
+  "slug": "dried_fish",
+  "file": "items/dried_fish.svg",
+  "model": "models/dried_fish.glb"
+ },
+ {
+  "name": "Dried meat",
+  "category": "Basic food",
+  "id": "DRIED_MEAT",
+  "slug": "dried_meat",
+  "file": "items/dried_meat.svg",
+  "model": "models/dried_meat.glb"
+ },
+ {
+  "name": "Vegetable soup",
+  "category": "Meal",
+  "id": "VEGETABLE_SOUP",
+  "slug": "vegetable_soup",
+  "file": "items/vegetable_soup.svg",
+  "model": "models/vegetable_soup.glb"
+ },
+ {
+  "name": "Meat soup",
+  "category": "Meal",
+  "id": "MEAT_SOUP",
+  "slug": "meat_soup",
+  "file": "items/meat_soup.svg",
+  "model": "models/meat_soup.glb"
+ },
+ {
+  "name": "Meat stew",
+  "category": "Meal",
+  "id": "MEAT_STEW",
+  "slug": "meat_stew",
+  "file": "items/meat_stew.svg",
+  "model": "models/meat_stew.glb"
+ },
+ {
+  "name": "Roast chicken",
+  "category": "Meal",
+  "id": "ROAST_CHICKEN",
+  "slug": "roast_chicken",
+  "file": "items/roast_chicken.svg",
+  "model": "models/roast_chicken.glb"
+ },
+ {
+  "name": "Cooked fish",
+  "category": "Meal",
+  "id": "COOKED_FISH",
+  "slug": "cooked_fish",
+  "file": "items/cooked_fish.svg",
+  "model": "models/cooked_fish.glb"
+ },
+ {
+  "name": "Roast meat",
+  "category": "Meal",
+  "id": "ROAST_MEAT",
+  "slug": "roast_meat",
+  "file": "items/roast_meat.svg",
+  "model": "models/roast_meat.glb"
+ },
+ {
+  "name": "Omelet",
+  "category": "Meal",
+  "id": "OMELET",
+  "slug": "omelet",
+  "file": "items/omelet.svg",
+  "model": "models/omelet.glb"
+ },
+ {
+  "name": "Bread and cheese",
+  "category": "Meal",
+  "id": "BREAD_CHEESE",
+  "slug": "bread_and_cheese",
+  "file": "items/bread_and_cheese.svg",
+  "model": "models/bread_and_cheese.glb"
+ },
+ {
+  "name": "Bean stew",
+  "category": "Meal",
+  "id": "BEAN_STEW",
+  "slug": "bean_stew",
+  "file": "items/bean_stew.svg",
+  "model": "models/bean_stew.glb"
+ },
+ {
+  "name": "Meat pie",
+  "category": "Meal",
+  "id": "MEAT_PIE",
+  "slug": "meat_pie",
+  "file": "items/meat_pie.svg",
+  "model": "models/meat_pie.glb"
+ },
+ {
+  "name": "Fresh fodder",
+  "category": "Animal feed",
+  "id": "FRESH_FODDER",
+  "slug": "fresh_fodder",
+  "file": "items/fresh_fodder.svg",
+  "model": "models/fresh_fodder.glb"
+ },
+ {
+  "name": "Hay",
+  "category": "Animal feed",
+  "id": "HAY",
+  "slug": "hay",
+  "file": "items/hay.svg",
+  "model": "models/hay.glb"
+ },
+ {
+  "name": "Straw",
+  "category": "Animal feed",
+  "id": "STRAW",
+  "slug": "straw",
+  "file": "items/straw.svg",
+  "model": "models/straw.glb"
+ },
+ {
+  "name": "Grain feed",
+  "category": "Animal feed",
+  "id": "GRAIN_FEED",
+  "slug": "grain_feed",
+  "file": "items/grain_feed.svg",
+  "model": "models/grain_feed.glb"
+ },
+ {
+  "name": "Root crop feed",
+  "category": "Animal feed",
+  "id": "ROOT_FEED",
+  "slug": "root_crop_feed",
+  "file": "items/root_crop_feed.svg",
+  "model": "models/root_crop_feed.glb"
+ },
+ {
+  "name": "Mixed feed",
+  "category": "Animal feed",
+  "id": "ANIMAL_FEED",
+  "slug": "mixed_feed",
+  "file": "items/mixed_feed.svg",
+  "model": "models/mixed_feed.glb"
+ },
+ {
+  "name": "Axe",
+  "category": "Work tool",
+  "id": "AXE",
+  "slug": "axe",
+  "file": "items/axe.svg",
+  "model": "models/axe.glb"
+ },
+ {
+  "name": "Pickaxe",
+  "category": "Work tool",
+  "id": "PICKAXE",
+  "slug": "pickaxe",
+  "file": "items/pickaxe.svg",
+  "model": "models/pickaxe.glb"
+ },
+ {
+  "name": "Shovel",
+  "category": "Work tool",
+  "id": "SHOVEL",
+  "slug": "shovel",
+  "file": "items/shovel.svg",
+  "model": "models/shovel.glb"
+ },
+ {
+  "name": "Hoe",
+  "category": "Work tool",
+  "id": "HOE",
+  "slug": "hoe",
+  "file": "items/hoe.svg",
+  "model": "models/hoe.glb"
+ },
+ {
+  "name": "Sickle",
+  "category": "Work tool",
+  "id": "SICKLE",
+  "slug": "sickle",
+  "file": "items/sickle.svg",
+  "model": "models/sickle.glb"
+ },
+ {
+  "name": "Scythe",
+  "category": "Work tool",
+  "id": "SCYTHE",
+  "slug": "scythe",
+  "file": "items/scythe.svg",
+  "model": "models/scythe.glb"
+ },
+ {
+  "name": "Hammer",
+  "category": "Work tool",
+  "id": "HAMMER",
+  "slug": "hammer",
+  "file": "items/hammer.svg",
+  "model": "models/hammer.glb"
+ },
+ {
+  "name": "Saw",
+  "category": "Work tool",
+  "id": "SAW",
+  "slug": "saw",
+  "file": "items/saw.svg",
+  "model": "models/saw.glb"
+ },
+ {
+  "name": "Plough",
+  "category": "Work tool",
+  "id": "PLOUGH",
+  "slug": "plough",
+  "file": "items/plough.svg",
+  "model": "models/plough.glb"
+ },
+ {
+  "name": "Handcart",
+  "category": "Work tool",
+  "id": "HANDCART",
+  "slug": "handcart",
+  "file": "items/handcart.svg",
+  "model": "models/handcart.glb"
+ },
+ {
+  "name": "Bucket",
+  "category": "Work tool",
+  "id": "BUCKET",
+  "slug": "bucket",
+  "file": "items/bucket.svg",
+  "model": "models/bucket.glb"
+ },
+ {
+  "name": "Water bucket",
+  "category": "Work tool",
+  "id": "WATER_BUCKET",
+  "slug": "water_bucket",
+  "file": "items/water_bucket.svg",
+  "model": "models/water_bucket.glb"
+ },
+ {
+  "name": "Fishing rod",
+  "category": "Work tool",
+  "id": "FISHING_ROD",
+  "slug": "fishing_rod",
+  "file": "items/fishing_rod.svg",
+  "model": "models/fishing_rod.glb"
+ },
+ {
+  "name": "Ladle",
+  "category": "Work tool",
+  "id": "LADLE",
+  "slug": "ladle",
+  "file": "items/ladle.svg",
+  "model": "models/ladle.glb"
+ },
+ {
+  "name": "Mug",
+  "category": "Work tool",
+  "id": "MUG",
+  "slug": "mug",
+  "file": "items/mug.svg",
+  "model": "models/mug.glb"
+ },
+ {
+  "name": "Torch",
+  "category": "Work tool",
+  "id": "TORCH",
+  "slug": "torch",
+  "file": "items/torch.svg",
+  "model": "models/torch.glb"
+ },
+ {
+  "name": "Staff",
+  "category": "Work tool",
+  "id": "STAFF",
+  "slug": "staff",
+  "file": "items/staff.svg",
+  "model": "models/staff.glb"
+ },
+ {
+  "name": "Trading scales",
+  "category": "Work tool",
+  "id": "",
+  "slug": "trading_scales",
+  "file": "items/trading_scales.svg",
+  "model": "models/trading_scales.glb"
+ },
+ {
+  "name": "Ledger",
+  "category": "Work tool",
+  "id": "",
+  "slug": "ledger",
+  "file": "items/ledger.svg",
+  "model": "models/ledger.glb"
+ },
+ {
+  "name": "Dagger",
+  "category": "Weapon",
+  "id": "DAGGER",
+  "slug": "dagger",
+  "file": "items/dagger.svg",
+  "model": "models/dagger.glb"
+ },
+ {
+  "name": "Sword",
+  "category": "Weapon",
+  "id": "SWORD",
+  "slug": "sword",
+  "file": "items/sword.svg",
+  "model": "models/sword.glb"
+ },
+ {
+  "name": "Falchion",
+  "category": "Weapon",
+  "id": "FALCHION",
+  "slug": "falchion",
+  "file": "items/falchion.svg",
+  "model": "models/falchion.glb"
+ },
+ {
+  "name": "Greatsword",
+  "category": "Weapon",
+  "id": "GREATSWORD",
+  "slug": "greatsword",
+  "file": "items/greatsword.svg",
+  "model": "models/greatsword.glb"
+ },
+ {
+  "name": "War axe",
+  "category": "Weapon",
+  "id": "AXE",
+  "slug": "war_axe",
+  "file": "items/war_axe.svg",
+  "model": "models/war_axe.glb"
+ },
+ {
+  "name": "Battleaxe",
+  "category": "Weapon",
+  "id": "BATTLEAXE",
+  "slug": "battleaxe",
+  "file": "items/battleaxe.svg",
+  "model": "models/battleaxe.glb"
+ },
+ {
+  "name": "Mace",
+  "category": "Weapon",
+  "id": "MACE",
+  "slug": "mace",
+  "file": "items/mace.svg",
+  "model": "models/mace.glb"
+ },
+ {
+  "name": "Morningstar",
+  "category": "Weapon",
+  "id": "MORNINGSTAR",
+  "slug": "morningstar",
+  "file": "items/morningstar.svg",
+  "model": "models/morningstar.glb"
+ },
+ {
+  "name": "Warhammer",
+  "category": "Weapon",
+  "id": "WARHAMMER",
+  "slug": "warhammer",
+  "file": "items/warhammer.svg",
+  "model": "models/warhammer.glb"
+ },
+ {
+  "name": "Flail",
+  "category": "Weapon",
+  "id": "FLAIL",
+  "slug": "flail",
+  "file": "items/flail.svg",
+  "model": "models/flail.glb"
+ },
+ {
+  "name": "Spear",
+  "category": "Weapon",
+  "id": "SPEAR",
+  "slug": "spear",
+  "file": "items/spear.svg",
+  "model": "models/spear.glb"
+ },
+ {
+  "name": "Pike",
+  "category": "Weapon",
+  "id": "PIKE",
+  "slug": "pike",
+  "file": "items/pike.svg",
+  "model": "models/pike.glb"
+ },
+ {
+  "name": "Halberd",
+  "category": "Weapon",
+  "id": "HALBERD",
+  "slug": "halberd",
+  "file": "items/halberd.svg",
+  "model": "models/halberd.glb"
+ },
+ {
+  "name": "Javelin",
+  "category": "Weapon",
+  "id": "JAVELIN",
+  "slug": "javelin",
+  "file": "items/javelin.svg",
+  "model": "models/javelin.glb"
+ },
+ {
+  "name": "Bow",
+  "category": "Weapon",
+  "id": "BOW",
+  "slug": "bow",
+  "file": "items/bow.svg",
+  "model": "models/bow.glb"
+ },
+ {
+  "name": "Crossbow",
+  "category": "Weapon",
+  "id": "CROSSBOW",
+  "slug": "crossbow",
+  "file": "items/crossbow.svg",
+  "model": "models/crossbow.glb"
+ },
+ {
+  "name": "Arrows",
+  "category": "Ammunition",
+  "id": "",
+  "slug": "arrows",
+  "file": "items/arrows.svg",
+  "model": "models/arrows.glb"
+ },
+ {
+  "name": "Crossbow bolts",
+  "category": "Ammunition",
+  "id": "",
+  "slug": "crossbow_bolts",
+  "file": "items/crossbow_bolts.svg",
+  "model": "models/crossbow_bolts.glb"
+ },
+ {
+  "name": "Buckler",
+  "category": "Shield",
+  "id": "BUCKLER",
+  "slug": "buckler",
+  "file": "items/buckler.svg",
+  "model": "models/buckler.glb"
+ },
+ {
+  "name": "Round shield",
+  "category": "Shield",
+  "id": "ROUND",
+  "slug": "round_shield",
+  "file": "items/round_shield.svg",
+  "model": "models/round_shield.glb"
+ },
+ {
+  "name": "Heater shield",
+  "category": "Shield",
+  "id": "HEATER",
+  "slug": "heater_shield",
+  "file": "items/heater_shield.svg",
+  "model": "models/heater_shield.glb"
+ },
+ {
+  "name": "Kite shield",
+  "category": "Shield",
+  "id": "KITE",
+  "slug": "kite_shield",
+  "file": "items/kite_shield.svg",
+  "model": "models/kite_shield.glb"
+ },
+ {
+  "name": "Tower shield",
+  "category": "Shield",
+  "id": "TOWER",
+  "slug": "tower_shield",
+  "file": "items/tower_shield.svg",
+  "model": "models/tower_shield.glb"
+ },
+ {
+  "name": "Gambeson",
+  "category": "Body armour",
+  "id": "GAMBESON",
+  "slug": "gambeson",
+  "file": "items/gambeson.svg",
+  "model": "models/gambeson.glb"
+ },
+ {
+  "name": "Leather armour",
+  "category": "Body armour",
+  "id": "LEATHER",
+  "slug": "leather_armour",
+  "file": "items/leather_armour.svg",
+  "model": "models/leather_armour.glb"
+ },
+ {
+  "name": "Studded armour",
+  "category": "Body armour",
+  "id": "STUDDED",
+  "slug": "studded_armour",
+  "file": "items/studded_armour.svg",
+  "model": "models/studded_armour.glb"
+ },
+ {
+  "name": "Surcoat",
+  "category": "Body armour",
+  "id": "SURCOAT",
+  "slug": "surcoat",
+  "file": "items/surcoat.svg",
+  "model": "models/surcoat.glb"
+ },
+ {
+  "name": "Chainmail",
+  "category": "Body armour",
+  "id": "CHAINMAIL",
+  "slug": "chainmail",
+  "file": "items/chainmail.svg",
+  "model": "models/chainmail.glb"
+ },
+ {
+  "name": "Scale armour",
+  "category": "Body armour",
+  "id": "SCALE",
+  "slug": "scale_armour",
+  "file": "items/scale_armour.svg",
+  "model": "models/scale_armour.glb"
+ },
+ {
+  "name": "Lamellar",
+  "category": "Body armour",
+  "id": "LAMELLAR",
+  "slug": "lamellar",
+  "file": "items/lamellar.svg",
+  "model": "models/lamellar.glb"
+ },
+ {
+  "name": "Brigandine",
+  "category": "Body armour",
+  "id": "BRIGANDINE",
+  "slug": "brigandine",
+  "file": "items/brigandine.svg",
+  "model": "models/brigandine.glb"
+ },
+ {
+  "name": "Plate armour",
+  "category": "Body armour",
+  "id": "PLATE",
+  "slug": "plate_armour",
+  "file": "items/plate_armour.svg",
+  "model": "models/plate_armour.glb"
+ },
+ {
+  "name": "Full plate",
+  "category": "Body armour",
+  "id": "FULL_PLATE",
+  "slug": "full_plate",
+  "file": "items/full_plate.svg",
+  "model": "models/full_plate.glb"
+ },
+ {
+  "name": "Nasal helm",
+  "category": "Helmet",
+  "id": "NASAL",
+  "slug": "nasal_helm",
+  "file": "items/nasal_helm.svg",
+  "model": "models/nasal_helm.glb"
+ },
+ {
+  "name": "Plumed helm",
+  "category": "Helmet",
+  "id": "PLUMED",
+  "slug": "plumed_helm",
+  "file": "items/plumed_helm.svg",
+  "model": "models/plumed_helm.glb"
+ },
+ {
+  "name": "Kettle hat",
+  "category": "Helmet",
+  "id": "KETTLE",
+  "slug": "kettle_hat",
+  "file": "items/kettle_hat.svg",
+  "model": "models/kettle_hat.glb"
+ },
+ {
+  "name": "Bascinet",
+  "category": "Helmet",
+  "id": "BASCINET",
+  "slug": "bascinet",
+  "file": "items/bascinet.svg",
+  "model": "models/bascinet.glb"
+ },
+ {
+  "name": "Great helm",
+  "category": "Helmet",
+  "id": "GREAT",
+  "slug": "great_helm",
+  "file": "items/great_helm.svg",
+  "model": "models/great_helm.glb"
+ },
+ {
+  "name": "Horned helm",
+  "category": "Helmet",
+  "id": "HORNED",
+  "slug": "horned_helm",
+  "file": "items/horned_helm.svg",
+  "model": "models/horned_helm.glb"
+ },
+ {
+  "name": "Saddle",
+  "category": "Riding",
+  "id": "",
+  "slug": "saddle",
+  "file": "items/saddle.svg",
+  "model": "models/saddle.glb"
+ },
+ {
+  "name": "Tunic",
+  "category": "Clothing",
+  "id": "TUNIC",
+  "slug": "tunic",
+  "file": "items/tunic.svg",
+  "model": "models/tunic.glb"
+ },
+ {
+  "name": "Short tunic",
+  "category": "Clothing",
+  "id": "SHORT",
+  "slug": "short_tunic",
+  "file": "items/short_tunic.svg",
+  "model": "models/short_tunic.glb"
+ },
+ {
+  "name": "Dress",
+  "category": "Clothing",
+  "id": "DRESS",
+  "slug": "dress",
+  "file": "items/dress.svg",
+  "model": "models/dress.glb"
+ },
+ {
+  "name": "Trousers",
+  "category": "Clothing",
+  "id": "TROUSERS",
+  "slug": "trousers",
+  "file": "items/trousers.svg",
+  "model": "models/trousers.glb"
+ },
+ {
+  "name": "Hose",
+  "category": "Clothing",
+  "id": "HOSE",
+  "slug": "hose",
+  "file": "items/hose.svg",
+  "model": "models/hose.glb"
+ },
+ {
+  "name": "Breeches",
+  "category": "Clothing",
+  "id": "BREECHES",
+  "slug": "breeches",
+  "file": "items/breeches.svg",
+  "model": "models/breeches.glb"
+ },
+ {
+  "name": "Apron",
+  "category": "Clothing",
+  "id": "",
+  "slug": "apron",
+  "file": "items/apron.svg",
+  "model": "models/apron.glb"
+ },
+ {
+  "name": "Cloak",
+  "category": "Clothing",
+  "id": "",
+  "slug": "cloak",
+  "file": "items/cloak.svg",
+  "model": "models/cloak.glb"
+ },
+ {
+  "name": "Gloves",
+  "category": "Clothing",
+  "id": "",
+  "slug": "gloves",
+  "file": "items/gloves.svg",
+  "model": "models/gloves.glb"
+ },
+ {
+  "name": "Cap",
+  "category": "Clothing",
+  "id": "CAP",
+  "slug": "cap",
+  "file": "items/cap.svg",
+  "model": "models/cap.glb"
+ },
+ {
+  "name": "Hood",
+  "category": "Clothing",
+  "id": "HOOD",
+  "slug": "hood",
+  "file": "items/hood.svg",
+  "model": "models/hood.glb"
+ },
+ {
+  "name": "Coif",
+  "category": "Clothing",
+  "id": "COIF",
+  "slug": "coif",
+  "file": "items/coif.svg",
+  "model": "models/coif.glb"
+ },
+ {
+  "name": "Straw hat",
+  "category": "Clothing",
+  "id": "STRAW",
+  "slug": "straw_hat",
+  "file": "items/straw_hat.svg",
+  "model": "models/straw_hat.glb"
+ },
+ {
+  "name": "Crown",
+  "category": "Clothing",
+  "id": "CROWN",
+  "slug": "crown",
+  "file": "items/crown.svg",
+  "model": "models/crown.glb"
+ },
+ {
+  "name": "Work shoes",
+  "category": "Clothing",
+  "id": "",
+  "slug": "work_shoes",
+  "file": "items/work_shoes.svg",
+  "model": "models/work_shoes.glb"
+ },
+ {
+  "name": "Bed",
+  "category": "Household",
+  "id": "",
+  "slug": "bed",
+  "file": "items/bed.svg",
+  "model": "models/bed.glb"
+ },
+ {
+  "name": "Mattress",
+  "category": "Household",
+  "id": "",
+  "slug": "mattress",
+  "file": "items/mattress.svg",
+  "model": "models/mattress.glb"
+ },
+ {
+  "name": "Blanket",
+  "category": "Household",
+  "id": "",
+  "slug": "blanket",
+  "file": "items/blanket.svg",
+  "model": "models/blanket.glb"
+ },
+ {
+  "name": "Hearth",
+  "category": "Household",
+  "id": "",
+  "slug": "hearth",
+  "file": "items/hearth.svg",
+  "model": "models/hearth.glb"
+ },
+ {
+  "name": "Cooking pot",
+  "category": "Household",
+  "id": "",
+  "slug": "cooking_pot",
+  "file": "items/cooking_pot.svg",
+  "model": "models/cooking_pot.glb"
+ },
+ {
+  "name": "Pan",
+  "category": "Household",
+  "id": "",
+  "slug": "pan",
+  "file": "items/pan.svg",
+  "model": "models/pan.glb"
+ },
+ {
+  "name": "Oven",
+  "category": "Household",
+  "id": "",
+  "slug": "oven",
+  "file": "items/oven.svg",
+  "model": "models/oven.glb"
+ },
+ {
+  "name": "Chest",
+  "category": "Household",
+  "id": "",
+  "slug": "chest",
+  "file": "items/chest.svg",
+  "model": "models/chest.glb"
+ },
+ {
+  "name": "Shelf",
+  "category": "Household",
+  "id": "",
+  "slug": "shelf",
+  "file": "items/shelf.svg",
+  "model": "models/shelf.glb"
+ },
+ {
+  "name": "Pantry",
+  "category": "Household",
+  "id": "",
+  "slug": "pantry",
+  "file": "items/pantry.svg",
+  "model": "models/pantry.glb"
+ },
+ {
+  "name": "Table",
+  "category": "Household",
+  "id": "",
+  "slug": "table",
+  "file": "items/table.svg",
+  "model": "models/table.glb"
+ },
+ {
+  "name": "Chair",
+  "category": "Household",
+  "id": "",
+  "slug": "chair",
+  "file": "items/chair.svg",
+  "model": "models/chair.glb"
+ },
+ {
+  "name": "Bench",
+  "category": "Household",
+  "id": "",
+  "slug": "bench",
+  "file": "items/bench.svg",
+  "model": "models/bench.glb"
+ },
+ {
+  "name": "Brazier",
+  "category": "Household",
+  "id": "",
+  "slug": "brazier",
+  "file": "items/brazier.svg",
+  "model": "models/brazier.glb"
+ },
+ {
+  "name": "Candle",
+  "category": "Household",
+  "id": "",
+  "slug": "candle",
+  "file": "items/candle.svg",
+  "model": "models/candle.glb"
+ },
+ {
+  "name": "Oil lamp",
+  "category": "Household",
+  "id": "",
+  "slug": "oil_lamp",
+  "file": "items/oil_lamp.svg",
+  "model": "models/oil_lamp.glb"
+ },
+ {
+  "name": "Rushlight",
+  "category": "Household",
+  "id": "",
+  "slug": "rushlight",
+  "file": "items/rushlight.svg",
+  "model": "models/rushlight.glb"
+ },
+ {
+  "name": "Wash basin",
+  "category": "Household",
+  "id": "",
+  "slug": "wash_basin",
+  "file": "items/wash_basin.svg",
+  "model": "models/wash_basin.glb"
+ },
+ {
+  "name": "Tapestry",
+  "category": "Household",
+  "id": "",
+  "slug": "tapestry",
+  "file": "items/tapestry.svg",
+  "model": "models/tapestry.glb"
+ },
+ {
+  "name": "Rug",
+  "category": "Household",
+  "id": "",
+  "slug": "rug",
+  "file": "items/rug.svg",
+  "model": "models/rug.glb"
+ },
+ {
+  "name": "Wall decoration",
+  "category": "Household",
+  "id": "",
+  "slug": "wall_decoration",
+  "file": "items/wall_decoration.svg",
+  "model": "models/wall_decoration.glb"
+ },
+ {
+  "name": "Coin",
+  "category": "Money",
+  "id": "",
+  "slug": "coin",
+  "file": "items/coin.svg",
+  "model": "models/coin.glb"
+ },
+ {
+  "name": "Food",
+  "category": "Basic food",
+  "id": "food",
+  "slug": "food",
+  "file": "items/food.svg",
+  "model": "models/food.glb"
+ },
+ {
+  "name": "Wooden Club",
+  "category": "Weapon",
+  "id": "weapon_club",
+  "slug": "club",
+  "file": "items/club.svg",
+  "model": "models/club.glb"
+ },
+ {
+  "name": "Leather Boots",
+  "category": "Clothing",
+  "id": "boots_leather",
+  "slug": "leather_boots",
+  "file": "items/leather_boots.svg",
+  "model": "models/leather_boots.glb"
+ },
+ {
+  "name": "Fists",
+  "category": "Weapon",
+  "id": "fists",
+  "slug": "fists",
+  "file": "items/fists.svg",
+  "model": "models/fists.glb"
+ },
+ {
+  "name": "Work tool",
+  "category": "Work tool",
+  "id": "work_tool",
+  "slug": "work_tool",
+  "file": "items/work_tool.svg",
+  "model": "models/work_tool.glb"
+ },
+ {
+  "name": "Wood",
+  "category": "Forest",
+  "id": "wood",
+  "slug": "wood",
+  "file": "items/wood.svg",
+  "model": "models/wood.glb"
+ },
+ {
+  "name": "Iron",
+  "category": "Mineral",
+  "id": "iron",
+  "slug": "iron",
+  "file": "items/iron.svg",
+  "model": "models/iron.glb"
+ },
+ {
+  "name": "Cloth",
+  "category": "Processed",
+  "id": "cloth",
+  "slug": "cloth",
+  "file": "items/cloth.svg",
+  "model": "models/cloth.glb"
+ },
+ {
+  "name": "Flour",
+  "category": "Processed",
+  "id": "flour",
+  "slug": "flour",
+  "file": "items/flour.svg",
+  "model": "models/flour.glb"
+ },
+ {
+  "name": "Bread",
+  "category": "Basic food",
+  "id": "bread",
+  "slug": "bread",
+  "file": "items/bread.svg",
+  "model": "models/bread.glb"
+ },
+ {
+  "name": "Bricks",
+  "category": "Processed",
+  "id": "bricks",
+  "slug": "bricks",
+  "file": "items/bricks.svg",
+  "model": "models/bricks.glb"
+ },
+ {
+  "name": "Wooden Shield",
+  "category": "Shield",
+  "id": "shield_wooden",
+  "slug": "wooden_shield",
+  "file": "items/wooden_shield.svg",
+  "model": "models/wooden_shield.glb"
+ },
+ {
+  "name": "Cow",
+  "category": "Animal",
+  "id": "cow",
+  "slug": "animal_cow",
+  "file": "items/animal_cow.svg",
+  "model": "models/animal_cow.glb"
+ },
+ {
+  "name": "Sheep",
+  "category": "Animal",
+  "id": "sheep",
+  "slug": "animal_sheep",
+  "file": "items/animal_sheep.svg",
+  "model": "models/animal_sheep.glb"
+ },
+ {
+  "name": "Chicken",
+  "category": "Animal",
+  "id": "chicken",
+  "slug": "animal_chicken",
+  "file": "items/animal_chicken.svg",
+  "model": "models/animal_chicken.glb"
+ },
+ {
+  "name": "Deer",
+  "category": "Animal",
+  "id": "deer",
+  "slug": "animal_deer",
+  "file": "items/animal_deer.svg",
+  "model": "models/animal_deer.glb"
+ },
+ {
+  "name": "Rabbit",
+  "category": "Animal",
+  "id": "rabbit",
+  "slug": "animal_rabbit",
+  "file": "items/animal_rabbit.svg",
+  "model": "models/animal_rabbit.glb"
+ },
+ {
+  "name": "Wild Boar",
+  "category": "Animal",
+  "id": "boar",
+  "slug": "animal_boar",
+  "file": "items/animal_boar.svg",
+  "model": "models/animal_boar.glb"
+ },
+ {
+  "name": "Wolf",
+  "category": "Animal",
+  "id": "wolf",
+  "slug": "animal_wolf",
+  "file": "items/animal_wolf.svg",
+  "model": "models/animal_wolf.glb"
+ },
+ {
+  "name": "Bandit",
+  "category": "Enemy",
+  "id": "bandit",
+  "slug": "bandit",
+  "file": "items/bandit.svg",
+  "model": "models/bandit.glb"
+ },
+ {
+  "name": "Bandit archer",
+  "category": "Enemy",
+  "id": "bandit_archer",
+  "slug": "bandit_archer",
+  "file": "items/bandit_archer.svg",
+  "model": "models/bandit_archer.glb"
+ },
+ {
+  "name": "Melee",
+  "category": "Course",
+  "id": "course_melee",
+  "slug": "course_melee",
+  "file": "items/course_melee.svg",
+  "model": "models/course_melee.glb"
+ },
+ {
+  "name": "Archery",
+  "category": "Course",
+  "id": "course_archery",
+  "slug": "course_archery",
+  "file": "items/course_archery.svg",
+  "model": "models/course_archery.glb"
+ },
+ {
+  "name": "Defence",
+  "category": "Course",
+  "id": "course_defence",
+  "slug": "course_defence",
+  "file": "items/course_defence.svg",
+  "model": "models/course_defence.glb"
+ },
+ {
+  "name": "Conditioning",
+  "category": "Course",
+  "id": "course_conditioning",
+  "slug": "course_conditioning",
+  "file": "items/course_conditioning.svg",
+  "model": "models/course_conditioning.glb"
+ },
+ {
+  "name": "Discipline",
+  "category": "Course",
+  "id": "course_discipline",
+  "slug": "course_discipline",
+  "file": "items/course_discipline.svg",
+  "model": "models/course_discipline.glb"
+ },
+ {
+  "name": "Leadership",
+  "category": "Course",
+  "id": "course_leadership",
+  "slug": "course_leadership",
+  "file": "items/course_leadership.svg",
+  "model": "models/course_leadership.glb"
+ },
+ {
+  "name": "Field care",
+  "category": "Course",
+  "id": "course_field_care",
+  "slug": "course_field_care",
+  "file": "items/course_field_care.svg",
+  "model": "models/course_field_care.glb"
+ },
+ {
+  "name": "Watch platform",
+  "category": "Guard building",
+  "id": "guard_watch_platform",
+  "slug": "guard_watch_platform",
+  "file": "items/guard_watch_platform.svg",
+  "model": "models/guard_watch_platform.glb"
+ },
+ {
+  "name": "Watchtower",
+  "category": "Guard building",
+  "id": "guard_watchtower",
+  "slug": "guard_watchtower",
+  "file": "items/guard_watchtower.svg",
+  "model": "models/guard_watchtower.glb"
+ },
+ {
+  "name": "Keep",
+  "category": "Guard building",
+  "id": "guard_keep",
+  "slug": "guard_keep",
+  "file": "items/guard_keep.svg",
+  "model": "models/guard_keep.glb"
+ }
+]
