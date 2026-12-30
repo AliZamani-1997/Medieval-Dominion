@@ -18,4 +18,5 @@ One `ChallengeDefinition` per challenge (Challenge System §4, §5). Loaded by `
 ## Conventions
 
 - `category` must be one of the eight official categories; responses are `{id, label, cost, food_per_household, wood_per_household, severity_delta, resolve}`; costs are paid from the treasury to the external trader with ledger reason `challenge_response`.
+- S12 fields: `regions` (allowed regions, empty = any; all current events are `village`), `conflicts` (definitions that cannot be active together — `bandit_raid` ↔ `trader_caravan`, `bountiful_harvest` → `food_shortage`), `affected_systems` (dashboard) and `suggestion` (dashboard advice). `max_concurrent` is enforced per definition.
 - Random event chance per eligible season = `weight * 0.15 * difficulty.random_event_frequency`.

@@ -34,6 +34,7 @@ Visual QA captures (Godot GL Compatibility renderer, 1600x900).
 - `behaviour_core.png` — Character Behaviour System core: society panel at morning work time with jobs assigned, and a blocked-worker toast ("Dana is blocked at weeding with the hoe (Farmer): missing tool: Hoe").
 - `s11_to_arms.png` — S11 call to arms: military panel with To arms / Stand down buttons and the training chip (1/2), eight militia rows after the alarm bell, and the toast "To arms! 8 answered the call, 0 defending home."
 - `s10_industry.png` — S10 industry chains: workshop panel scrolled to the industry rows — smelter busy on copper while iron runs at 17 %, leather 2 and cloth 1 in the store with Sell/Deliver buttons, Forge Axe at 20 %, and the 24 store chips with the full-colour item icon of every good (ores, coal, hide, wool, flax, metals, textiles, tools); the copper row also offers Deliver.
+- `s12_challenge_dashboard.png` — S12 challenge dashboard after one short season: Food Shortage (Major, Stable, "Affects: Society, Market · simulation", advice, import/ration buttons) and Economic Pressure (Moderate, chain depth 1), with the Recent events list showing both started events.
 - `s4_buyer_order.png` — S4 buyer order: society panel and HUD after two seasons with one short household — toast "Neighbours first: 15 food bought from another family, 37 left for the trader", household rows with owner icons (coin, food, wood, stone, house/hearth with a coloured condition dot, job tools) and monochrome placeholders for the pending UI chrome icons.
 
 ## Regenerate

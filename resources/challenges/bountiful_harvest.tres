@@ -17,6 +17,10 @@ min_population = 4
 seasons = Array[StringName]([&"SUMMER", &"AUTUMN"])
 weather = Array[StringName]([&"CLEAR", &"CLOUDY"])
 min_treasury = 0
+regions = Array[StringName]([&"village"])
+conflicts = Array[StringName]([&"food_shortage"])
+affected_systems = Array[StringName]([&"society"])
+suggestion = "Store the surplus before it spoils."
 responses = [{
 "cost": 0,
 "food_per_household": 4.0,

@@ -17,6 +17,10 @@ min_population = 0
 seasons = Array[StringName]([])
 weather = Array[StringName]([])
 min_treasury = 0
+regions = Array[StringName]([&"village"])
+conflicts = Array[StringName]([])
+affected_systems = Array[StringName]([&"society", &"equipment"])
+suggestion = "Buy tools for workers who have none."
 responses = [{
 "cost": 1500,
 "id": "buy_tools",

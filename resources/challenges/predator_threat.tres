@@ -17,6 +17,10 @@ min_population = 0
 seasons = Array[StringName]([])
 weather = Array[StringName]([])
 min_treasury = 0
+regions = Array[StringName]([&"village"])
+conflicts = Array[StringName]([])
+affected_systems = Array[StringName]([&"animals", &"military"])
+suggestion = "Send the guard or hunt the predators."
 responses = [{
 "cost": 1000,
 "id": "guard_hunt",

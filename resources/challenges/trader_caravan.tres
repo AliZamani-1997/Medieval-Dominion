@@ -17,6 +17,10 @@ min_population = 6
 seasons = Array[StringName]([])
 weather = Array[StringName]([])
 min_treasury = 0
+regions = Array[StringName]([&"village"])
+conflicts = Array[StringName]([&"bandit_raid"])
+affected_systems = Array[StringName]([&"market"])
+suggestion = "Trade with the caravan for food and wood."
 responses = [{
 "cost": 0,
 "food_per_household": 3.0,

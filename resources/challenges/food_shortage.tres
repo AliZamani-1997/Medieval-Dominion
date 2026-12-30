@@ -17,6 +17,10 @@ min_population = 0
 seasons = Array[StringName]([])
 weather = Array[StringName]([])
 min_treasury = 0
+regions = Array[StringName]([&"village"])
+conflicts = Array[StringName]([])
+affected_systems = Array[StringName]([&"society", &"market"])
+suggestion = "Raise food output, import food from the trader or introduce rationing."
 responses = [{
 "cost": 3000,
 "food_per_household": 8.0,

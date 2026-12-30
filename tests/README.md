@@ -32,6 +32,8 @@ Headless GDScript rule checks (run with `--headless --script`).
 
 - `test_s5_generations_gate.gd` — S5 gate checks: life stages and youth apprenticeship (age factor 0 / 0.5 / 1.0 / 0.7, job from 14, apprentice half output, full at 18, elder 0.7, aging +1/season); new households take 20% of family coins, food and wood (`starting_support`, stone stays, coins conserved); death chance table from 55 at (age − 54)% with hunger +5%, winter cold +5%, healer −2%, poor health +6% (age 70 + hunger + winter cold + health 50 = 32%); inheritance keeps every hundredth (100.01 among four heirs → 25.01 / 25.00 / 25.00 / 25.00 at home, ledger + home share equal the estate, no money created, equal shares for sons and daughters; debts paid first; debt beyond assets written off and recorded; food/wood reserves inherited by a sole heir; no heirs → treasury); kinship check and newcomers into vacant houses at 60+ mood; the 200-season auto-player run (invariants every 10 seasons, coin conservation and inheritance ledger equal to the summary every season, 6 generations, 162 peak population, 265 births, 209 deaths, 39 arrivals, 4 closed households, 142 alive at the end), save/load continuation from season 150 with identical summaries and end state, and 40-season determinism. 334 checks.
 
+- `test_s12_challenge_checklist.gd` — S12 gate: the Challenge System §16 acceptance checklist — sandbox without mandatory missions; simulation challenges from world state (food shortage, severe winter, tool shortage, low satisfaction, predator threat); random events only when eligible (seasons, weather, population, region; 80-season gate check); duplicates, conflict rules (raid ↔ caravan, harvest ↔ shortage, both directions, behavioural), per-definition `max_concurrent` and region restrictions; dynamic severity and trends (Minor → Major → Minor → resolved, ACTIVE/ESCALATING/STABILIZING, new occurrence = new instance); chains cannot loop (two-step cycle, four-step depth limit, real chain bounded); meaningful responses (import food cost/relief/severity, once per instance, refusals, caravan trade); automatic recovery (simulation, random fade, `recovery_rate`, `challenge_escalation`, independent difficulty parameters, frequency 0); independent failure categories (only ECONOMIC / SOCIAL / MILITARY enabled, default preset); game over disabled (sustained crisis, pressure keeps counting, save/load, re-enable fires once); pause and time scaling via TimeController (no per-frame processing, 500 s paused does nothing, 1x vs 4x nine seasons identical); save/load without duplicates (state, cooldowns, failure, region, applied response not repeated, continuation matches); 120-season performance (about 180 ms, bounded history/instances); dashboard cards (Trend, Duration, Systems, Advice, history rows, response buttons). 129 checks.
+
 ## Run
 
 All suites at once (about 35 s):
@@ -65,6 +67,7 @@ godot --headless --path . --script res://tests/test_s11_combat_training.gd
 godot --headless --path . --script res://tests/test_s10_industry.gd
 godot --headless --path . --script res://tests/test_s4_buyer_order.gd
 godot --headless --path . --script res://tests/test_s5_generations_gate.gd
+godot --headless --path . --script res://tests/test_s12_challenge_checklist.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

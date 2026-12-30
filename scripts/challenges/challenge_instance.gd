@@ -46,7 +46,8 @@ func is_active() -> bool:
 
 
 func severity_name() -> String:
-	return SEVERITY_NAMES[clampi(severity, 0, SEVERITY_NAMES.size() - 1)]
+	## Severity 1 = Minor, 2 = Moderate, 3 = Major, 4 = Critical, 5 = Catastrophic.
+	return SEVERITY_NAMES[clampi(severity - 1, 0, SEVERITY_NAMES.size() - 1)]
 
 
 func to_dict() -> Dictionary:

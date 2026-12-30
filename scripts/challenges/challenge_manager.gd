@@ -40,6 +40,8 @@ var no_game_over: bool = false
 var game_over_category: StringName = &""
 var max_chain_depth: int = 3
 var max_active_random: int = 3
+## Region the settlement sits in; definitions may restrict their events to regions (§4.3).
+var current_region: StringName = &"village"
 var season_index: int = 0
 var last_processed_season: String = ""
 
@@ -83,6 +85,7 @@ func _reset_state() -> void:
 	next_event_id = 1
 	season_index = 0
 	last_processed_season = ""
+	current_region = &"village"
 	difficulty = DifficultyProfile.new()
 
 
@@ -150,6 +153,51 @@ func instance_of(definition_id: StringName) -> ChallengeInstance:
 	return null
 
 
+func active_count_of(definition_id: StringName) -> int:
+	## Active instances of one definition (compared against its max_concurrent rule).
+	var count := 0
+	for instance in instances.values():
+		if instance.is_active() and instance.definition_id == definition_id:
+			count += 1
+	return count
+
+
+func direction_of(instance: ChallengeInstance) -> StringName:
+	## Dashboard trend (§11): worsening, improving or stable from the instance status.
+	if instance == null:
+		return &""
+	match instance.status:
+		ChallengeInstance.STATUS_ESCALATING:
+			return &"WORSENING"
+		ChallengeInstance.STATUS_STABILIZING:
+			return &"IMPROVING"
+	return &"STABLE"
+
+
+func recent_history(limit: int = 6) -> Array[Dictionary]:
+	## Latest event-history entries, newest first (dashboard event history, §11).
+	var result: Array[Dictionary] = []
+	var index := event_history.size() - 1
+	while index >= 0 and result.size() < limit:
+		result.append(event_history[index])
+		index -= 1
+	return result
+
+
+func _conflict_active(def: ChallengeDefinition) -> bool:
+	## Conflict rules (§4.3): a definition cannot start while a conflicting definition is
+	## active, in either direction (def lists the other, or the other lists def).
+	for instance in instances.values():
+		if not instance.is_active():
+			continue
+		var other := definition_of(instance)
+		if other == null:
+			continue
+		if def.conflicts.has(other.challenge_id) or other.conflicts.has(def.challenge_id):
+			return true
+	return false
+
+
 func definition_of(instance: ChallengeInstance) -> ChallengeDefinition:
 	if instance == null:
 		return null
@@ -208,7 +256,7 @@ func process_season(season_name: String, year: int, summary) -> void:
 		var def: ChallengeDefinition = definitions[def_id]
 		if def.event_kind != &"SIMULATION" or not DETECTED_CHALLENGES.has(def_id):
 			continue
-		if instance_of(def_id) != null:
+		if active_count_of(def_id) >= maxi(1, def.max_concurrent):
 			continue
 		var measured := _detect(def_id, label)
 		if not bool(measured["active"]):
@@ -229,19 +277,22 @@ func process_season(season_name: String, year: int, summary) -> void:
 			continue
 		if active_random >= max_active_random:
 			break
-		if instance_of(def_id) != null:
+		if active_count_of(def_id) >= maxi(1, def.max_concurrent):
 			continue
 		var last := int(cooldowns.get(def_id, -999))
 		if season_index - last < def.cooldown_seasons:
 			continue
 		if not _eligible_random(def, season_name):
 			continue
+		if _conflict_active(def):
+			continue
 		var chance := clampf(def.weight * 0.15 * difficulty.random_event_frequency, 0.0, 1.0)
 		if rng.randf() >= chance:
 			continue
 		cooldowns[def_id] = season_index
 		var severity := 1 if def.positive else 2
-		_spawn_instance(def, severity, season_index, "random", -1, 0, season_index + maxi(1, def.auto_resolve_seasons))
+		var fade := maxi(1, roundi(float(maxi(1, def.auto_resolve_seasons)) / maxf(0.25, difficulty.recovery_rate)))
+		_spawn_instance(def, severity, season_index, "random", -1, 0, season_index + fade)
 		active_random += 1
 
 	# 4. Instances that fade automatically after their duration.
@@ -256,16 +307,22 @@ func process_season(season_name: String, year: int, summary) -> void:
 		if not instance.is_active():
 			continue
 		var def := definition_of(instance)
-		if def == null or def.chain_child_id == &"" or instance.severity < def.chain_severity:
+		if def == null or def.chain_child_id == &"":
+			continue
+		# Higher challenge escalation lowers the severity needed to trigger the chain (1.0 = rule value).
+		var threshold := clampi(def.chain_severity - int(round((difficulty.challenge_escalation - 1.0) * 2.0)), 1, 4)
+		if instance.severity < threshold:
 			continue
 		if instance.depth >= max_chain_depth or instance.last_effect_key == "chain":
 			continue
 		if _has_ancestor(instance, def.chain_child_id):
 			continue
-		if instance_of(def.chain_child_id) != null:
-			continue
 		var child_def: ChallengeDefinition = definitions.get(def.chain_child_id)
 		if child_def == null:
+			continue
+		if active_count_of(def.chain_child_id) >= maxi(1, child_def.max_concurrent):
+			continue
+		if _conflict_active(child_def):
 			continue
 		instance.last_effect_key = "chain"
 		_spawn_instance(child_def, 2, season_index, "chain", instance.instance_id, instance.depth + 1,
@@ -368,6 +425,8 @@ func _eligible_random(def: ChallengeDefinition, season_name: String) -> bool:
 			return false
 		if society.treasury.balance("treasury") < def.min_treasury:
 			return false
+	if not def.regions.is_empty() and not def.regions.has(current_region):
+		return false
 	if not def.seasons.is_empty() and not def.seasons.has(StringName(season_name)):
 		return false
 	if not def.weather.is_empty():
@@ -440,6 +499,7 @@ func _spawn_instance(def: ChallengeDefinition, severity: int, p_season_index: in
 	instance.source = source
 	instance.auto_resolve_index = auto_resolve_index
 	instance.source_event_id = next_event_id
+	instance.affected_systems = def.affected_systems.duplicate()
 	instances[instance.instance_id] = instance
 	_record_event("challenge_started", def.challenge_id, def.category, {
 		"instance_id": instance.instance_id, "severity": instance.severity, "source": source,
@@ -499,6 +559,8 @@ func respond(instance_id: int, response_id: StringName) -> Dictionary:
 	if delta != 0:
 		instance.severity = clampi(instance.severity + delta, 0, 4)
 		instance.priority = 4 - instance.severity
+		if instance.severity > 0:
+			instance.status = ChallengeInstance.STATUS_STABILIZING if delta < 0 else ChallengeInstance.STATUS_ESCALATING
 	_record_event("challenge_response", instance.definition_id, instance.category, {
 		"instance_id": instance.instance_id, "response_id": String(response_id), "cost": cost,
 	})
@@ -547,6 +609,7 @@ func to_dict() -> Dictionary:
 		"game_over_category": String(game_over_category),
 		"season_index": season_index,
 		"last_processed_season": last_processed_season,
+		"current_region": String(current_region),
 		"rng_state": str(rng.state),
 	}
 
@@ -581,6 +644,7 @@ func from_dict(data: Dictionary) -> void:
 	game_over_category = StringName(str(data.get("game_over_category", "")))
 	season_index = int(data.get("season_index", 0))
 	last_processed_season = str(data.get("last_processed_season", ""))
+	current_region = StringName(str(data.get("current_region", "village")))
 	var saved_state := int(str(data.get("rng_state", "0")))
 	if saved_state != 0:
 		rng.state = saved_state

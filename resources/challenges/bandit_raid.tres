@@ -17,6 +17,10 @@ min_population = 8
 seasons = Array[StringName]([])
 weather = Array[StringName]([])
 min_treasury = 0
+regions = Array[StringName]([&"village"])
+conflicts = Array[StringName]([&"trader_caravan"])
+affected_systems = Array[StringName]([&"military"])
+suggestion = "Pay the guard a bounty or accept the loss."
 responses = [{
 "cost": 2000,
 "id": "pay_guard_bonus",

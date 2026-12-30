@@ -21,6 +21,15 @@ extends Resource
 @export var seasons: Array[StringName] = []
 @export var weather: Array[StringName] = []
 @export var min_treasury: int = 0
+## Region restrictions: regions this event may occur in (empty = any region).
+@export var regions: Array[StringName] = []
+## Conflict rules: definitions that cannot be active at the same time as this one
+## (checked in both directions before a random event or chain child is spawned).
+@export var conflicts: Array[StringName] = []
+## Systems and entities this challenge touches (shown on the dashboard, §11).
+@export var affected_systems: Array[StringName] = []
+## Management suggestion shown on the dashboard (§11).
+@export var suggestion: String = ""
 ## Player responses: {id, label, cost, food_per_household, wood_per_household,
 ## severity_delta, resolve}.
 @export var responses: Array[Dictionary] = []
