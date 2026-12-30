@@ -34,6 +34,8 @@ Headless GDScript rule checks (run with `--headless --script`).
 
 - `test_s12_challenge_checklist.gd` — S12 gate: the Challenge System §16 acceptance checklist — sandbox without mandatory missions; simulation challenges from world state (food shortage, severe winter, tool shortage, low satisfaction, predator threat); random events only when eligible (seasons, weather, population, region; 80-season gate check); duplicates, conflict rules (raid ↔ caravan, harvest ↔ shortage, both directions, behavioural), per-definition `max_concurrent` and region restrictions; dynamic severity and trends (Minor → Major → Minor → resolved, ACTIVE/ESCALATING/STABILIZING, new occurrence = new instance); chains cannot loop (two-step cycle, four-step depth limit, real chain bounded); meaningful responses (import food cost/relief/severity, once per instance, refusals, caravan trade); automatic recovery (simulation, random fade, `recovery_rate`, `challenge_escalation`, independent difficulty parameters, frequency 0); independent failure categories (only ECONOMIC / SOCIAL / MILITARY enabled, default preset); game over disabled (sustained crisis, pressure keeps counting, save/load, re-enable fires once); pause and time scaling via TimeController (no per-frame processing, 500 s paused does nothing, 1x vs 4x nine seasons identical); save/load without duplicates (state, cooldowns, failure, region, applied response not repeated, continuation matches); 120-season performance (about 180 ms, bounded history/instances); dashboard cards (Trend, Duration, Systems, Advice, history rows, response buttons). 129 checks.
 
+- `test_s13_world.gd` — S13 world and visuals checks: terrain determinism and seed difference, 16 chunks of 33 × 33 vertices, flat plateau at all 31 village placement points and the 62 m ring, hills (max > 2.5 m outside the plateau), lake basin below the water line with a shader water disc, flat road corridors and road distance, boundary falloff; per-chunk MultiMesh trees/rocks with visibility ranges and quality scaling (Low < High < Ultra), season tint and vertex-colour shading; day cycle phases (dawn/day/evening/night), energy/colour/elevation progression, weather-base scaling, pause-safe identical results; water shader and material; main scene integration (TerrainRegion replaces Ground, DayCycle drives the sun, decor finds the terrain, pond uses the water shader, clock drives the phase); the seven benchmark scene builders (terrain, 216 trees at High / 72 at Low, 8+ buildings and plots, 40 buildings, 48 soldiers, 32 soldiers + 8 emitters + 24 projectiles, 12 buildings + 8 civilians + 7 animals). 73 checks.
+
 ## Run
 
 All suites at once (about 35 s):
@@ -68,6 +70,7 @@ godot --headless --path . --script res://tests/test_s10_industry.gd
 godot --headless --path . --script res://tests/test_s4_buyer_order.gd
 godot --headless --path . --script res://tests/test_s5_generations_gate.gd
 godot --headless --path . --script res://tests/test_s12_challenge_checklist.gd
+godot --headless --path . --script res://tests/test_s13_world.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

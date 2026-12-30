@@ -52,6 +52,8 @@ const ROCK_SPOTS: Array[Vector2] = [
 var weather: WeatherController = null
 var env: Environment = null
 var sun: DirectionalLight3D = null
+## S13 procedural terrain region (optional): receives the season tint and quality changes.
+var terrain_region: TerrainRegion = null
 var quality: int = 2
 var ground_material: StandardMaterial3D = null
 var snow_material: StandardMaterial3D = null
@@ -67,6 +69,9 @@ func setup(weather_ref: WeatherController, env_ref: Environment, sun_ref: Direct
 	weather = weather_ref
 	env = env_ref
 	sun = sun_ref
+	var parent := get_parent()
+	if parent != null:
+		terrain_region = parent.get_node_or_null("TerrainRegion") as TerrainRegion
 	_place_extra_buildings()
 	_build_roads()
 	_build_pond()
@@ -131,17 +136,13 @@ func _build_pond() -> void:
 	rim.position = Vector3(POND_CENTER.x, 0.015, POND_CENTER.y)
 	add_child(rim)
 
-	var water_material := StandardMaterial3D.new()
-	water_material.albedo_color = Color(0.16, 0.32, 0.42, 0.86)
-	water_material.roughness = 0.08
-	water_material.metallic = 0.1
-	water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# S13: animated water shader shared with the region lake (WaterMaterial).
 	var water_mesh := CylinderMesh.new()
 	water_mesh.top_radius = POND_RADIUS
 	water_mesh.bottom_radius = POND_RADIUS
 	water_mesh.height = 0.04
 	water_mesh.radial_segments = 24
-	water_mesh.material = water_material
+	water_mesh.material = WaterMaterial.make()
 	var water := MeshInstance3D.new()
 	water.name = "PondWater"
 	water.mesh = water_mesh
@@ -265,9 +266,12 @@ func apply_weather() -> void:
 		env.ambient_light_energy = float(profile["ambient_energy"])
 	if sun != null:
 		sun.light_energy = float(profile["sun_energy"])
+	var season_color: Color = SEASON_GROUND.get(weather.current_season, SEASON_GROUND["SPRING"])
+	var tinted: Color = season_color.lerp(season_color.darkened(0.5), weather.wetness * 0.25)
+	if terrain_region != null:
+		terrain_region.set_ground_tint(tinted)
 	if ground_material != null:
-		var season_color: Color = SEASON_GROUND.get(weather.current_season, SEASON_GROUND["SPRING"])
-		ground_material.albedo_color = season_color.lerp(season_color.darkened(0.5), weather.wetness * 0.25)
+		ground_material.albedo_color = tinted
 	if snow_plane != null:
 		var cover := weather.snow_cover
 		snow_plane.visible = cover > 0.02
@@ -290,6 +294,8 @@ func apply_quality(level: int) -> void:
 	quality = clampi(level, 0, 3)
 	_rebuild_trees()
 	_rebuild_grass()
+	if terrain_region != null:
+		terrain_region.apply_quality(quality)
 	if sun != null:
 		var distance: float = SHADOW_DISTANCES[quality]
 		sun.shadow_enabled = distance > 0.0

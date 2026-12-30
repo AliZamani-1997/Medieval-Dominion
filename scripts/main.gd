@@ -42,6 +42,8 @@ var production: ProductionManager
 var behaviour: BehaviourManager
 var _workers: WorkerVisualManager
 var _decor: WorldDecor
+var _terrain: TerrainRegion
+var _day_cycle: DayCycle
 var _animal_visuals: AnimalVisualManager
 var _hud: GameHud
 var _panel: SocietyPanel
@@ -59,7 +61,11 @@ var _applied_quality: int = -1
 
 func _ready() -> void:
 	StageBuilder.setup_environment(self)
-	StageBuilder.setup_ground(self)
+	# S13: procedural terrain region replaces the flat ground plane; the village plateau is flat.
+	_terrain = TerrainRegion.new()
+	_terrain.name = "TerrainRegion"
+	add_child(_terrain)
+	_terrain.setup(1)
 	_spawn_village()
 	_spawn_plots()
 	society.setup(1, true)
@@ -118,6 +124,12 @@ func _ready() -> void:
 	_decor.name = "WorldDecor"
 	add_child(_decor)
 	_decor.setup(weather, world_env.environment if world_env != null else null, sun)
+	# S13: visual day cycle (sun arc, colour, ambient and fog tint) on top of the weather base.
+	_day_cycle = DayCycle.new()
+	_day_cycle.name = "DayCycle"
+	add_child(_day_cycle)
+	_day_cycle.setup(weather, world_env.environment if world_env != null else null, sun)
+	_day_cycle.apply(time_controller.season_elapsed)
 	_animal_visuals = AnimalVisualManager.new()
 	_animal_visuals.name = "AnimalVisuals"
 	add_child(_animal_visuals)
@@ -452,6 +464,9 @@ func _process(delta: float) -> void:
 	if GameSettings.graphics_quality != _applied_quality:
 		_applied_quality = GameSettings.graphics_quality
 		_decor.apply_quality(_applied_quality)
+	# Day cycle follows the simulation clock, so pause and time scale are respected.
+	if _day_cycle != null:
+		_day_cycle.apply(time_controller.season_elapsed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
