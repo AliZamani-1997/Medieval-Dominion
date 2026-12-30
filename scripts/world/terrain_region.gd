@@ -1,11 +1,14 @@
 class_name TerrainRegion
 extends Node3D
-## S13 procedural region (Graphics §9.3, §17): a deterministic heightmap terrain split into
-## 4 x 4 chunks with a flat village plateau (all buildings, fields, pond, roads and the
-## tree ring sit at y = 0), road corridors cut through the hills, a lake basin with an
-## animated water surface and per-chunk MultiMesh trees and rocks. Visual only: never
-## changes simulation state.
+## S13 procedural region (Graphics §9.3, §17) + graphics upgrade G1 (docs/quality/Graphics.md §1):
+## a deterministic heightmap terrain split into 4 x 4 chunks with a flat village plateau (all
+## buildings, fields, pond, roads and the tree ring sit at y = 0), road corridors cut through
+## the hills, a lake basin with an animated water surface, per-chunk MultiMesh trees and rocks
+## and region grass. The ground uses `shaders/terrain.gdshader`: vertex-colour layer masks
+## (R rock, G sand, B dirt / road corridor, grass base) are blended with world-space noise,
+## biome palettes, season tint, wetness and snow cover. Visual only: never changes simulation.
 
+const TERRAIN_SHADER_PATH := "res://shaders/terrain.gdshader"
 const MAP_SIZE := 256.0
 const HALF := 128.0
 const CHUNK_SIZE := 64.0
@@ -24,28 +27,60 @@ const ROAD_BLEND := 8.0
 ## Road paths continuing the village roads (WorldDecor.ROADS) out through the hills.
 const ROAD_PATHS: Array = [
 	[Vector2(24.0, -16.5), Vector2(58.0, -16.0), Vector2(92.0, -21.0), Vector2(128.0, -18.0)],
-	[Vector2(-36.5, -22.5), Vector2(-68.0, -26.0), Vector2(-100.0, -23.0), Vector2(-128.0, -28.0)],
+	[Vector2(-34.0, -20.5), Vector2(-52.0, -8.0), Vector2(-88.0, -10.0), Vector2(-128.0, -16.0)],
 ]
+## Village pond footprint (matches WorldDecor.POND_CENTER / POND_RADIUS): no dirt track and a
+## small sandy shore ring keep the region road mask away from the pond.
+const VILLAGE_POND_CENTER := Vector2(-40.0, -26.0)
+const VILLAGE_POND_RADIUS := 6.2
+const VILLAGE_POND_SHORE := 1.8
 const TREE_MODELS: Array[String] = ["VEG_Tree_Oak_A", "VEG_Tree_Pine_A", "VEG_Tree_Birch_A"]
 const TREES_PER_CHUNK := 10
 const ROCKS_PER_CHUNK := 2
+const REGION_GRASS_PER_CHUNK := 22
 const TREE_FACTORS: Array[float] = [0.25, 0.5, 0.8, 1.0]
 const ROCK_FACTORS: Array[float] = [0.3, 0.6, 0.9, 1.0]
+const GRASS_FACTORS: Array[float] = [0.0, 0.45, 0.8, 1.0]
 const TREE_RANGES: Array[float] = [90.0, 120.0, 150.0, 180.0]
+const GRASS_RANGE := 110.0
+const GRASS_INNER_RADIUS := PLATEAU_RADIUS + 1.0
+const GRASS_OUTER_RADIUS := 112.0
 const GRASS_COLOR := Color(0.38, 0.44, 0.27)
+## Biome palettes for the terrain shader (grass, rock, sand, dirt, mud).
+const BIOMES: Dictionary = {
+	"temperate": {
+		"grass_a": Color(0.34, 0.44, 0.24), "grass_b": Color(0.42, 0.47, 0.25), "grass_dry": Color(0.56, 0.53, 0.31),
+		"rock_color": Color(0.45, 0.43, 0.40), "rock_dark": Color(0.30, 0.29, 0.27),
+		"sand_color": Color(0.72, 0.64, 0.46), "dirt_color": Color(0.40, 0.32, 0.22), "mud_color": Color(0.25, 0.21, 0.16),
+	},
+	"highland": {
+		"grass_a": Color(0.30, 0.38, 0.26), "grass_b": Color(0.37, 0.42, 0.29), "grass_dry": Color(0.50, 0.48, 0.36),
+		"rock_color": Color(0.47, 0.46, 0.45), "rock_dark": Color(0.28, 0.28, 0.29),
+		"sand_color": Color(0.64, 0.60, 0.52), "dirt_color": Color(0.36, 0.31, 0.25), "mud_color": Color(0.22, 0.20, 0.18),
+	},
+	"dry": {
+		"grass_a": Color(0.50, 0.47, 0.28), "grass_b": Color(0.56, 0.50, 0.30), "grass_dry": Color(0.66, 0.58, 0.36),
+		"rock_color": Color(0.56, 0.48, 0.38), "rock_dark": Color(0.38, 0.32, 0.26),
+		"sand_color": Color(0.80, 0.70, 0.50), "dirt_color": Color(0.50, 0.40, 0.27), "mud_color": Color(0.32, 0.26, 0.19),
+	},
+}
 
 var noise: FastNoiseLite = null
 var noise_detail: FastNoiseLite = null
 var quality: int = 2
-var ground_material: StandardMaterial3D = null
+var biome: String = "temperate"
+var ground_material: ShaderMaterial = null
+var ground_tint: Color = GRASS_COLOR
 var _chunk_nodes: Array[MeshInstance3D] = []
 var _vegetation_nodes: Array[MultiMeshInstance3D] = []
 var _tree_meshes: Array[Mesh] = []
 var _rock_mesh: Mesh = null
 var _tree_total: int = 0
 var _rock_total: int = 0
+var _grass_node: MultiMeshInstance3D = null
+var _grass_total: int = 0
 var _lake_water: MeshInstance3D = null
-var _backdrop_material: StandardMaterial3D = null
+var _backdrop_material: ShaderMaterial = null
 
 
 func setup(seed_value: int = 1) -> void:
@@ -68,10 +103,33 @@ func setup(seed_value: int = 1) -> void:
 
 
 func _make_material() -> void:
-	ground_material = StandardMaterial3D.new()
-	ground_material.albedo_color = GRASS_COLOR
-	ground_material.vertex_color_use_as_albedo = true
-	ground_material.roughness = 1.0
+	## G1: the ground is a procedural multi-layer shader; the palette comes from the biome.
+	ground_material = ShaderMaterial.new()
+	if ResourceLoader.exists(TERRAIN_SHADER_PATH):
+		ground_material.shader = load(TERRAIN_SHADER_PATH) as Shader
+	ground_material.set_shader_parameter("season_tint", ground_tint)
+	ground_material.set_shader_parameter("wetness", 0.0)
+	ground_material.set_shader_parameter("snow_cover", 0.0)
+	set_biome("temperate")
+
+
+func set_biome(biome_name: String) -> bool:
+	## Switches the terrain palette (temperate / highland / dry); unknown names are ignored.
+	if ground_material == null or not BIOMES.has(biome_name):
+		return false
+	biome = biome_name
+	var palette: Dictionary = BIOMES[biome_name]
+	for key in palette:
+		ground_material.set_shader_parameter(key, palette[key])
+	return true
+
+
+func set_weather(wetness: float, snow_cover: float) -> void:
+	## G1: rain darkens and glosses the ground; snow settles on flat, high ground.
+	if ground_material == null:
+		return
+	ground_material.set_shader_parameter("wetness", clampf(wetness, 0.0, 1.0))
+	ground_material.set_shader_parameter("snow_cover", clampf(snow_cover, 0.0, 1.0))
 
 
 # ------------------------------------------------------------------ height function
@@ -116,16 +174,23 @@ func road_distance(p: Vector2) -> float:
 
 
 func _vertex_color(x: float, z: float, h: float, normal: Vector3) -> Color:
-	## Grass is white (the season tint comes from the material albedo); steep or high ground
-	## turns to rock grey and the lake shore to sand.
+	## G1 layer masks for the terrain shader: R = rock, G = sand, B = dirt / road corridor.
+	## Grass is the base layer (masks 0,0,0). Steep or high ground turns to rock, the lake
+	## shore to sand and the region road corridors to a dirt track.
 	var slope := 1.0 - clampf(normal.y, 0.0, 1.0)
 	var rock := clampf(slope * 4.5 + maxf(0.0, (h - 4.8) * 0.35), 0.0, 1.0)
 	var lake_d := Vector2(x, z).distance_to(LAKE_CENTER)
 	var sand := 0.0
 	if lake_d < LAKE_RADIUS + 1.5:
 		sand = clampf(1.0 - (lake_d - LAKE_RADIUS * 0.8) / (LAKE_RADIUS * 0.35), 0.0, 1.0)
-	var color := Color(1.0, 1.0, 1.0).lerp(Color(0.80, 0.76, 0.70), rock)
-	return color.lerp(Color(0.96, 0.86, 0.62), sand * (1.0 - rock))
+	var pond_d := Vector2(x, z).distance_to(VILLAGE_POND_CENTER)
+	if pond_d < VILLAGE_POND_RADIUS + VILLAGE_POND_SHORE:
+		sand = maxf(sand, clampf(1.0 - (pond_d - VILLAGE_POND_RADIUS) / VILLAGE_POND_SHORE, 0.0, 1.0))
+	var road := road_distance(Vector2(x, z))
+	var dirt := 0.0
+	if road < ROAD_BLEND and pond_d > VILLAGE_POND_RADIUS + VILLAGE_POND_SHORE:
+		dirt = clampf(1.0 - (road - ROAD_FLAT) / (ROAD_BLEND - ROAD_FLAT), 0.0, 1.0)
+	return Color(rock, sand, dirt, 1.0)
 
 
 # ------------------------------------------------------------------ terrain mesh
@@ -190,7 +255,9 @@ func _build_chunk_mesh(cx: int, cz: int) -> ArrayMesh:
 
 
 func _build_roads() -> void:
-	## Road strips continuing the village roads out through the hills (the corridors are flat).
+	## Road strips continuing the village roads out through the hills (the corridors are flat
+	## and the terrain shader already paints a dirt track there; the strips give the track a
+	## crisp worn surface).
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.36, 0.29, 0.20)
 	material.roughness = 1.0
@@ -217,10 +284,9 @@ func _build_roads() -> void:
 
 func _build_backdrop() -> void:
 	## Far ground strips around the region boundary so the horizon never shows the clear
-	## colour. They stay outside the map so the lake basin and the hills are never covered.
-	_backdrop_material = StandardMaterial3D.new()
-	_backdrop_material.albedo_color = GRASS_COLOR.darkened(0.12)
-	_backdrop_material.roughness = 1.0
+	## colour. They use the terrain shader with grass-only masks (black vertex colours) so
+	## they share the season tint, wetness and snow of the real terrain.
+	_backdrop_material = ground_material
 	var far := 700.0
 	var strip := far - HALF
 	# [centre x, centre z, size x, size z]
@@ -232,14 +298,36 @@ func _build_backdrop() -> void:
 	]
 	for index in strips.size():
 		var entry: Array = strips[index]
-		var plane := PlaneMesh.new()
-		plane.size = Vector2(float(entry[2]), float(entry[3]))
-		plane.material = _backdrop_material
 		var node := MeshInstance3D.new()
 		node.name = "FarGround_%d" % index
-		node.mesh = plane
+		node.mesh = _flat_quad(float(entry[2]), float(entry[3]))
+		node.material_override = _backdrop_material
 		node.position = Vector3(float(entry[0]), -0.01, float(entry[1]))
 		add_child(node)
+
+
+func _flat_quad(size_x: float, size_z: float) -> ArrayMesh:
+	## Grass-only quad (layer masks 0,0,0, normal up) for the far ground strips.
+	var hx := size_x * 0.5
+	var hz := size_z * 0.5
+	var vertices := PackedVector3Array([
+		Vector3(-hx, 0.0, -hz), Vector3(hx, 0.0, -hz), Vector3(-hx, 0.0, hz), Vector3(hx, 0.0, hz),
+	])
+	var normals := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
+	var colors := PackedColorArray([
+		Color(0.0, 0.0, 0.0, 1.0), Color(0.0, 0.0, 0.0, 1.0),
+		Color(0.0, 0.0, 0.0, 1.0), Color(0.0, 0.0, 0.0, 1.0),
+	])
+	var indices := PackedInt32Array([0, 1, 2, 1, 3, 2])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 func _build_lake() -> void:
@@ -250,7 +338,8 @@ func _build_lake() -> void:
 	disc.bottom_radius = LAKE_RADIUS - 0.8
 	disc.height = 0.05
 	disc.radial_segments = 32
-	disc.material = WaterMaterial.make(Color(0.07, 0.20, 0.30, 0.94), Color(0.18, 0.40, 0.48, 0.90), 0.45)
+	disc.material = WaterMaterial.make(Color(0.07, 0.20, 0.30, 0.94), Color(0.18, 0.40, 0.48, 0.90), 0.45,
+		LAKE_RADIUS - 0.8)
 	water.mesh = disc
 	water.position = Vector3(LAKE_CENTER.x, LAKE_WATER_Y, LAKE_CENTER.y)
 	add_child(water)
@@ -265,11 +354,10 @@ func apply_quality(level: int) -> void:
 
 
 func set_ground_tint(color: Color) -> void:
-	## Season / wetness tint from the world decor (multiplies the vertex colours).
+	## Season / wetness tint from the world decor (multiplies every terrain layer).
+	ground_tint = color
 	if ground_material != null:
-		ground_material.albedo_color = color
-	if _backdrop_material != null:
-		_backdrop_material.albedo_color = color.darkened(0.12)
+		ground_material.set_shader_parameter("season_tint", color)
 
 
 func chunk_count() -> int:
@@ -277,11 +365,15 @@ func chunk_count() -> int:
 
 
 func vegetation_counts() -> Dictionary:
-	return {"trees": _tree_total, "rocks": _rock_total}
+	return {"trees": _tree_total, "rocks": _rock_total, "grass": _grass_total}
 
 
 func lake_water() -> MeshInstance3D:
 	return _lake_water
+
+
+func region_grass_node() -> MultiMeshInstance3D:
+	return _grass_node
 
 
 func _can_plant(x: float, z: float, margin: float) -> bool:
@@ -297,13 +389,15 @@ func _can_plant(x: float, z: float, margin: float) -> bool:
 
 func _rebuild_vegetation() -> void:
 	for node in _vegetation_nodes:
+		remove_child(node)
 		node.queue_free()
 	_vegetation_nodes.clear()
 	_tree_total = 0
 	_rock_total = 0
 	if _tree_meshes.is_empty():
 		for model in TREE_MODELS:
-			_tree_meshes.append(StageBuilder.load_mesh("%s%s.glb" % [StageBuilder.MODEL_DIR, model]))
+			var mesh := StageBuilder.load_mesh("%s%s.glb" % [StageBuilder.MODEL_DIR, model])
+			_tree_meshes.append(FoliageMaterial.prepare_tree_mesh(mesh, model))
 	if _rock_mesh == null:
 		var rock := SphereMesh.new()
 		rock.radius = 0.8
@@ -324,6 +418,7 @@ func _rebuild_vegetation() -> void:
 			rng.seed = hash([cx, cz, 2026, 17])
 			var tree_mesh: Mesh = _tree_meshes[(cx + cz * 3) % _tree_meshes.size()]
 			var tree_transforms: Array[Transform3D] = []
+			var tree_colors: Array[Color] = []
 			var attempts := 0
 			while tree_transforms.size() < tree_wanted and attempts < tree_wanted * 8 and tree_mesh != null:
 				attempts += 1
@@ -337,8 +432,9 @@ func _rebuild_vegetation() -> void:
 				var scale_factor := rng.randf_range(0.85, 1.3)
 				var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * scale_factor)
 				tree_transforms.append(Transform3D(basis, Vector3(x, h, z)))
+				tree_colors.append(_tree_tint(rng))
 			if not tree_transforms.is_empty():
-				_add_multimesh("RegionTrees_%d_%d" % [cx, cz], tree_mesh, tree_transforms, range_end)
+				_add_multimesh("RegionTrees_%d_%d" % [cx, cz], tree_mesh, tree_transforms, range_end, tree_colors)
 				_tree_total += tree_transforms.size()
 			var rock_transforms: Array[Transform3D] = []
 			attempts = 0
@@ -358,15 +454,83 @@ func _rebuild_vegetation() -> void:
 			if not rock_transforms.is_empty():
 				_add_multimesh("RegionRocks_%d_%d" % [cx, cz], _rock_mesh, rock_transforms, range_end)
 				_rock_total += rock_transforms.size()
+	_rebuild_region_grass()
 
 
-func _add_multimesh(node_name: String, mesh: Mesh, transforms: Array[Transform3D], range_end: float) -> void:
+func _tree_tint(rng: RandomNumberGenerator) -> Color:
+	## Per-tree colour variation (multiplies the leaf surface): slight light/dark and
+	## warm/cool shifts so a stand never looks like copies of one tree.
+	var value := rng.randf_range(0.86, 1.10)
+	return Color(value, value * rng.randf_range(0.95, 1.05), value * rng.randf_range(0.88, 1.02))
+
+
+func _rebuild_region_grass() -> void:
+	## G2: wind-swept grass tufts on the hills around the plateau (one MultiMesh node).
+	if _grass_node != null:
+		remove_child(_grass_node)
+		_grass_node.queue_free()
+		_grass_node = null
+	_grass_total = 0
+	var wanted := int(round(REGION_GRASS_PER_CHUNK * CHUNKS_PER_SIDE * CHUNKS_PER_SIDE * GRASS_FACTORS[quality]))
+	if wanted <= 0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([2026, 41])
+	var transforms: Array[Transform3D] = []
+	var colors: Array[Color] = []
+	var attempts := 0
+	while transforms.size() < wanted and attempts < wanted * 10:
+		attempts += 1
+		var angle := rng.randf() * TAU
+		var radius := rng.randf_range(GRASS_INNER_RADIUS, GRASS_OUTER_RADIUS)
+		var x := cos(angle) * radius
+		var z := sin(angle) * radius
+		if Vector2(x, z).distance_to(LAKE_CENTER) < LAKE_RADIUS + 0.5:
+			continue
+		if road_distance(Vector2(x, z)) < ROAD_FLAT + 1.2:
+			continue
+		var h := height_at(x, z)
+		if h < 0.15:
+			continue
+		var s := rng.randf_range(0.8, 1.5)
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
+		transforms.append(Transform3D(basis, Vector3(x, h, z)))
+		colors.append(_tree_tint(rng))
+	if transforms.is_empty():
+		return
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.mesh = FoliageMaterial.grass_mesh()
+	multimesh.instance_count = transforms.size()
+	for index in transforms.size():
+		multimesh.set_instance_transform(index, transforms[index])
+		multimesh.set_instance_color(index, colors[index])
+	_grass_node = MultiMeshInstance3D.new()
+	_grass_node.name = "RegionGrass"
+	_grass_node.multimesh = multimesh
+	_grass_node.material_override = FoliageMaterial.grass_material()
+	_grass_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_grass_node.visibility_range_end = minf(range_end_for_grass(), GRASS_RANGE)
+	add_child(_grass_node)
+	_grass_total = transforms.size()
+
+
+func range_end_for_grass() -> float:
+	return TREE_RANGES[quality] + 15.0
+
+
+func _add_multimesh(node_name: String, mesh: Mesh, transforms: Array[Transform3D], range_end: float,
+		colors: Array[Color] = []) -> void:
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = not colors.is_empty()
 	multimesh.mesh = mesh
 	multimesh.instance_count = transforms.size()
 	for index in transforms.size():
 		multimesh.set_instance_transform(index, transforms[index])
+		if not colors.is_empty():
+			multimesh.set_instance_color(index, colors[index])
 	var node := MultiMeshInstance3D.new()
 	node.name = node_name
 	node.multimesh = multimesh

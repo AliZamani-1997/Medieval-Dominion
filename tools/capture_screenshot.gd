@@ -280,6 +280,33 @@ func _init() -> void:
 			else:
 				weather.set_weather(WeatherController.FOG, "AUTUMN")
 			decor.apply_weather()
+	if args.has("night") or args.has("dusk") or args.has("dawn"):
+		# Graphics upgrade: day phases for visual QA (night torches/stars, dusk sky, dawn).
+		var phase_clock := scene.get_node_or_null("TimeController") as TimeController
+		var phase_society := scene.get("society") as PopulationManager
+		if phase_clock != null:
+			phase_clock.season_elapsed = 170.0 if args.has("night") else (152.0 if args.has("dusk") else 8.0)
+			if phase_society != null:
+				phase_society.set_schedule_time(phase_clock.season_elapsed)
+	if args.has("autumn") or args.has("summer"):
+		var season_weather := scene.get("weather") as WeatherController
+		var season_decor := scene.get("_decor") as WorldDecor
+		if season_weather != null and season_decor != null:
+			season_weather.snow_cover = 0.0
+			season_weather.wetness = 0.0
+			season_weather.set_weather(WeatherController.CLEAR, "AUTUMN" if args.has("autumn") else "SUMMER")
+			season_decor.apply_weather()
+	if args.has("damaged"):
+		# Graphics upgrade G7: heavy wear on the first two founding houses (visual damage).
+		var damaged_society := scene.get("society") as PopulationManager
+		if damaged_society != null:
+			var damaged_ids: Array[int] = []
+			for damaged_id in damaged_society.households:
+				damaged_ids.append(int(damaged_id))
+			damaged_ids.sort()
+			for index in mini(2, damaged_ids.size()):
+				damaged_society.households[damaged_ids[index]].house_condition = 0.18 if index == 0 else 0.42
+			scene.call("_update_house_damage")
 	if args.has("challenges") and scene.has_method("_toggle_challenges_panel"):
 		var challenge_society := scene.get("society") as PopulationManager
 		var challenge_clock := scene.get_node_or_null("TimeController") as TimeController

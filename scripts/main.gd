@@ -58,6 +58,9 @@ var _tutorial_overlay: TutorialOverlay
 var _challenges_opened: bool = false
 var _spawned: int = 0
 var _plot_count: int = 0
+## Graphics upgrade G7: house model nodes in placement order (visual damage follows the
+## existing household house_condition; no new gameplay state).
+var _house_nodes: Array[Node3D] = []
 var _was_paused: bool = false
 var _applied_quality: int = -1
 
@@ -153,6 +156,8 @@ func _spawn_village() -> void:
 	for entry in PLACEMENTS:
 		if StageBuilder.spawn_model(self, str(entry["model"]), entry["pos"], float(entry["yaw"])):
 			_spawned += 1
+			if str(entry["model"]).begins_with("BLD_House_"):
+				_house_nodes.append(get_child(get_child_count() - 1) as Node3D)
 
 
 func _spawn_plots() -> void:
@@ -392,6 +397,24 @@ func _on_activity_reported(report: Dictionary) -> void:
 	_hud.show_message(str(report.get("message", "A worker is blocked.")), "alert", 6.0)
 
 
+func _update_house_damage() -> void:
+	## Graphics upgrade G7 (docs/quality/Graphics.md §11): the founding house models show the
+	## wear of their households — damage = 1 - house_condition (Closed Living Economy §12).
+	## The mapping only reads existing gameplay state; repair and decay rules are untouched.
+	if society == null or _house_nodes.is_empty():
+		return
+	var household_ids: Array[int] = []
+	for household_id in society.households:
+		household_ids.append(int(household_id))
+	household_ids.sort()
+	for index in mini(household_ids.size(), _house_nodes.size()):
+		var node := _house_nodes[index]
+		if node == null or not society.households.has(household_ids[index]):
+			continue
+		var household: HouseholdData = society.households[household_ids[index]]
+		BuildingDamage.apply(node, 1.0 - household.house_condition)
+
+
 func _on_tutorial_skip() -> void:
 	if tutorial == null:
 		return
@@ -483,6 +506,7 @@ func _on_season_changed(season_index: int, _year: int) -> void:
 	var next_year := 1 + floori(season_index / float(TimeController.SEASONS.size()))
 	society.begin_season(next_season, next_year)
 	_decor.apply_weather()
+	_update_house_damage()
 	_hud.show_message("Ended %d %s — treasury %s | pop %d | births %d, deaths %d | challenges %d" % [
 		ended_year, ended_season,
 		SocietyPanel._format_coins(int(summary["treasury"])),
@@ -514,6 +538,7 @@ func _process(delta: float) -> void:
 	# Day cycle follows the simulation clock, so pause and time scale are respected.
 	if _day_cycle != null:
 		_day_cycle.apply(time_controller.season_elapsed)
+		_decor.apply_day(_day_cycle)
 	_update_tutorial()
 
 
@@ -637,6 +662,7 @@ func _load() -> bool:
 		_workers.reset()
 		_animal_visuals.reset()
 		_decor.apply_weather()
+		_update_house_damage()
 		_game_over_panel.close()
 	_hud.refresh()
 	_hud.show_message("Village loaded.", "load")

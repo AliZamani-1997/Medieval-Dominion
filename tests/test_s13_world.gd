@@ -149,8 +149,10 @@ func test_terrain_region() -> void:
 			vegetation_nodes += 1
 			if (child as MultiMeshInstance3D).visibility_range_end <= 0.0:
 				ranges_ok = false
-	check(vegetation_nodes <= 32 and vegetation_nodes > 0, "vegetation lives in per-chunk MultiMesh nodes (%d nodes)" % vegetation_nodes)
+	check(vegetation_nodes <= 40 and vegetation_nodes > 0, "vegetation lives in per-chunk MultiMesh nodes plus the region grass node (%d nodes)" % vegetation_nodes)
 	check(ranges_ok, "every vegetation node has a visibility range")
+	check(first.region_grass_node() != null and int(first.vegetation_counts()["grass"]) > 0,
+		"the hills carry a region grass MultiMesh (%d tufts)" % int(first.vegetation_counts()["grass"]))
 	first.apply_quality(0)
 	var trees_low: int = int(first.vegetation_counts()["trees"])
 	first.apply_quality(3)
@@ -158,10 +160,17 @@ func test_terrain_region() -> void:
 	check(trees_low < trees_high and trees_high < trees_ultra,
 		"quality scales the vegetation (Low %d, High %d, Ultra %d trees)" % [trees_low, trees_high, trees_ultra])
 	check(trees_low >= 0 and int(first.vegetation_counts()["rocks"]) >= 0, "Low quality keeps a reduced forest")
-	# Season tint from the world decor.
+	# Season tint from the world decor (graphics upgrade G1: terrain shader with layer masks).
 	first.set_ground_tint(Color(0.5, 0.52, 0.52))
-	check(first.ground_material.albedo_color == Color(0.5, 0.52, 0.52), "the ground material takes the season tint")
-	check(first.ground_material.vertex_color_use_as_albedo, "vertex colours (rock, sand, grass) drive the terrain shading")
+	check(first.ground_material is ShaderMaterial and (first.ground_material as ShaderMaterial).shader != null,
+		"the terrain ground is the procedural terrain shader (G1)")
+	check(first.ground_material.get_shader_parameter("season_tint") == Color(0.5, 0.52, 0.52),
+		"the terrain shader takes the season tint")
+	check(first._vertex_color(100.0, -21.0, 0.0, Vector3.UP).b > 0.5,
+		"road corridors carry the dirt layer mask (G1)")
+	check(first._vertex_color(20.0, 20.0, 0.0, Vector3.UP).b < 0.01 and first._vertex_color(20.0, 20.0, 0.0, Vector3.UP).r < 0.01,
+		"open plateau grass carries no rock or dirt mask (G1)")
+	check(first._vertex_color(86.0, 18.0, 0.0, Vector3.UP).g > 0.5, "the lake shore carries the sand layer mask (G1)")
 	first.queue_free()
 	second.queue_free()
 	await process_frame
@@ -262,7 +271,7 @@ func test_main_scene_integration() -> void:
 		"the sun is already set to the current day phase at start")
 	var decor := scene.get_node_or_null("WorldDecor") as WorldDecor
 	check(decor != null and decor.terrain_region == terrain, "the world decor finds the terrain region for tint and quality")
-	check(terrain.ground_material.albedo_color != TerrainRegion.GRASS_COLOR,
+	check(terrain.ground_material.get_shader_parameter("season_tint") != TerrainRegion.GRASS_COLOR,
 		"the season tint reaches the terrain ground material")
 	var pond := scene.get_node_or_null("WorldDecor/PondWater") as MeshInstance3D
 	check(pond != null and pond.mesh != null and pond.mesh.surface_get_material(0) is ShaderMaterial,

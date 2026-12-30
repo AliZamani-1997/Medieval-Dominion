@@ -7,15 +7,33 @@ extends Node3D
 
 const QUALITY_NAMES: Array[String] = ["Low", "Medium", "High", "Ultra"]
 const TREE_COUNTS: Array[int] = [14, 28, 44, 60]
-const GRASS_COUNTS: Array[int] = [0, 250, 500, 800]
+const GRASS_COUNTS: Array[int] = [0, 420, 950, 1700]
 const PARTICLE_FACTORS: Array[float] = [0.4, 0.7, 1.0, 1.25]
 const SHADOW_DISTANCES: Array[float] = [0.0, 80.0, 110.0, 140.0]
+const SHADOW_SPLIT_1: Array[float] = [0.06, 0.08, 0.08, 0.10]
+const SHADOW_SPLIT_2: Array[float] = [0.18, 0.20, 0.22, 0.24]
+const SHADOW_SPLIT_3: Array[float] = [0.45, 0.48, 0.50, 0.55]
+const GLOW_INTENSITY: Array[float] = [0.0, 0.25, 0.35, 0.45]
 const RAIN_BASE := 520
 const SNOW_BASE := 360
 const TREE_MODELS: Array[String] = ["VEG_Tree_Oak_A", "VEG_Tree_Pine_A", "VEG_Tree_Birch_A"]
+## Graphics upgrade G1/G2/G4/G5: season multiplier for the terrain shader layers, season
+## tint for the foliage, and per-weather cloud cover and wind for the sky and vegetation.
 const SEASON_GROUND: Dictionary = {
-	"SPRING": Color(0.36, 0.46, 0.26), "SUMMER": Color(0.40, 0.46, 0.25),
-	"AUTUMN": Color(0.45, 0.40, 0.22), "WINTER": Color(0.50, 0.52, 0.52),
+	"SPRING": Color(0.96, 1.04, 0.90), "SUMMER": Color(1.06, 1.02, 0.86),
+	"AUTUMN": Color(1.14, 0.92, 0.56), "WINTER": Color(0.80, 0.85, 0.92),
+}
+const SEASON_FOLIAGE: Dictionary = {
+	"SPRING": Color(0.88, 1.00, 0.80), "SUMMER": Color(1.00, 1.00, 0.90),
+	"AUTUMN": Color(1.22, 0.80, 0.36), "WINTER": Color(0.76, 0.74, 0.66),
+}
+const WEATHER_CLOUDS: Dictionary = {
+	&"CLEAR": 0.15, &"CLOUDY": 0.60, &"RAIN": 0.85, &"HEAVY_RAIN": 0.96,
+	&"FOG": 0.50, &"SNOW": 0.85, &"SNOWSTORM": 1.0,
+}
+const WEATHER_WIND: Dictionary = {
+	&"CLEAR": 0.55, &"CLOUDY": 0.75, &"RAIN": 0.95, &"HEAVY_RAIN": 1.30,
+	&"FOG": 0.30, &"SNOW": 0.85, &"SNOWSTORM": 1.65,
 }
 
 const EXTRA_BUILDINGS: Array[Dictionary] = [
@@ -41,7 +59,7 @@ const POND_CENTER := Vector2(-40, -26)
 const POND_RADIUS := 5.5
 const ROADS: Array = [
 	[Vector2(-24, -16.5), Vector2(24, -16.5)],
-	[Vector2(-24, -16.5), Vector2(-36.5, -22.5)],
+	[Vector2(-24, -16.5), Vector2(-34.0, -20.5)],
 	[Vector2(0, 0), Vector2(-1, -16.5)],
 ]
 const ROCK_SPOTS: Array[Vector2] = [
@@ -60,15 +78,21 @@ var snow_material: StandardMaterial3D = null
 var snow_plane: MeshInstance3D = null
 var rain_particles: CPUParticles3D = null
 var snow_particles: CPUParticles3D = null
+## Graphics upgrade G4: sky shader material, torches for the night and the pond water material.
+var sky_material: ShaderMaterial = null
+var night_lights: NightLights = null
+var pond_water_material: ShaderMaterial = null
 var _tree_nodes: Array[MultiMeshInstance3D] = []
 var _grass_node: MultiMeshInstance3D = null
 var _grass_mesh: Mesh = null
+var _smoke_plumes: Array[CPUParticles3D] = []
 
 
 func setup(weather_ref: WeatherController, env_ref: Environment, sun_ref: DirectionalLight3D) -> void:
 	weather = weather_ref
 	env = env_ref
 	sun = sun_ref
+	sky_material = StageBuilder.sky_material(env)
 	var parent := get_parent()
 	if parent != null:
 		terrain_region = parent.get_node_or_null("TerrainRegion") as TerrainRegion
@@ -79,6 +103,11 @@ func setup(weather_ref: WeatherController, env_ref: Environment, sun_ref: Direct
 	_build_grass_mesh()
 	_build_snow_cover()
 	_build_particles()
+	_build_smoke_plumes()
+	night_lights = NightLights.new()
+	night_lights.name = "NightLights"
+	add_child(night_lights)
+	night_lights.setup(quality)
 	_capture_ground()
 	apply_quality(quality)
 	apply_weather()
@@ -136,13 +165,15 @@ func _build_pond() -> void:
 	rim.position = Vector3(POND_CENTER.x, 0.015, POND_CENTER.y)
 	add_child(rim)
 
-	# S13: animated water shader shared with the region lake (WaterMaterial).
+	# S13: animated water shader shared with the region lake (WaterMaterial); G6 adds radial
+	# depth, fresnel reflection and shoreline foam.
 	var water_mesh := CylinderMesh.new()
 	water_mesh.top_radius = POND_RADIUS
 	water_mesh.bottom_radius = POND_RADIUS
 	water_mesh.height = 0.04
 	water_mesh.radial_segments = 24
-	water_mesh.material = WaterMaterial.make()
+	pond_water_material = WaterMaterial.make(Color(0.06, 0.19, 0.28, 0.94), Color(0.20, 0.44, 0.50, 0.90), 0.6, POND_RADIUS)
+	water_mesh.material = pond_water_material
 	var water := MeshInstance3D.new()
 	water.name = "PondWater"
 	water.mesh = water_mesh
@@ -175,13 +206,9 @@ func _build_rocks() -> void:
 
 
 func _build_grass_mesh() -> void:
-	var prism := PrismMesh.new()
-	prism.size = Vector3(0.16, 0.42, 0.05)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.24, 0.38, 0.15)
-	material.roughness = 1.0
-	prism.material = material
-	_grass_mesh = prism
+	## G2: procedural wind-swept grass tufts (six tapered blades per tuft) instead of the
+	## old flat prism, shaded by FoliageMaterial.grass_material().
+	_grass_mesh = FoliageMaterial.grass_mesh()
 
 
 func _build_snow_cover() -> void:
@@ -254,27 +281,64 @@ func _build_particles() -> void:
 	add_child(snow_particles)
 
 
+func _build_smoke_plumes() -> void:
+	## G7: steady chimney smoke for the bakery and the smithy (hidden on Low quality).
+	_smoke_plumes.clear()
+	var entries: Array[Dictionary] = [
+		{"name": "ChimneySmoke_Bakery", "pos": Vector3(28.0, 4.6, 24.6)},
+		{"name": "ChimneySmoke_Smithy", "pos": Vector3(19.0, 4.4, -19.4)},
+	]
+	for entry in entries:
+		var plume := BattleVfx.smoke(entry["pos"], 0.45)
+		plume.name = entry["name"]
+		plume.amount = 26
+		plume.lifetime = 4.0
+		plume.visibility_range_end = 90.0
+		add_child(plume)
+		_smoke_plumes.append(plume)
+
+
 # ------------------------------------------------------------------ weather and quality
 
 func apply_weather() -> void:
+	## Graphics upgrade G5: feeds the weather and season to every visual system — fog, sun,
+	## cloud cover and wind, terrain tint/wetness/snow, foliage tint/wind/snow, water foam,
+	## the snow cover plane and the rain/snow particles.
 	if weather == null:
 		return
 	var profile := weather.profile()
+	var cloud_cover := float(WEATHER_CLOUDS.get(weather.current_weather, 0.3))
+	var wind := float(WEATHER_WIND.get(weather.current_weather, 0.6))
 	if env != null:
 		env.fog_density = float(profile["fog_density"])
 		env.fog_light_color = profile["fog_color"]
 		env.ambient_light_energy = float(profile["ambient_energy"])
 	if sun != null:
 		sun.light_energy = float(profile["sun_energy"])
-	var season_color: Color = SEASON_GROUND.get(weather.current_season, SEASON_GROUND["SPRING"])
-	var tinted: Color = season_color.lerp(season_color.darkened(0.5), weather.wetness * 0.25)
+	var season_tint: Color = SEASON_GROUND.get(weather.current_season, SEASON_GROUND["SPRING"])
+	var tinted: Color = season_tint.lerp(season_tint.darkened(0.15), weather.wetness * 0.4)
 	if terrain_region != null:
 		terrain_region.set_ground_tint(tinted)
+		terrain_region.set_weather(weather.wetness, weather.snow_cover)
+	var foliage_tint: Color = SEASON_FOLIAGE.get(weather.current_season, SEASON_FOLIAGE["SPRING"])
+	FoliageMaterial.set_climate(foliage_tint, wind, weather.snow_cover)
+	if sky_material != null:
+		sky_material.set_shader_parameter("cloud_cover", cloud_cover)
+		sky_material.set_shader_parameter("cloud_speed", 0.008 + 0.02 * wind)
+		sky_material.set_shader_parameter("haze_color", profile["fog_color"])
+		sky_material.set_shader_parameter("haze_strength", clampf(float(profile["fog_density"]) * 0.6, 0.15, 0.75))
+	if pond_water_material != null:
+		WaterMaterial.set_weather(pond_water_material, weather.wetness, weather.snow_cover)
+	if terrain_region != null and terrain_region.lake_water() != null and terrain_region.lake_water().mesh != null:
+		var lake_material := terrain_region.lake_water().mesh.surface_get_material(0) as ShaderMaterial
+		WaterMaterial.set_weather(lake_material, weather.wetness, weather.snow_cover)
 	if ground_material != null:
 		ground_material.albedo_color = tinted
 	if snow_plane != null:
+		# G1: the terrain shader snows the real ground (noise, slope-aware); the flat snow
+		# cover plane is only used when there is no terrain region to receive the snow.
 		var cover := weather.snow_cover
-		snow_plane.visible = cover > 0.02
+		snow_plane.visible = cover > 0.02 and terrain_region == null
 		if snow_material != null:
 			snow_material.albedo_color.a = clampf(cover * 0.8, 0.0, 0.85)
 	var factor: float = PARTICLE_FACTORS[clampi(quality, 0, 3)]
@@ -283,11 +347,19 @@ func apply_weather() -> void:
 		rain_particles.emitting = rain_amount > 0.0
 		if rain_amount > 0.0:
 			rain_particles.amount = maxi(1, int(RAIN_BASE * rain_amount * factor))
+			rain_particles.direction = Vector3(0.10 + 0.06 * wind, -1.0, 0.05)
 	if snow_particles != null:
 		var snow_amount := float(profile["snow"])
 		snow_particles.emitting = snow_amount > 0.0
 		if snow_amount > 0.0:
 			snow_particles.amount = maxi(1, int(SNOW_BASE * snow_amount * factor))
+			snow_particles.direction = Vector3(0.15 + 0.10 * wind, -1.0, 0.05)
+
+
+func apply_day(day_cycle: DayCycle) -> void:
+	## G4: forwards the day phase to the torches (called every frame by the main scene).
+	if night_lights != null and day_cycle != null:
+		night_lights.set_night(day_cycle.night_factor)
 
 
 func apply_quality(level: int) -> void:
@@ -301,6 +373,16 @@ func apply_quality(level: int) -> void:
 		sun.shadow_enabled = distance > 0.0
 		if distance > 0.0:
 			sun.directional_shadow_max_distance = distance
+			sun.directional_shadow_split_1 = SHADOW_SPLIT_1[quality]
+			sun.directional_shadow_split_2 = SHADOW_SPLIT_2[quality]
+			sun.directional_shadow_split_3 = SHADOW_SPLIT_3[quality]
+	if env != null:
+		env.glow_enabled = GLOW_INTENSITY[quality] > 0.0
+		env.glow_intensity = GLOW_INTENSITY[quality]
+	if night_lights != null:
+		night_lights.apply_quality(quality)
+	for plume in _smoke_plumes:
+		plume.emitting = quality >= 1
 	apply_weather()
 
 
@@ -321,12 +403,14 @@ func _is_reserved(pos: Vector2, building_radius: float, field_radius: float) -> 
 
 func _rebuild_trees() -> void:
 	for node in _tree_nodes:
+		remove_child(node)
 		node.queue_free()
 	_tree_nodes.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
 	var count: int = TREE_COUNTS[quality]
 	var transforms: Array = [[], [], []]
+	var colors: Array = [[], [], []]
 	var placed := 0
 	var attempts := 0
 	while placed < count and attempts < count * 6:
@@ -340,20 +424,25 @@ func _rebuild_trees() -> void:
 		var scale_factor := rng.randf_range(0.85, 1.3)
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale_factor)
 		transforms[variant].append(Transform3D(basis, Vector3(pos.x, 0.0, pos.y)))
+		var value := rng.randf_range(0.86, 1.10)
+		colors[variant].append(Color(value, value * rng.randf_range(0.95, 1.05), value * rng.randf_range(0.88, 1.02)))
 		placed += 1
 	for variant in TREE_MODELS.size():
 		var entries: Array = transforms[variant]
 		if entries.is_empty():
 			continue
-		var mesh := StageBuilder.load_mesh("%s%s.glb" % [StageBuilder.MODEL_DIR, TREE_MODELS[variant]])
+		var mesh := FoliageMaterial.prepare_tree_mesh(
+			StageBuilder.load_mesh("%s%s.glb" % [StageBuilder.MODEL_DIR, TREE_MODELS[variant]]), TREE_MODELS[variant])
 		if mesh == null:
 			continue
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.use_colors = true
 		multimesh.mesh = mesh
 		multimesh.instance_count = entries.size()
 		for index in entries.size():
 			multimesh.set_instance_transform(index, entries[index])
+			multimesh.set_instance_color(index, colors[variant][index])
 		var node := MultiMeshInstance3D.new()
 		node.name = "Trees_%s" % TREE_MODELS[variant]
 		node.multimesh = multimesh
@@ -363,7 +452,9 @@ func _rebuild_trees() -> void:
 
 
 func _rebuild_grass() -> void:
+	## G2: wind-swept grass tufts across the village plateau (density by quality preset).
 	if _grass_node != null:
+		remove_child(_grass_node)
 		_grass_node.queue_free()
 		_grass_node = null
 	var count: int = GRASS_COUNTS[quality]
@@ -373,24 +464,31 @@ func _rebuild_grass() -> void:
 	rng.seed = 77
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
 	multimesh.mesh = _grass_mesh
 	var entries: Array[Transform3D] = []
+	var colors: Array[Color] = []
 	var attempts := 0
-	while entries.size() < count and attempts < count * 4:
+	while entries.size() < count and attempts < count * 5:
 		attempts += 1
 		var angle := rng.randf_range(0.0, TAU)
-		var radius := rng.randf_range(5.0, 36.0)
+		var radius := rng.randf_range(4.0, 58.0)
 		var pos := Vector2(0.0, 8.0) + Vector2(cos(angle), sin(angle)) * radius
 		if _is_reserved(pos, 4.6, 4.0):
 			continue
-		var scale_factor := rng.randf_range(0.7, 1.4)
+		var scale_factor := rng.randf_range(0.75, 1.55)
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale_factor)
 		entries.append(Transform3D(basis, Vector3(pos.x, 0.0, pos.y)))
+		var value := rng.randf_range(0.85, 1.12)
+		colors.append(Color(value, value * rng.randf_range(0.95, 1.05), value * rng.randf_range(0.85, 1.0)))
 	multimesh.instance_count = entries.size()
 	for index in entries.size():
 		multimesh.set_instance_transform(index, entries[index])
+		multimesh.set_instance_color(index, colors[index])
 	_grass_node = MultiMeshInstance3D.new()
 	_grass_node.name = "Grass"
 	_grass_node.multimesh = multimesh
-	_grass_node.visibility_range_end = 90.0
+	_grass_node.material_override = FoliageMaterial.grass_material()
+	_grass_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_grass_node.visibility_range_end = 80.0
 	add_child(_grass_node)

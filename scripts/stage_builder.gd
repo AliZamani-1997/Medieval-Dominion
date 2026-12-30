@@ -8,17 +8,19 @@ const MODEL_DIR := "res://assets/models/"
 const LOD_DISTANCE := 80.0            # camera distance where buildings swap to the _LOD1 proxy
 const BUILDING_COLLISION_LAYER := 1
 const BUILDING_NAV_OBSTACLE_HEIGHT_MIN := 1.0
+## Graphics upgrade G4: procedural sky shader (clouds, stars, haze) with a procedural fallback.
+const SKY_SHADER_PATH := "res://shaders/sky.gdshader"
+const SKY_ZENITH := Color(0.22, 0.40, 0.72)
+const SKY_HORIZON := Color(0.74, 0.84, 0.94)
 
 
 static func setup_environment(parent: Node) -> void:
-	# Low-contrast daylight: soft sky, strong ambient fill, gentle sun and AgX tonemapping.
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.44, 0.58, 0.76)
-	sky_material.sky_horizon_color = Color(0.80, 0.86, 0.92)
-	sky_material.ground_horizon_color = Color(0.64, 0.68, 0.62)
-	sky_material.ground_bottom_color = Color(0.38, 0.41, 0.35)
+	# Graphics upgrade G4 (docs/quality/Graphics.md §5, §8, §13): procedural sky with clouds and
+	# stars, soft sun shadows, controlled glow for fire and torches, balanced tone mapping and
+	# depth fog (volumetric fog is not allowed on the GL Compatibility target).
 	var sky := Sky.new()
-	sky.sky_material = sky_material
+	sky.sky_material = make_sky_material()
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -31,8 +33,15 @@ static func setup_environment(parent: Node) -> void:
 	env.tonemap_exposure = 1.05
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.0
-	env.adjustment_contrast = 0.9
-	env.adjustment_saturation = 0.9
+	env.adjustment_contrast = 1.0
+	env.adjustment_saturation = 1.0
+	# Controlled glow: only fire, torches, sun glints and bright water reflections bloom.
+	env.glow_enabled = true
+	env.glow_intensity = 0.35
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.03
+	env.glow_hdr_threshold = 1.0
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	# Depth fog only: volumetric fog is not allowed on the GL Compatibility target.
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
@@ -53,10 +62,43 @@ static func setup_environment(parent: Node) -> void:
 	sun.light_color = Color(1.0, 0.96, 0.90)
 	sun.light_energy = 0.85
 	sun.shadow_enabled = true
-	sun.shadow_opacity = 0.65
+	sun.shadow_opacity = 0.72
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.5
+	sun.shadow_blur = 1.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 140.0
+	sun.directional_shadow_split_1 = 0.08
+	sun.directional_shadow_split_2 = 0.22
+	sun.directional_shadow_split_3 = 0.50
+	sun.directional_shadow_fade_start = 0.85
 	parent.add_child(sun)
+
+
+static func make_sky_material() -> Material:
+	## G4: the procedural sky shader when present, else the plain procedural sky.
+	if ResourceLoader.exists(SKY_SHADER_PATH):
+		var shader := load(SKY_SHADER_PATH) as Shader
+		if shader != null:
+			var material := ShaderMaterial.new()
+			material.shader = shader
+			material.set_shader_parameter("zenith_color", SKY_ZENITH)
+			material.set_shader_parameter("horizon_color", SKY_HORIZON)
+			material.set_shader_parameter("sun_direction", Vector3(0.35, 0.70, 0.50))
+			return material
+	var fallback := ProceduralSkyMaterial.new()
+	fallback.sky_top_color = Color(0.44, 0.58, 0.76)
+	fallback.sky_horizon_color = Color(0.80, 0.86, 0.92)
+	fallback.ground_horizon_color = Color(0.64, 0.68, 0.62)
+	fallback.ground_bottom_color = Color(0.38, 0.41, 0.35)
+	return fallback
+
+
+static func sky_material(env: Environment) -> ShaderMaterial:
+	## Returns the sky ShaderMaterial of an environment, or null when the fallback is used.
+	if env == null or env.sky == null:
+		return null
+	return env.sky.sky_material as ShaderMaterial
 
 
 static func setup_ground(parent: Node, extent: float = 240.0) -> void:

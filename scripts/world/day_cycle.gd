@@ -6,6 +6,14 @@ extends Node
 ## state, respects pause and time scale because it follows the simulation clock.
 
 const DAY_LENGTH := 180.0
+## Graphics upgrade G4: sky colours for day and night; the sky shader also gets the sun
+## direction, sun colour/energy and the night factor (stars, dimmed clouds, darker haze).
+const DAY_ZENITH := Color(0.22, 0.40, 0.72)
+const NIGHT_ZENITH := Color(0.025, 0.045, 0.11)
+const DAY_HORIZON := Color(0.74, 0.84, 0.94)
+const NIGHT_HORIZON := Color(0.07, 0.09, 0.17)
+const DAY_GROUND := Color(0.38, 0.44, 0.34)
+const NIGHT_GROUND := Color(0.04, 0.05, 0.07)
 ## Keyframes of the representative day: dawn 0–20 s, day 20–140 s, evening 140–160 s,
 ## night 160–180 s (see DailySchedule).
 const KEYS: Array[Dictionary] = [
@@ -32,6 +40,11 @@ var sun_color: Color = Color(1.0, 0.96, 0.90)
 var fog_color: Color = Color(0.80, 0.86, 0.92)
 var applied_sun_energy: float = 0.0
 var applied_ambient_energy: float = 0.0
+## G4: 0 in full daylight, 1 at night (drives stars, night lights and darkened clouds).
+var night_factor: float = 0.0
+var sky_zenith: Color = DAY_ZENITH
+var sky_horizon: Color = DAY_HORIZON
+var sky_ground: Color = DAY_GROUND
 
 
 func setup(weather_ref: WeatherController, env_ref: Environment, sun_ref: DirectionalLight3D) -> void:
@@ -61,6 +74,7 @@ func apply(season_elapsed: float) -> void:
 	sun_color = (lower["color"] as Color).lerp(upper["color"], k)
 	fog_color = (lower["fog"] as Color).lerp(upper["fog"], k)
 	phase = phase_name(t)
+	night_factor = smoothstep(0.78, 0.38, energy_factor)
 	_apply_nodes()
 
 
@@ -74,6 +88,30 @@ func _apply_nodes() -> void:
 	if env != null:
 		env.ambient_light_energy = applied_ambient_energy
 		env.fog_light_color = base_fog_color().lerp(fog_color, 0.55)
+	_apply_sky()
+
+
+func _apply_sky() -> void:
+	## G4: feeds the procedural sky shader (sun direction, colour, night factor, gradient).
+	sky_zenith = DAY_ZENITH.lerp(NIGHT_ZENITH, night_factor).lerp(sun_color, 0.14 * (1.0 - night_factor))
+	sky_horizon = DAY_HORIZON.lerp(NIGHT_HORIZON, night_factor).lerp(fog_color, 0.35)
+	sky_ground = DAY_GROUND.lerp(NIGHT_GROUND, night_factor)
+	if env == null or env.sky == null:
+		return
+	var sky_material := env.sky.sky_material as ShaderMaterial
+	if sky_material == null:
+		return
+	var to_sun := Vector3(0.35, 0.70, 0.50)
+	if sun != null:
+		to_sun = sun.transform.basis.z
+	sky_material.set_shader_parameter("sun_direction", to_sun)
+	sky_material.set_shader_parameter("sun_color", sun_color)
+	sky_material.set_shader_parameter("sun_energy", clampf(energy_factor, 0.0, 1.5))
+	sky_material.set_shader_parameter("night_factor", night_factor)
+	sky_material.set_shader_parameter("zenith_color", sky_zenith)
+	sky_material.set_shader_parameter("horizon_color", sky_horizon)
+	sky_material.set_shader_parameter("ground_color", sky_ground)
+	sky_material.set_shader_parameter("haze_color", fog_color)
 
 
 func base_sun_energy() -> float:

@@ -145,11 +145,13 @@ static func _add_tree_forest(world: Node3D, count_per_variant: int, area: float,
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4041
 	for variant in TREE_MODELS.size():
-		var mesh := StageBuilder.load_mesh("%s%s.glb" % [StageBuilder.MODEL_DIR, TREE_MODELS[variant]])
+		var mesh := FoliageMaterial.prepare_tree_mesh(
+			StageBuilder.load_mesh("%s%s.glb" % [StageBuilder.MODEL_DIR, TREE_MODELS[variant]]), TREE_MODELS[variant])
 		if mesh == null:
 			continue
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.use_colors = true
 		multimesh.mesh = mesh
 		multimesh.instance_count = count_per_variant
 		for index in count_per_variant:
@@ -158,6 +160,8 @@ static func _add_tree_forest(world: Node3D, count_per_variant: int, area: float,
 			var scale_factor := rng.randf_range(0.85, 1.35)
 			var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale_factor)
 			multimesh.set_instance_transform(index, Transform3D(basis, Vector3(x, 0.0, z)))
+			var value := rng.randf_range(0.86, 1.10)
+			multimesh.set_instance_color(index, Color(value, value * rng.randf_range(0.95, 1.05), value * rng.randf_range(0.88, 1.02)))
 		var node := MultiMeshInstance3D.new()
 		node.name = "Forest_%s" % TREE_MODELS[variant]
 		node.multimesh = multimesh
@@ -219,30 +223,9 @@ static func _build_military_formation(world: Node3D, _quality: int) -> void:
 
 
 static func _add_effect_particles(world: Node3D, pos: Vector3, fire: bool) -> void:
-	var particles := CPUParticles3D.new()
+	## Graphics upgrade G7: shared BattleVfx fire/smoke emitters (still one CPUParticles3D each).
+	var particles: CPUParticles3D = BattleVfx.fire(pos, 1.0) if fire else BattleVfx.smoke(pos, 1.0)
 	particles.name = "Fire" if fire else "Smoke"
-	particles.amount = 60 if fire else 90
-	particles.lifetime = 0.9 if fire else 2.6
-	particles.preprocess = 0.5
-	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	particles.emission_sphere_radius = 0.4
-	particles.direction = Vector3(0.0, 1.0, 0.0)
-	particles.spread = 12.0
-	particles.gravity = Vector3(0.0, 1.2 if fire else 0.5, 0.0)
-	particles.initial_velocity_min = 0.8
-	particles.initial_velocity_max = 1.8
-	particles.scale_amount_min = 0.6
-	particles.scale_amount_max = 1.2
-	var mesh := QuadMesh.new()
-	mesh.size = Vector2(0.5, 0.5) if fire else Vector2(1.1, 1.1)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.albedo_color = Color(1.0, 0.55, 0.18, 0.85) if fire else Color(0.35, 0.34, 0.33, 0.5)
-	mesh.material = material
-	particles.mesh = mesh
-	particles.position = pos
 	particles.visibility_range_end = 110.0
 	world.add_child(particles)
 
