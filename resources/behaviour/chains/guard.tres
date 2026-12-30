@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="JobChain" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/behaviour/job_chain.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/behaviour/job_step.gd" id="2_step"]
+[sub_resource type="Resource" id="Step_patrol"]
+script = ExtResource("2_step")
+id = &"patrol"
+target = &"patrol_points"
+clip = &"WALK"
+seconds = 40.0
+seasons = 15
+on_blocked = &"wait"
+description = "patrolling the village"
+
+[sub_resource type="Resource" id="Step_guard"]
+script = ExtResource("2_step")
+id = &"guard"
+target = &"guard_post"
+clip = &"GUARD"
+seconds = 60.0
+seasons = 15
+on_blocked = &"wait"
+description = "standing guard"
+[resource]
+script = ExtResource("1_chain")
+job_id = &"guard"
+steps = [SubResource("Step_patrol"), SubResource("Step_guard")]

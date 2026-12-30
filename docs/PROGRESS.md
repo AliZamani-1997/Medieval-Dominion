@@ -4,13 +4,20 @@ Live status for `docs/roadmap/New_Roadmap.md` (S0–S14). Read this at the start
 
 ## Current stage
 
+**Character Behaviour System core — done (2026-12-30).** New rule `docs/rules/Medieval_Dominion_Character_Behaviour_System.md`: rule skill `medieval-rule-character-behavior-system` created; behaviour core implemented on top of S9 without changing earlier economic rules — control modes (Assigned / Free / Command + Stand down), priority layers (danger > health > command/bell > schedule > free), 0.5 s decision loop with readable reasons, data-driven job chains for the five jobs + hunter with blocked fallbacks and player reports, work share in production, energy/spirit, free-time choice, free job choice, village bell (alarm/fire/gathering), life chronicle, ambitions, earned names, master and apprentice, save/load. Report `report/character-behaviour-core/README.md`; `tests/test_behaviour.gd` (278 checks).
+
 **S9 — Animals: done (gate confirmed and gaps closed 2026-12-30).**
 Done: groups (herds/packs), behavior state machine on a decision interval, species-profile threat responses, threat events for livestock and workers resolved once, predation pressure, hunting yields preview and group updates, taming eligibility, pen capacity, ownership transfer, caretakers, feeding, controlled breeding, animal work (plow cow +10% farm output), invariants, schema version, animal panel + HUD tab (A).
 S0, S1, S2, S3, S6, S7, S8, S9 done; S4, S5, S10, S11, S12 partly or fully existed from M01–M05 (S4 buyer order open; S5 gate test runs 110 of the asked 200 seasons; S10/S11 gates partly covered by `test_military.gd`).
-Next candidates: S5 200-season gate evidence, S4 buyer order (other families → government → trader), S10 industry chains (iron/copper, leather, textiles), S11 gate confirmation, S12 checklist, S13 terrain/benchmarks, S14 tutorial/export.
+Next candidates: S5 200-season gate evidence, S4 buyer order (other families → government → trader), S10 industry chains (iron/copper, leather, textiles), S11 call to arms/combat/training (the behaviour core now provides modes, chains, work share and the bell it builds on), S12 checklist, S13 terrain/benchmarks, S14 tutorial/export.
 
 ## Finished stages and tasks
 
+- **Character Behaviour System core (done 2026-12-30)** — report `report/character-behaviour-core/README.md`.
+  - Rule skill `medieval-rule-character-behavior-system`; module `scripts/behaviour/` (`Activity`, `JobStep`, `JobChain`, `BehaviourRules`, `BehaviourManager`); chains `resources/behaviour/chains/*.tres` (farmer, woodcutter, quarryman, builder, guard, hunter; every season totals the 100 s work day).
+  - Modes (Assigned/Free/Command, Stand down restores the previous mode; single, selection, job group, whole village), priority layers, 0.5 s decision loop with immediate phase decisions, readable activity reasons, blocked steps (wait / fallback / report), `work_share = 1 − lost/100` applied to production, energy/spirit, free-time choice (adults and children), free job scoring with 0.15 margin, village bell (`B` alarm, `V` gathering, `F` fire), chronicle (40 per person, 200 village), ambitions (+15 spirit, title, chronicle), earned names, master and apprentice, save/load of all behaviour fields.
+  - `tests/test_behaviour.gd` (278 checks); all 18 suites pass (2589 checks, 0 failures); screenshot `screenshots/behaviour_core.png`.
+  - Not yet built from the rule: §5 call to arms and combat, §6 training at guard buildings (S11), §11 age curve / born–earned split and §12 growth table (balance-changing, needs owner decision), friendships/heirlooms/festivals, character card UI.
 - **S0 — Audit and baseline (done, owner-approved 2026-12-29)** — report `report/s0-audit/README.md`.
   - Inventory, toolchain, headless runner `tests/run_all.gd`, baseline main scene 18.34–18.79 ms (53–54.5 FPS), 1351–1354 draw calls, ~678.8k primitives, 92.4 MB static memory on GTX 950M; S1–S14 comparison with conflicts.
 - **S1 — Asset pipeline slice (done, owner approved by moving on 2026-12-29)** — report `report/s1-asset-pipeline/README.md`.
@@ -44,6 +51,8 @@ M00 foundation, M01 society, M02 family/inheritance/loans/save-load, M03 living 
 
 ## Open problems
 
+- **Behaviour rule (remaining):** §5 call to arms flow, weapon/shield/armour tables, combat formulas, morale, down/wounded/death, orders/stances/squads/formations and §6 military training are not built (S11). §11 age curve / born–earned split and §12 growth table are not built: §11 replaces the elder 70% factor and lowers early founder output, so it needs an owner decision and the first-year fixture run with factors forced to 1.0. Character card UI, friendships, heirlooms, veterans' tales, memorial, harvest festival and weather habits are not built.
+- **Behaviour balance:** work-day split (100 s chain clock over 20–80 and 100–140), fallback coverage, bell duration 30 s, energy drain 0.4/s and sleep restore 2.25/s, spirit drift 5/season, ambition probabilities (40/35/25) and the 0.15 free-job margin are untested by a human.
 - **S4:** Society §6 buyer order (other families, then government, then trader) is not implemented; households sell and buy only through the trader.
 - **S5:** gate test runs 110 seasons, roadmap asks 200.
 - **S6/S7 balance:** service costs, learning rates, meal shares (40/30/30), spoilage rate (10%) and storage capacity are untested by a human; owner playtest still welcome.
@@ -58,6 +67,10 @@ M00 foundation, M01 society, M02 family/inheritance/loans/save-load, M03 living 
 
 ## Decisions taken
 
+- 2026-12-30 — Behaviour core: work chain clock is 100 s over the 20–80 and 100–140 windows (travel to work is the first chain step); lost time counts only when a worker with a job is not WORKING inside those windows, so a fully blocked day loses 100 s and work share reaches 0.0.
+- 2026-12-30 — Behaviour core: blocked steps use `on_blocked` (wait = lost time, fallback/report with `fallback_step` = fallback work, time still worked); fallback steps are chain steps with `seasons = 0`; tool needs reuse item ids (`tool_*`), other inputs are `seed` (household food ≥ 2), `materials` (wood ≥ 1), `storage` (food below storage capacity), `arrows`.
+- 2026-12-30 — Behaviour core: behaviour has its own RNG (seed × 7919 + 13) so earlier seeded society rolls stay unchanged; free job choice happens at season end and when a person enters Free mode; wage jobs are never self-selected and a player-given wage job is kept; ambition assigned once per adult (40% master a craft, 35% own a house, 25% send a child to school), granted at season end for +15 spirit + chronicle (+ title for a craft).
+- 2026-12-30 — Behaviour core: village bell is a village-wide player command for 30 s (alarm: adults 18–54 with health ≥ 40 arm at the rally point, others shelter; fire: bucket line; gathering: square); bell hotkeys B / V / F.
 - 2026-12-30 — S9: herds/packs join up to `group_size` members of one species (solitary species stay alone); behavior decisions run every 1 s of simulation time with a separate visual rng; threat states persist until the season boundary.
 - 2026-12-30 — S9: threat response uses `fear_threshold` / `defend_threshold` / `can_defend` / `aggression` (flee, defend, attack); threats resolve once (`resolved` flag) as livestock damage (12 + 20×aggression + 0–8, kill at health 0) or worker injury (4 + 10×aggression + 0–3, applied to `PersonData.health`); severity minor ≤1 adult, moderate 2–3, major ≥4; kind stays "predator" with `target_kind` livestock/workers/village.
 - 2026-12-30 — S9: adult domestic animals eat `feed_per_season` food from the owner household (fed −20 hunger, unfed +15); pen capacity 8 + 2 per house level above 1; taming needs age ≥ half maturity, health ≥ 40% base, condition ≥ 0.4; plow cow gives +10% farmer output; ownership transfers are recorded and custody (caretaker) is a separate field.
@@ -77,6 +90,8 @@ M00 foundation, M01 society, M02 family/inheritance/loans/save-load, M03 living 
 
 ## Decisions needed from the owner
 
-- Playtest feedback on S6/S7 (services, learning, day meals, spoilage).
+- Adopt §11/§12 of the Character Behaviour System (age curve, born/earned split, growth table) now or later? It replaces the elder 70% factor and lowers early founder output.
+- Next stage after the behaviour core: S11 (call to arms, combat, training on top of the new modes/chains/bell), S10 industry chains, or S5 200-season gate + S4 buyer order first.
+- Playtest feedback on S6/S7 (services, learning, day meals, spoilage) and on the behaviour core (reasons, bell, free time).
 - After S7: start **S8** (production recipes, workshops, house condition, personal needs) or close the **S5 200-season** evidence and S4 buyer order first.
 - Whether to cast free-form history payloads so the first save/load cycle is byte-identical too.

@@ -13,6 +13,8 @@ var attributes: Dictionary = {}
 ## job id -> 0..100
 var skills: Dictionary = {}
 var job_id: StringName = &""
+## Jobs held before the current one (family trade, free job choice).
+var former_jobs: Array[StringName] = []
 var pregnant: bool = false
 var household_id: int = -1
 var family_id: int = -1
@@ -24,6 +26,10 @@ var alive: bool = true
 var departed: bool = false
 ## Visual daily activity state (Closed Living Economy §5.2).
 var current_activity: StringName = &"IDLE"
+## Player-readable reason for the current activity (Character Behaviour System §1.4).
+var activity_reason: String = ""
+## Priority layer that chose the current activity: DANGER, HEALTH, COMMAND, SCHEDULE, FREE.
+var activity_layer: StringName = &"SCHEDULE"
 ## Worn clothing: slot name (BODY_CLOTHING, ...) -> item instance id.
 var clothing_slots: Dictionary = {}
 ## Tool instance carried for work (-1 = none).
@@ -43,6 +49,38 @@ var health: float = 100.0
 var social_need: float = 70.0
 ## Personal satisfaction 0..100 derived from the needs (Closed Living Economy §13.1).
 var personal_satisfaction: float = 70.0
+
+# ---- Character Behaviour System (§2-§4, §7, §9) ----
+
+## Control mode: ASSIGNED (default), FREE or COMMAND (Character Behaviour System §2).
+var mode: StringName = &"ASSIGNED"
+## Mode restored when a COMMAND ends with Stand down.
+var previous_mode: StringName = &"ASSIGNED"
+## Player order while in COMMAND mode ({} = none): {"type": "move", "target": "..."}.
+var command: Dictionary = {}
+## Animation clip of the current job chain step (visual only).
+var chain_clip: StringName = &""
+## Job whose chain is being worked and the current step index (-1 = none).
+var chain_job: StringName = &""
+var chain_step: int = -1
+var chain_blocked_step: int = -1
+var chain_blocked: String = ""
+## Energy 0 exhausted .. 100 rested; spirit 0..100 (household satisfaction plus memories).
+var energy: float = 100.0
+var spirit: float = 70.0
+## Work seconds lost this representative day (fighting, drill, sickness, refusal, waiting).
+var lost_work_seconds: float = 0.0
+## Free-time choice of the day (family, friend, church, market, reading, practice, rest, play...).
+var free_choice: StringName = &""
+## Personal ambition, the job it wants to master, and whether it has been granted (§7).
+var ambition: StringName = &""
+var ambition_job: StringName = &""
+var ambition_done: bool = false
+## Earned names ("the Builder", "Wolfslayer").
+var titles: Array[String] = []
+## Life chronicle: latest entries for this person; older entries are counted (§7, §9).
+var chronicle: Array[Dictionary] = []
+var chronicle_older: int = 0
 
 
 func attr(key: String) -> float:

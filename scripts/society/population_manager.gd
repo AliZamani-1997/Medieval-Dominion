@@ -59,6 +59,11 @@ const RESOURCE_FEES: Dictionary = {"food": 20, "wood": 50, "stone": 100}   # hun
 const POPULATION_GOAL := 20
 const POPULATION_GOALS: Array[int] = [20, 50]
 
+# Character Behaviour System (docs/rules/Medieval_Dominion_Character_Behaviour_System.md §7, §9):
+# the life chronicle keeps the latest entries per person and for the village.
+const MAX_CHRONICLE_PERSON := 40
+const MAX_CHRONICLE_VILLAGE := 200
+
 # S6 public services (Society System §2, §8): one-time treasury payment to the trader for
 # materials and labour, in hundredths of a coin (starting balance values).
 const SERVICE_COSTS: Dictionary = {&"school": 15000, &"church": 12000, &"healer": 10000}
@@ -169,6 +174,22 @@ var _last_year: int = -1
 var military = null
 ## Optional AnimalManager attached for work animals (S9): a plow cow raises farm output.
 var animals = null
+## Optional BehaviourManager attached (Character Behaviour System): work share and season hooks.
+var behaviour = null
+## Season of the representative day in progress (SPRING, SUMMER, AUTUMN, WINTER).
+var current_season: String = "SPRING"
+## Life chronicle of the village (latest entries; per-person entries live on PersonData).
+var village_chronicle: Array[Dictionary] = []
+
+
+func attach_behaviour(manager) -> void:
+	## Connects the Character Behaviour System: work share in production, season-end hooks.
+	behaviour = manager
+
+
+func schedule_key() -> String:
+	## Finer activity slice (phase + HOME sub-slice); the behaviour layer refreshes on change.
+	return _schedule_key
 
 
 func attach_military(manager) -> void:
@@ -202,6 +223,8 @@ func setup(seed_value: int = 1, with_starting_stock: bool = true) -> void:
 	day_label = ""
 	day_food.clear()
 	spoilage_records.clear()
+	village_chronicle.clear()
+	current_season = "SPRING"
 	last_summary = {}
 	_last_year = -1
 	treasury = Treasury.new()
@@ -279,6 +302,7 @@ func _create_adult(sex: PersonData.Sex, person_name: String, household_id: int,
 	else:
 		attributes["religiousness"] = mini(100, int(attributes["religiousness"]) + 5)
 	person.attributes = attributes
+	person.spirit = START_SATISFACTION
 	persons[person.id] = person
 	refresh_personal_satisfaction(person)
 	return person
@@ -413,7 +437,13 @@ func assign_job(person_id: int, job_id: StringName) -> bool:
 		return false    # professional soldiers are unavailable for civilian work
 	if person.job_id == job_id:
 		return true
+	if person.job_id != &"" and not person.former_jobs.has(person.job_id):
+		person.former_jobs.append(person.job_id)
 	person.job_id = job_id
+	var job_label := "an idle villager"
+	if job_id != &"" and jobs.has(job_id):
+		job_label = "a %s" % (jobs[job_id] as JobDefinition).display_name
+	record_chronicle(person.id, "job", "%s became %s" % [person.name, job_label])
 	state_changed.emit()
 	return true
 
@@ -476,6 +506,7 @@ func propose_partnership(a_id: int, b_id: int) -> Dictionary:
 	var family_id := _new_family("%s & %s" % [a.name, b.name])
 	a.family_id = family_id
 	b.family_id = family_id
+	record_chronicle(a.id, "partnership", "%s and %s were partnered" % [a.name, b.name])
 	state_changed.emit()
 	return {"accepted": true, "reason": ""}
 
@@ -606,6 +637,7 @@ func process_season(season_name: String, year: int) -> Dictionary:
 	if year != _last_year:
 		market.reset_year()
 		_last_year = year
+	current_season = season_name
 	treasury.season_label = "%d %s" % [year, season_name]
 	var summary := {
 		"season": season_name,
@@ -619,6 +651,7 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		"loan_repayments": 0,
 		"bought": 0,
 		"repairs": 0,
+		"ambitions_granted": 0,
 		"food_eaten": 0.0,
 		"food_spoiled": 0.0,
 		"wood_burned": 0.0,
@@ -654,6 +687,10 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		amount *= tool_efficiency(person, job)
 		# Unmet personal needs (hunger, exhaustion, cold, illness) reduce output; 1.0 when met.
 		amount *= PersonNeeds.work_factor(person)
+		# Character Behaviour System §3.1: work time lost to fighting, drill, sickness, refusal
+		# or blocked waiting reduces output by the lost share (1.0 when nothing was lost).
+		if behaviour != null:
+			amount *= behaviour.work_share(person)
 		if military != null:
 			amount *= military.work_factor(person.id)
 		if job.id == &"farmer":
@@ -778,6 +815,10 @@ func process_season(season_name: String, year: int) -> Dictionary:
 	# 6. Aging, births, deaths and arrivals.
 	_update_population(season_name, shortages, summary)
 
+	# 6a. Behaviour: spirit drift, ambitions, free job choice; per-day state resets.
+	if behaviour != null:
+		behaviour.on_season_ended(season_name, summary)
+
 	# 6b. Military service: experience, skills, morale, fatigue, readiness and equipment wear.
 	if military != null:
 		military.process_season(season_name, year, summary)
@@ -854,13 +895,17 @@ func _update_skills() -> void:
 func _update_person_learning(person: PersonData) -> void:
 	var intellect := person.attr("intellect")
 	var working: bool = person.job_id != &"" and jobs.has(person.job_id)
-	# Job skill grows by 2 + Intellect/25 per season; a youth apprenticed to a parent's trade learns twice as fast.
+	# Job skill grows by 2 + Intellect/25 per season; a youth paired with a parent or master
+	# (Character Behaviour System §7) learns twice as fast.
 	if working:
 		var gain := 2.0 + intellect / 25.0
-		if person.age >= MIN_WORK_AGE and person.age < ADULT_AGE and _parent_works_as(person, person.job_id):
+		if person.age >= MIN_WORK_AGE and person.age < ADULT_AGE and _has_master(person, person.job_id):
 			gain *= 2.0
 		person.skills[person.job_id] = minf(100.0, float(person.skills.get(person.job_id, 0.0)) + gain)
 		_add_attribute(person, "knowledge", WORK_KNOWLEDGE_GAIN)
+		if float(person.skills[person.job_id]) >= 90.0:
+			var job: JobDefinition = jobs.get(person.job_id)
+			award_title(person.id, "the %s" % (job.display_name if job != null else str(person.job_id).capitalize()))
 	# Children and youths: school (ages 6-17 when not apprenticed) and a literate guardian at home.
 	if person.age < ADULT_AGE:
 		var in_school: bool = has_school and person.age >= SCHOOL_MIN_AGE \
@@ -881,6 +926,54 @@ func _parent_works_as(person: PersonData, job_id: StringName) -> bool:
 		if parent != null and parent.alive and not parent.departed and parent.job_id == job_id:
 			return true
 	return false
+
+
+func _has_master(person: PersonData, job_id: StringName) -> bool:
+	## Master and apprentice (Character Behaviour System §7): a parent in the trade, or an
+	## adult in the same household who holds the job with a higher skill, teaches the youth.
+	if _parent_works_as(person, job_id):
+		return true
+	var household := household_of(person)
+	if household == null:
+		return false
+	for member_id in household.member_ids:
+		if member_id == person.id:
+			continue
+		var member: PersonData = persons.get(member_id)
+		if member == null or not member.alive or member.departed or not member.is_adult():
+			continue
+		if member.job_id == job_id and float(member.skills.get(job_id, 0.0)) > float(person.skills.get(job_id, 0.0)):
+			return true
+	return false
+
+
+func record_chronicle(person_id: int, event_type: String, text: String) -> void:
+	## Life chronicle (Character Behaviour System §7, §9): per person (latest 40, older counted)
+	## and for the village (latest 200). person_id < 0 records a village-only entry.
+	var season_label := treasury.season_label if treasury.season_label != "" else day_label
+	var entry := {"season": season_label, "type": event_type, "text": text}
+	if person_id >= 0:
+		var person: PersonData = persons.get(person_id)
+		if person != null:
+			person.chronicle.append(entry.duplicate())
+			while person.chronicle.size() > MAX_CHRONICLE_PERSON:
+				person.chronicle.remove_at(0)
+				person.chronicle_older += 1
+	village_chronicle.append(entry)
+	while village_chronicle.size() > MAX_CHRONICLE_VILLAGE:
+		village_chronicle.remove_at(0)
+
+
+func award_title(person_id: int, title: String) -> bool:
+	## Earned names (Character Behaviour System §7): "the Builder", "Wolfslayer".
+	if title == "" or not persons.has(person_id):
+		return false
+	var person: PersonData = persons[person_id]
+	if not person.alive or person.departed or person.titles.has(title):
+		return false
+	person.titles.append(title)
+	record_chronicle(person.id, "title", "%s earned the name %s" % [person.name, title])
+	return true
 
 
 func _has_literate_guardian(person: PersonData) -> bool:
@@ -916,6 +1009,7 @@ func _household_leaves(household: HouseholdData, summary: Dictionary) -> void:
 			if military != null:
 				military.on_person_departed(member.id)
 			member.household_id = -1
+	record_chronicle(-1, "departure", "The %s family left the village" % household.name)
 	_close_household(household, "household_departure", summary)
 
 
@@ -1010,6 +1104,8 @@ func _give_birth(mother: PersonData, summary: Dictionary) -> void:
 	if household != null:
 		household.member_ids.append(child.id)
 		child.household_id = household.id
+	record_chronicle(child.id, "birth", "%s was born to %s%s" % [
+		child.name, mother.name, (" and %s" % father.name) if father != null else ""])
 	summary["births"] = int(summary.get("births", 0)) + 1
 
 
@@ -1085,6 +1181,7 @@ func _kill_person(person: PersonData, summary: Dictionary) -> void:
 	if not person.alive:
 		return
 	person.alive = false
+	record_chronicle(person.id, "death", "%s died at age %d" % [person.name, person.age])
 	person.job_id = &""
 	person.pregnant = false
 	_release_person_items(person)
@@ -1240,6 +1337,7 @@ func _arrivals(summary: Dictionary) -> void:
 	husband.partner_id = wife.id
 	wife.partner_id = husband.id
 	household.member_ids = [husband.id, wife.id]
+	record_chronicle(-1, "arrival", "A newcomer family (%s) settled in the village" % household.name)
 	summary["arrivals"] = int(summary.get("arrivals", 0)) + 1
 
 
@@ -1751,6 +1849,7 @@ func begin_season(season_name: String, year: int) -> bool:
 	if day_label == label:
 		return false
 	day_label = label
+	current_season = season_name
 	day_food.clear()
 	current_phase = ""
 	_schedule_key = ""
@@ -1893,6 +1992,9 @@ func _shopper_ids() -> Dictionary:
 func to_dict() -> Dictionary:
 	var person_list: Array = []
 	for person in persons.values():
+		var former: Array = []
+		for old_job in person.former_jobs:
+			former.append(String(old_job))
 		person_list.append({
 			"id": person.id,
 			"name": person.name,
@@ -1901,6 +2003,7 @@ func to_dict() -> Dictionary:
 			"attributes": person.attributes.duplicate(true),
 			"skills": person.skills.duplicate(true),
 			"job_id": String(person.job_id),
+			"former_jobs": former,
 			"pregnant": person.pregnant,
 			"household_id": person.household_id,
 			"family_id": person.family_id,
@@ -1910,6 +2013,26 @@ func to_dict() -> Dictionary:
 			"alive": person.alive,
 			"departed": person.departed,
 			"current_activity": String(person.current_activity),
+			"activity_reason": person.activity_reason,
+			"activity_layer": String(person.activity_layer),
+			"mode": String(person.mode),
+			"previous_mode": String(person.previous_mode),
+			"command": person.command.duplicate(true),
+			"chain_clip": String(person.chain_clip),
+			"chain_job": String(person.chain_job),
+			"chain_step": person.chain_step,
+			"chain_blocked_step": person.chain_blocked_step,
+			"chain_blocked": person.chain_blocked,
+			"energy": person.energy,
+			"spirit": person.spirit,
+			"lost_work_seconds": person.lost_work_seconds,
+			"free_choice": String(person.free_choice),
+			"ambition": String(person.ambition),
+			"ambition_job": String(person.ambition_job),
+			"ambition_done": person.ambition_done,
+			"titles": person.titles.duplicate(),
+			"chronicle": person.chronicle.duplicate(true),
+			"chronicle_older": person.chronicle_older,
 			"clothing_slots": person.clothing_slots.duplicate(),
 			"tool_instance_id": person.tool_instance_id,
 			"packed_food": person.packed_food,
@@ -1962,6 +2085,8 @@ func to_dict() -> Dictionary:
 		"items": item_list,
 		"next_item_id": next_item_id,
 		"current_phase": current_phase,
+		"current_season": current_season,
+		"village_chronicle": village_chronicle.duplicate(true),
 		"day_label": day_label,
 		"day_food": day_food.duplicate(true),
 		"spoilage_records": spoilage_records.duplicate(true),
@@ -2006,6 +2131,10 @@ func from_dict(data: Dictionary) -> void:
 			skill_map[StringName(str(key))] = float(raw["skills"][key])
 		person.skills = skill_map
 		person.job_id = StringName(str(raw.get("job_id", "")))
+		var old_jobs: Array[StringName] = []
+		for old_job in raw.get("former_jobs", []):
+			old_jobs.append(StringName(str(old_job)))
+		person.former_jobs = old_jobs
 		person.pregnant = bool(raw.get("pregnant", false))
 		person.household_id = int(raw.get("household_id", -1))
 		person.family_id = int(raw.get("family_id", -1))
@@ -2015,6 +2144,36 @@ func from_dict(data: Dictionary) -> void:
 		person.alive = bool(raw.get("alive", true))
 		person.departed = bool(raw.get("departed", false))
 		person.current_activity = StringName(str(raw.get("current_activity", "IDLE")))
+		person.activity_reason = str(raw.get("activity_reason", ""))
+		person.activity_layer = StringName(str(raw.get("activity_layer", "SCHEDULE")))
+		person.mode = StringName(str(raw.get("mode", "ASSIGNED")))
+		person.previous_mode = StringName(str(raw.get("previous_mode", "ASSIGNED")))
+		var command_map: Dictionary = {}
+		for key in raw.get("command", {}):
+			command_map[str(key)] = raw["command"][key]
+		person.command = command_map
+		person.chain_clip = StringName(str(raw.get("chain_clip", "")))
+		person.chain_job = StringName(str(raw.get("chain_job", "")))
+		person.chain_step = int(raw.get("chain_step", -1))
+		person.chain_blocked_step = int(raw.get("chain_blocked_step", -1))
+		person.chain_blocked = str(raw.get("chain_blocked", ""))
+		person.energy = float(raw.get("energy", 100.0))
+		person.spirit = float(raw.get("spirit", 70.0))
+		person.lost_work_seconds = float(raw.get("lost_work_seconds", 0.0))
+		person.free_choice = StringName(str(raw.get("free_choice", "")))
+		person.ambition = StringName(str(raw.get("ambition", "")))
+		person.ambition_job = StringName(str(raw.get("ambition_job", "")))
+		person.ambition_done = bool(raw.get("ambition_done", false))
+		var title_list: Array[String] = []
+		for title in raw.get("titles", []):
+			title_list.append(str(title))
+		person.titles = title_list
+		var chronicle_list: Array[Dictionary] = []
+		for entry in raw.get("chronicle", []):
+			if entry is Dictionary:
+				chronicle_list.append((entry as Dictionary).duplicate(true))
+		person.chronicle = chronicle_list
+		person.chronicle_older = int(raw.get("chronicle_older", 0))
 		var slots: Dictionary = {}
 		for slot_key in raw.get("clothing_slots", {}):
 			slots[str(slot_key)] = int(raw["clothing_slots"][slot_key])
@@ -2066,6 +2225,11 @@ func from_dict(data: Dictionary) -> void:
 		items[inst.instance_id] = inst
 	next_item_id = int(data.get("next_item_id", 1))
 	current_phase = str(data.get("current_phase", ""))
+	current_season = str(data.get("current_season", "SPRING"))
+	village_chronicle.clear()
+	for entry in data.get("village_chronicle", []):
+		if entry is Dictionary:
+			village_chronicle.append((entry as Dictionary).duplicate(true))
 	_schedule_key = ""
 	day_label = str(data.get("day_label", ""))
 	day_food.clear()

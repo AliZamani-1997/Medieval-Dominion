@@ -32,6 +32,7 @@ Always use the skills inside this project. At the start of every task in `H:/Gam
 | `medieval-rule-soldier-system` | `Medieval_Dominion_Soldier_System.md` |
 | `medieval-rule-military-equipment-production` | `Medieval_Dominion_Military_Equipment_Production_System.md` |
 | `medieval-rule-challenge-system` | `Medieval_Dominion_Challenge_System.md` |
+| `medieval-rule-character-behavior-system` | `Medieval_Dominion_Character_Behaviour_System.md` — modes, priority loop, job chains, work share, call to arms/combat/training, age curve and growth, creative systems |
 
 ## Maintenance
 

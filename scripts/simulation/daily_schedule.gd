@@ -25,11 +25,13 @@ const PHASES: Array[Dictionary] = [
 	{"name": "SLEEP", "start": 160.0, "end": 180.0, "activity": &"SLEEPING"},
 ]
 
-## Closed Living Economy §5.2 activity states.
+## Closed Living Economy §5.2 activity states plus the Character Behaviour System states
+## (STUDYING for free-time reading, WAITING for a blocked chain step, SHELTERING for danger
+## or a bell alarm, FIGHTING for a player attack order).
 const ACTIVITIES: Array[StringName] = [
 	&"SLEEPING", &"WAKING", &"EATING", &"PREPARING_FOR_WORK", &"TRAVELLING", &"WORKING",
 	&"RESTING", &"SOCIALIZING", &"HOUSEHOLD_TASK", &"SHOPPING", &"WORSHIP", &"SICK",
-	&"UNEMPLOYED", &"IDLE",
+	&"UNEMPLOYED", &"IDLE", &"STUDYING", &"WAITING", &"SHELTERING", &"FIGHTING",
 ]
 
 

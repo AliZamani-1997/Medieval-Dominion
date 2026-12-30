@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="JobChain" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/behaviour/job_chain.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/behaviour/job_step.gd" id="2_step"]
+[sub_resource type="Resource" id="Step_pick_tree"]
+script = ExtResource("2_step")
+id = &"pick_tree"
+target = &"forest"
+clip = &"CARRY"
+seconds = 15.0
+seasons = 15
+on_blocked = &"wait"
+description = "choosing a tree"
+
+[sub_resource type="Resource" id="Step_chop"]
+script = ExtResource("2_step")
+id = &"chop"
+target = &"forest"
+clip = &"CHOP"
+seconds = 40.0
+needs_item = &"tool_axe"
+seasons = 15
+on_blocked = &"report"
+fallback_step = &"sharpen_axe"
+description = "chopping wood"
+
+[sub_resource type="Resource" id="Step_saw"]
+script = ExtResource("2_step")
+id = &"saw"
+target = &"sawmill"
+clip = &"SAW"
+seconds = 30.0
+seasons = 15
+on_blocked = &"wait"
+description = "sawing at the sawmill"
+
+[sub_resource type="Resource" id="Step_carry"]
+script = ExtResource("2_step")
+id = &"carry"
+target = &"storage"
+clip = &"CARRY"
+seconds = 15.0
+seasons = 15
+on_blocked = &"wait"
+description = "carrying timber to the store"
+
+[sub_resource type="Resource" id="Step_sharpen_axe"]
+script = ExtResource("2_step")
+id = &"sharpen_axe"
+target = &"workplace"
+clip = &"CARRY"
+seconds = 0.0
+seasons = 0
+on_blocked = &"wait"
+description = "sharpening tools"
+[resource]
+script = ExtResource("1_chain")
+job_id = &"woodcutter"
+steps = [SubResource("Step_pick_tree"), SubResource("Step_chop"), SubResource("Step_saw"), SubResource("Step_carry"), SubResource("Step_sharpen_axe")]

@@ -237,6 +237,18 @@ func _build_person_row(person: PersonData) -> HBoxContainer:
 	return row
 
 
+func _ambition_text(person: PersonData) -> String:
+	## Character Behaviour System §7: one wish per adult.
+	match person.ambition:
+		BehaviourRules.AMBITION_OWN_HOUSE:
+			return "own a house"
+		BehaviourRules.AMBITION_MASTER_CRAFT:
+			return "master %s" % String(person.ambition_job)
+		BehaviourRules.AMBITION_SEND_CHILD_SCHOOL:
+			return "send a child to school"
+	return "none"
+
+
 func _on_job_selected(index: int, person_id: int, order: Array[StringName]) -> void:
 	if _updating or index < 0 or index >= order.size():
 		return
@@ -292,6 +304,8 @@ func refresh() -> void:
 		var activity_icon := row.find_child("ActivityIcon", true, false) as TextureRect
 		if activity_icon != null:
 			activity_icon.texture = UiIcons.texture(UiIcons.activity_icon(person.current_activity))
+			activity_icon.tooltip_text = "Current activity: %s" % (
+				person.activity_reason if person.activity_reason != "" else String(person.current_activity))
 		var job_icon := row.find_child("JobIcon", true, false) as TextureRect
 		if job_icon != null:
 			job_icon.texture = UiIcons.texture(UiIcons.job_icon(person.job_id))
@@ -299,8 +313,11 @@ func refresh() -> void:
 		if name_label != null:
 			name_label.text = "%s (%s %d)" % [
 				person.name, "M" if person.sex == PersonData.Sex.MALE else "F", person.age]
-			name_label.tooltip_text = "Needs — hunger %.0f, fatigue %.0f, warmth %.0f, health %.0f, social %.0f" % [
-				person.hunger, person.fatigue, person.warmth, person.health, person.social_need]
+			name_label.tooltip_text = "Needs — hunger %.0f, fatigue %.0f, warmth %.0f, health %.0f, social %.0f\nMode %s | energy %.0f | spirit %.0f | ambition %s%s%s" % [
+				person.hunger, person.fatigue, person.warmth, person.health, person.social_need,
+				String(person.mode), person.energy, person.spirit, _ambition_text(person),
+				" (granted)" if person.ambition_done else "",
+				(" | titles: " + ", ".join(person.titles)) if not person.titles.is_empty() else ""]
 		_set_stat(row, "PersonalMood", "%.0f" % person.personal_satisfaction,
 			UiTheme.mood_color(person.personal_satisfaction))
 		var button := row.find_child("JobButton", true, false) as OptionButton

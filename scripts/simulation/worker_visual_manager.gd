@@ -120,6 +120,9 @@ func update_visuals(delta: float, _season_seconds: float = 0.0, focus: Vector2 =
 		elif activity == &"WORKING":
 			target = workplace_for(person)
 			working = true
+		elif activity == &"WAITING":
+			# Blocked job chain step: stays at the workplace without working.
+			target = workplace_for(person)
 		elif activity == &"TRAVELLING":
 			target = workplace_for(person)
 		elif activity == &"SHOPPING":

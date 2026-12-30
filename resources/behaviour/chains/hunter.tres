@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="JobChain" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/behaviour/job_chain.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/behaviour/job_step.gd" id="2_step"]
+[sub_resource type="Resource" id="Step_sneak"]
+script = ExtResource("2_step")
+id = &"sneak"
+target = &"forest"
+clip = &"SNEAK"
+seconds = 20.0
+seasons = 15
+on_blocked = &"wait"
+description = "stalking game"
+
+[sub_resource type="Resource" id="Step_shoot"]
+script = ExtResource("2_step")
+id = &"shoot"
+target = &"forest"
+clip = &"SHOOT_BOW"
+seconds = 30.0
+needs_item = &"arrows"
+seasons = 15
+on_blocked = &"report"
+fallback_step = &"track_tracks"
+description = "shooting at game"
+
+[sub_resource type="Resource" id="Step_skin"]
+script = ExtResource("2_step")
+id = &"skin"
+target = &"forest"
+clip = &"SKIN"
+seconds = 20.0
+seasons = 15
+on_blocked = &"wait"
+description = "skinning the game"
+
+[sub_resource type="Resource" id="Step_carry"]
+script = ExtResource("2_step")
+id = &"carry"
+target = &"storage"
+clip = &"CARRY"
+seconds = 30.0
+seasons = 15
+on_blocked = &"wait"
+description = "carrying the kill home"
+
+[sub_resource type="Resource" id="Step_track_tracks"]
+script = ExtResource("2_step")
+id = &"track_tracks"
+target = &"forest"
+clip = &"CARRY"
+seconds = 0.0
+seasons = 0
+on_blocked = &"wait"
+description = "tracking game"
+[resource]
+script = ExtResource("1_chain")
+job_id = &"hunter"
+steps = [SubResource("Step_sneak"), SubResource("Step_shoot"), SubResource("Step_skin"), SubResource("Step_carry"), SubResource("Step_track_tracks")]

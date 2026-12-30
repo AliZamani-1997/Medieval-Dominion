@@ -22,6 +22,7 @@ Headless GDScript rule checks (run with `--headless --script`).
 - `test_weather.gd` — M05 weather checks: seven weather types and modifier profiles, seasonal weights, snow/wetness accumulation and melting, idempotent season rolls, determinism by seed, invalid type handling, signal emission, save/load round-trip. 23 checks.
 - `test_challenges.gd` — M05 Challenge System checks: definitions/categories/responses, simulation detection (food shortage, severe winter, tool shortage, low satisfaction, predator threat), dynamic severity and automatic resolution, random-event eligibility/cooldowns/concurrency, responses through the treasury ledger (paid once, insufficient funds, unknown responses), dependency chains with cycle guard and max depth, configurable failure categories with grace periods, recovery and no-game-over mode, difficulty profile, deterministic replay and idempotent save/load. 85 checks.
 - `test_assets.gd` — S1 asset pipeline checks: every curated building loads with 10 or fewer saved materials and within its level triangle budget, each has a `_LOD1` proxy (4 or fewer materials, at most a third of the triangles), `StageBuilder.spawn_model` adds a static collision box, a navigation obstacle and LOD distance ranges to buildings only (crops stay plain models). 254 checks.
+- `test_behaviour.gd` — Character Behaviour System checks: six job chains as data (100 s per season, clip names, season flags, fallback-only steps), every chain completes all steps in every season, blocked chains recover (missing tool, seed, full storage, missing materials with wait and lost day), work share formula and exact output drop, interruption resume and saved chain step, player order and Stand down, animations off giving identical economic results, control modes (single, group, job, village; previous mode restored), priority layers (danger > health > command > schedule), bell signals and who answers the alarm, free job score and 0.15 margin, family trade, ambition match, wage jobs never self-selected, workplace places, energy drain/restore and low-energy rest, spirit drift without production effect, free-time choice for adults and children, chronicle caps and entries, ambitions (craft, house, school), earned names, master and apprentice, save/load mid-day and continuing identically. 278 checks.
 
 ## Run
 
@@ -51,6 +52,7 @@ godot --headless --path . --script res://tests/test_household_depth.gd
 godot --headless --path . --script res://tests/test_production.gd
 godot --headless --path . --script res://tests/test_needs_housing.gd
 godot --headless --path . --script res://tests/test_s9_animals_gate.gd
+godot --headless --path . --script res://tests/test_behaviour.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

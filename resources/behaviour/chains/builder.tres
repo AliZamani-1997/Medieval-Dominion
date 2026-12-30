@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="JobChain" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/behaviour/job_chain.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/behaviour/job_step.gd" id="2_step"]
+[sub_resource type="Resource" id="Step_collect"]
+script = ExtResource("2_step")
+id = &"collect"
+target = &"storage"
+clip = &"CARRY"
+seconds = 25.0
+needs_item = &"materials"
+seasons = 15
+on_blocked = &"wait"
+description = "collecting building materials"
+
+[sub_resource type="Resource" id="Step_build"]
+script = ExtResource("2_step")
+id = &"build"
+target = &"workplace"
+clip = &"BUILD"
+seconds = 75.0
+needs_item = &"materials"
+seasons = 15
+on_blocked = &"wait"
+description = "building"
+[resource]
+script = ExtResource("1_chain")
+job_id = &"builder"
+steps = [SubResource("Step_collect"), SubResource("Step_build")]

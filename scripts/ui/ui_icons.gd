@@ -55,7 +55,8 @@ const ACTIVITY_ICONS: Dictionary = {
 	&"PREPARING_FOR_WORK": "pack", &"TRAVELLING": "continue", &"WORKING": "job_builder",
 	&"RESTING": "moon", &"SOCIALIZING": "people", &"HOUSEHOLD_TASK": "house",
 	&"SHOPPING": "coin", &"WORSHIP": "star", &"SICK": "cross", &"UNEMPLOYED": "job_idle",
-	&"IDLE": "job_idle",
+	&"IDLE": "job_idle", &"STUDYING": "school", &"WAITING": "clock",
+	&"SHELTERING": "house", &"FIGHTING": "sword",
 }
 const RESOURCE_ICONS: Dictionary = {
 	"food": "food", "wood": "wood", "stone": "stone", "iron": "iron",

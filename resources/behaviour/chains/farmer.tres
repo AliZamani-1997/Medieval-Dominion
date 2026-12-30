@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="JobChain" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/behaviour/job_chain.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/behaviour/job_step.gd" id="2_step"]
+[sub_resource type="Resource" id="Step_fetch_tool"]
+script = ExtResource("2_step")
+id = &"fetch_tool"
+target = &"tool_store"
+clip = &"CARRY"
+seconds = 10.0
+needs_item = &"tool_hoe"
+seasons = 1
+on_blocked = &"report"
+fallback_step = &"repair_fences"
+description = "fetching the hoe"
+
+[sub_resource type="Resource" id="Step_hoe"]
+script = ExtResource("2_step")
+id = &"hoe"
+target = &"field"
+clip = &"HOE"
+seconds = 35.0
+needs_item = &"tool_hoe"
+seasons = 1
+on_blocked = &"report"
+fallback_step = &"repair_fences"
+description = "hoeing the field"
+
+[sub_resource type="Resource" id="Step_sow"]
+script = ExtResource("2_step")
+id = &"sow"
+target = &"field"
+clip = &"SOW"
+seconds = 35.0
+needs_item = &"seed"
+seasons = 1
+on_blocked = &"report"
+fallback_step = &"repair_fences"
+description = "sowing seed"
+
+[sub_resource type="Resource" id="Step_return_tool"]
+script = ExtResource("2_step")
+id = &"return_tool"
+target = &"tool_store"
+clip = &"CARRY"
+seconds = 20.0
+seasons = 1
+on_blocked = &"wait"
+description = "returning the hoe"
+
+[sub_resource type="Resource" id="Step_hoe_weeds"]
+script = ExtResource("2_step")
+id = &"hoe_weeds"
+target = &"field"
+clip = &"HOE"
+seconds = 45.0
+needs_item = &"tool_hoe"
+seasons = 2
+on_blocked = &"report"
+fallback_step = &"repair_fences"
+description = "weeding with the hoe"
+
+[sub_resource type="Resource" id="Step_dig_channel"]
+script = ExtResource("2_step")
+id = &"dig_channel"
+target = &"field"
+clip = &"DIG"
+seconds = 55.0
+seasons = 2
+on_blocked = &"wait"
+description = "digging the water channel"
+
+[sub_resource type="Resource" id="Step_harvest"]
+script = ExtResource("2_step")
+id = &"harvest"
+target = &"field"
+clip = &"HARVEST"
+seconds = 35.0
+needs_item = &"tool_hoe"
+seasons = 4
+on_blocked = &"report"
+fallback_step = &"repair_fences"
+description = "harvesting the crop"
+
+[sub_resource type="Resource" id="Step_scythe"]
+script = ExtResource("2_step")
+id = &"scythe"
+target = &"field"
+clip = &"SCYTHE"
+seconds = 30.0
+seasons = 4
+on_blocked = &"wait"
+description = "cutting the grain"
+
+[sub_resource type="Resource" id="Step_carry_store"]
+script = ExtResource("2_step")
+id = &"carry_store"
+target = &"storage"
+clip = &"CARRY"
+seconds = 35.0
+needs_item = &"storage"
+seasons = 4
+on_blocked = &"fallback"
+fallback_step = &"stack_at_edge"
+description = "carrying the harvest to the store"
+
+[sub_resource type="Resource" id="Step_build_repairs"]
+script = ExtResource("2_step")
+id = &"build_repairs"
+target = &"field"
+clip = &"BUILD"
+seconds = 60.0
+seasons = 8
+on_blocked = &"wait"
+description = "repairing fences and tools"
+
+[sub_resource type="Resource" id="Step_tend_animals"]
+script = ExtResource("2_step")
+id = &"tend_animals"
+target = &"animal_pen"
+clip = &"CARRY"
+seconds = 40.0
+seasons = 8
+on_blocked = &"wait"
+description = "tending the animals"
+
+[sub_resource type="Resource" id="Step_repair_fences"]
+script = ExtResource("2_step")
+id = &"repair_fences"
+target = &"field"
+clip = &"BUILD"
+seconds = 0.0
+seasons = 0
+on_blocked = &"wait"
+description = "repairing fences"
+
+[sub_resource type="Resource" id="Step_stack_at_edge"]
+script = ExtResource("2_step")
+id = &"stack_at_edge"
+target = &"field_edge"
+clip = &"CARRY"
+seconds = 0.0
+seasons = 0
+on_blocked = &"wait"
+description = "stacking at the field edge"
+[resource]
+script = ExtResource("1_chain")
+job_id = &"farmer"
+steps = [SubResource("Step_fetch_tool"), SubResource("Step_hoe"), SubResource("Step_sow"), SubResource("Step_return_tool"), SubResource("Step_hoe_weeds"), SubResource("Step_dig_channel"), SubResource("Step_harvest"), SubResource("Step_scythe"), SubResource("Step_carry_store"), SubResource("Step_build_repairs"), SubResource("Step_tend_animals"), SubResource("Step_repair_fences"), SubResource("Step_stack_at_edge")]

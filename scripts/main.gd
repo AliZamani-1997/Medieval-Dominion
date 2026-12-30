@@ -37,6 +37,7 @@ var weather: WeatherController
 var animals: AnimalManager
 var challenges: ChallengeManager
 var production: ProductionManager
+var behaviour: BehaviourManager
 var _workers: WorkerVisualManager
 var _decor: WorldDecor
 var _animal_visuals: AnimalVisualManager
@@ -61,6 +62,13 @@ func _ready() -> void:
 	_spawn_plots()
 	society.setup(1, true)
 	society.begin_season(time_controller.season_name(), time_controller.year())
+	# Character Behaviour System: control modes, priority decision loop, job chains, work share.
+	behaviour = BehaviourManager.new()
+	behaviour.name = "Behaviour"
+	add_child(behaviour)
+	behaviour.setup(society, 1)
+	society.attach_behaviour(behaviour)
+	behaviour.activity_reported.connect(_on_activity_reported)
 	military = MilitaryManager.new()
 	military.name = "Military"
 	add_child(military)
@@ -329,6 +337,16 @@ func _on_pause_quit() -> void:
 	get_tree().quit()
 
 
+func _ring_bell(signal_name: StringName) -> void:
+	## Village bell (Character Behaviour System §7): alarm (B), gathering (V) or fire (F).
+	if behaviour.ring_bell(signal_name, time_controller.season_elapsed):
+		_hud.show_message("Village bell: %s" % String(BehaviourRules.BELL_TEXT.get(signal_name, str(signal_name))), "alert", 5.0)
+
+
+func _on_activity_reported(report: Dictionary) -> void:
+	_hud.show_message(str(report.get("message", "A worker is blocked.")), "alert", 6.0)
+
+
 func _on_challenge_started(instance: ChallengeInstance) -> void:
 	var def := challenges.definition_of(instance)
 	var title := def.title if def != null else String(instance.definition_id)
@@ -395,8 +413,10 @@ func _on_season_changed(season_index: int, _year: int) -> void:
 
 
 func _process(delta: float) -> void:
-	society.set_schedule_time(time_controller.season_elapsed)
 	var sim_delta := 0.0 if time_controller.paused else delta * time_controller.time_scale
+	society.set_schedule_time(time_controller.season_elapsed)
+	# Behaviour decisions, energy, lost work time and job chains run on simulation time.
+	behaviour.advance(sim_delta, time_controller.season_elapsed)
 	# Visual daily routine: villagers walk to work, work, eat at home and sleep indoors.
 	var focus := Vector2(camera.target.x, camera.target.z)
 	_workers.update_visuals(sim_delta, time_controller.season_elapsed, focus)
@@ -440,6 +460,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_production_panel()
 		KEY_A:
 			_toggle_animal_panel()
+		KEY_B:
+			_ring_bell(&"alarm")
+		KEY_V:
+			_ring_bell(&"gathering")
+		KEY_F:
+			_ring_bell(&"fire")
 		KEY_F5:
 			_save()
 		KEY_F9:
@@ -471,6 +497,7 @@ func _save() -> bool:
 		"animals": animals.to_dict(),
 		"challenges": challenges.to_dict(),
 		"production": production.to_dict(),
+		"behaviour": behaviour.to_dict(),
 	}
 	var err := SaveManager.save_game(state)
 	if err == OK:
@@ -504,6 +531,8 @@ func _load() -> bool:
 			challenges.from_dict(state["challenges"])
 		if state.has("production"):
 			production.from_dict(state["production"])
+		if state.has("behaviour"):
+			behaviour.from_dict(state["behaviour"])
 		_panel.refresh()
 		_military_panel.refresh()
 		_challenges_panel.refresh()

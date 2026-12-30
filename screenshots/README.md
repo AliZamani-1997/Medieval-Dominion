@@ -31,6 +31,7 @@ Visual QA captures (Godot GL Compatibility renderer, 1600x900).
 - `s8_society_needs.png` — S8 society panel after a season: household rows with the condition-tinted house icon and living standard, person rows with the personal satisfaction mood stat (93/85).
 - `s8_evening_routine.png` — S8 evening routine at 150 s with the church open: villagers at the market, at the church and around the village.
 - `s9_animals.png` — S9 animal panel after one season: species count chips (active + distant), deer herd rows with group ids and Hunt buttons, boar and wolf rows.
+- `behaviour_core.png` — Character Behaviour System core: society panel at morning work time with jobs assigned, and a blocked-worker toast ("Dana is blocked at weeding with the hoe (Farmer): missing tool: Hoe").
 
 ## Regenerate
 

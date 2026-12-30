@@ -17,3 +17,5 @@ extends Resource
 @export var wage: int = 0
 ## Tool item required for full efficiency ("" = none); missing tool halves output.
 @export var required_tool: StringName = &""
+## Workplace places for FREE-mode job choice (Character Behaviour System §2.1); 0 = unlimited.
+@export var workplace_places: int = 0
