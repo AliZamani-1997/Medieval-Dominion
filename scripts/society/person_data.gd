@@ -33,6 +33,16 @@ var packed_food: float = 0.0
 ## Representative-day food: ration allocated for today's meals and how much is eaten so far.
 var daily_ration: float = 0.0
 var meals_eaten: float = 0.0
+## Personal needs and condition values (Closed Living Economy §5.3-5.4, S8).
+## hunger 0 fed .. 100 starving; fatigue 0 rested .. 100 exhausted;
+## warmth 0 freezing .. 100 warm; health 0 .. 100; social_need 0 isolated .. 100 fulfilled.
+var hunger: float = 0.0
+var fatigue: float = 0.0
+var warmth: float = 100.0
+var health: float = 100.0
+var social_need: float = 70.0
+## Personal satisfaction 0..100 derived from the needs (Closed Living Economy §13.1).
+var personal_satisfaction: float = 70.0
 
 
 func attr(key: String) -> float:

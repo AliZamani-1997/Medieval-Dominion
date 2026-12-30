@@ -19,6 +19,7 @@ const SUITES: Array[String] = [
 	"test_services.gd",
 	"test_household_depth.gd",
 	"test_production.gd",
+	"test_needs_housing.gd",
 ]
 
 

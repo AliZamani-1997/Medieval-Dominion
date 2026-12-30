@@ -168,13 +168,15 @@ func _build_household_row(household: HouseholdData) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.set_meta("household_id", household.id)
-	row.add_child(UiIcons.icon_rect("house", UiTheme.COLOR_ACCENT, 18.0))
+	var house_icon := UiIcons.icon_rect("house", UiTheme.COLOR_ACCENT, 18.0)
+	house_icon.name = "HouseIcon"
+	house_icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(house_icon)
 	var name_label := Label.new()
+	name_label.name = "HouseName"
 	name_label.text = household.name
 	name_label.custom_minimum_size = Vector2(96.0, 0.0)
 	name_label.clip_text = true
-	name_label.tooltip_text = "%s — %d members, house L%d" % [
-		household.name, household.member_ids.size(), household.house_level]
 	name_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(name_label)
 	row.add_child(_stat("coin", UiIcons.resource_color("coin"), "Household coins", "Coins", 54.0))
@@ -230,6 +232,8 @@ func _build_person_row(person: PersonData) -> HBoxContainer:
 	fit.tooltip_text = "Job fit (aptitude stars)"
 	fit.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(fit)
+	row.add_child(_stat("mood", UiTheme.COLOR_TEXT,
+		"Personal satisfaction (food, rest, warmth, health, social contact)", "PersonalMood", 26.0))
 	return row
 
 
@@ -269,6 +273,15 @@ func refresh() -> void:
 		_set_stat(row, "Stone", "%.0f" % float(household.stock.get("stone", 0.0)))
 		_set_stat(row, "Mood", "%.0f" % household.satisfaction, UiTheme.mood_color(household.satisfaction))
 		_set_stat(row, "LS", "%d" % household.living_standard)
+		var house_icon := row.find_child("HouseIcon", true, false) as TextureRect
+		if house_icon != null:
+			house_icon.modulate = UiTheme.mood_color(household.house_condition * 100.0)
+			house_icon.tooltip_text = "House condition %.0f%%" % (household.house_condition * 100.0)
+		var house_name := row.find_child("HouseName", true, false) as Label
+		if house_name != null:
+			house_name.tooltip_text = "%s — %d members, house L%d, condition %.0f%%, housing score %.0f" % [
+				household.name, household.member_ids.size(), household.house_level,
+				household.house_condition * 100.0, society.housing_score(household)]
 		var orphan_icon := row.find_child("OrphanIcon", true, false) as TextureRect
 		if orphan_icon != null:
 			orphan_icon.visible = household.orphaned
@@ -286,6 +299,10 @@ func refresh() -> void:
 		if name_label != null:
 			name_label.text = "%s (%s %d)" % [
 				person.name, "M" if person.sex == PersonData.Sex.MALE else "F", person.age]
+			name_label.tooltip_text = "Needs — hunger %.0f, fatigue %.0f, warmth %.0f, health %.0f, social %.0f" % [
+				person.hunger, person.fatigue, person.warmth, person.health, person.social_need]
+		_set_stat(row, "PersonalMood", "%.0f" % person.personal_satisfaction,
+			UiTheme.mood_color(person.personal_satisfaction))
 		var button := row.find_child("JobButton", true, false) as OptionButton
 		if button != null:
 			var selected := 0

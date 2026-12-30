@@ -4,9 +4,10 @@ Live status for `docs/roadmap/New_Roadmap.md` (S0–S14). Read this at the start
 
 ## Current stage
 
-**S8 — Production and living standards: in progress (part 1 done).**
-Done: data-driven workshop recipes (planks, firewood, flour, bread, bricks), government workshops with panel, trader-limited sales, near/distant household equivalence gate. Remaining: personal needs, full daily routines, house condition decay/maintenance, housing score.
-S0, S1, S2, S3, S6, S7 done; S4, S5, S9, S11, S12 already existed from M01–M05 (S4 gate passes via the first-year fixture; S5 gate test runs 110 of the asked 200 seasons).
+**S8 — Production and living standards: done (part 2 finished 2026-12-30).**
+Done: workshop recipes and workshops with panel, trader-limited sales, near/distant household equivalence gate, house condition decay/maintenance, housing score in living-standard tiers, personal needs and village quality-of-life indicators, full evening daily routines (shopping, worship, chores, socialising).
+S0, S1, S2, S3, S6, S7, S8 done; S4, S5, S9, S10, S11, S12 partly or fully existed from M01–M05 (S4 buyer order open; S5 gate test runs 110 of the asked 200 seasons; S9/S10/S11 gates partly covered by `test_animals.gd`, `test_military.gd`).
+Next candidates: S5 200-season gate evidence, S4 buyer order (other families → government → trader), S10 industry chains (iron/copper, leather, textiles), S9 gate confirmation, S12 checklist, S13 terrain/benchmarks, S14 tutorial/export.
 
 ## Finished stages and tasks
 
@@ -25,12 +26,13 @@ S0, S1, S2, S3, S6, S7 done; S4, S5, S9, S11, S12 already existed from M01–M05
   - Spoilage: food above `food_storage_capacity()` (60 + 30 per house level above 1 + 20 with a chest) spoils 10% at season end, recorded in `spoilage_records` and `summary["food_spoiled"]`.
   - `EquipmentManager.sell_instance_to_household()` sells stored government workshop items to households (internal transfer, same instance, ledger `equipment_sale`).
   - `tests/test_household_depth.gd` (109 checks, the 14 §23.5 scenarios plus partial ration, packed-food save mid-day, storage capacity); screenshot `screenshots/s7_day.png`.
-- **S8 — Production and living standards (part 1 done 2026-12-29, in progress)** — report `report/s8-production/README.md`.
+- **S8 — Production and living standards (done 2026-12-30)** — report `report/s8-production/README.md`.
   - `scripts/production/`: `WorkshopRecipe` + five recipe resources (planks 2 wood→1; firewood 1 wood→2; flour 2 food→1; bread 1 flour+1 wood→2; bricks 2 clay+1 wood→2) and `ProductionManager` (buy raw inputs from trader, one order per workshop, inputs consumed once on start, outputs once on completion, simulation-time progress, trader-limited sales, records, invariants, save/load).
   - `Market`: clay + processed goods prices (1/6/2/4/4/4) and yearly trader limits (60/60/100/60/80/50).
   - Near/distant equivalence: the ration is allocated at the start of `process_season` before production when the day did not run, so day-run and off-screen households match exactly; wear snapped to 4 decimals for JSON determinism.
   - UI: `ProductionPanel` + fourth HUD tab `Tab_workshop` + hotkey `P`; `main.gd` wires `ProductionManager` (advance, save/load, exclusive panels).
   - `tests/test_production.gd` (123 checks) incl. the S8 gate (identical state after 8 seasons, short-stock season, mixed village); screenshot `screenshots/s8_workshops.png`.
+  - **Part 2 (2026-12-30):** house condition decays 0.02/season (×1.5 in winter, +0.01 overcrowded); `repair_house()` / priority-3 maintenance costs 1 wood + 5.00 coins for +0.15 condition (ledger `house_repair`, recorded in `house_repair_records`, `summary["house_repairs"]`); `housing_score()` (condition 40, space 20, level 20, fixtures 15, storage 5) gates tiers 3/4/5 at 50/70/85; personal needs on `PersonData` (`hunger`, `fatigue`, `warmth`, `health`, `social_need`, `personal_satisfaction`) with `PersonNeeds` (`work_factor` exactly 1.0 when met, `satisfaction`, `death_chance_modifier`), updated once per season from ration share/fuel/clothing/house condition before purchases; `village_quality_of_life()` and `summary["quality_of_life"]`; evening routine sub-slices in the HOME phase (evening meal, worker rest, household shopper at the market, devout non-worker worship at the church, chores then socialising) with market/church visual targets; society panel house-condition tint/tooltips and personal satisfaction stat; `tests/test_needs_housing.gd` (148 checks); screenshots `screenshots/s8_society_needs.png`, `screenshots/s8_evening_routine.png`.
 
 ## Earlier milestones (own roadmap M00–M08, complete)
 
@@ -41,8 +43,7 @@ M00 foundation, M01 society, M02 family/inheritance/loans/save-load, M03 living 
 - **S4:** Society §6 buyer order (other families, then government, then trader) is not implemented; households sell and buy only through the trader.
 - **S5:** gate test runs 110 seasons, roadmap asks 200.
 - **S6/S7 balance:** service costs, learning rates, meal shares (40/30/30), spoilage rate (10%) and storage capacity are untested by a human; owner playtest still welcome.
-- **S8 (remaining):** personal needs per person (hunger/fatigue/warmth/health), full daily routines (shopping, worship, socialising, household tasks), house condition decay/maintenance logic, housing score in the living standard; `house_condition` is still a stored field only.
-- **S8 balance:** recipe inputs/outputs/durations, prices (clay 1, planks 6, firewood 2, flour 4, bread 4, bricks 4) and trader limits are untested by a human.
+- **S8 balance:** recipe inputs/outputs/durations, prices (clay 1, planks 6, firewood 2, flour 4, bread 4, bricks 4), trader limits, house decay 0.02/0.03 and repair 1 wood + 5.00 coins for +0.15, housing score weights and 50/70/85 tier thresholds, need rates/penalties and health recovery are untested by a human.
 - **S10:** no iron/copper smelting, leather or textile chains (equipment recipes consume bought materials directly).
 - **S13:** no terrain mesh, procedural regional maps, day cycle, water animation or attachable equipment; the seven Graphics §17 benchmark scenes are not built; navigation region bake still to come when pathfinding is designed.
 - **S14:** no tutorial, balance passes, save migration entries (hook exists), or export builds.
@@ -51,6 +52,9 @@ M00 foundation, M01 society, M02 family/inheritance/loans/save-load, M03 living 
 
 ## Decisions taken
 
+- 2026-12-30 — S8 part 2: house decay 0.02/season (winter ×1.5, +0.01 overcrowded); repair 1 wood + 5.00 coins → +0.15 condition (threshold 0.75, capped at 1.0); housing score = condition 40 + space 20 + level 20 + fixtures 15 + storage 5; tier minimums 50/70/85 for tiers 3/4/5.
+- 2026-12-30 — S8 part 2: needs move halfway per season toward targets (social a quarter); work-factor penalties start only at hunger > 50, fatigue > 60, warmth < 20, health < 50 so the well-fed seasonal economy baseline is exactly 1.0; health < 80 adds death risk; household satisfaction formula unchanged.
+- 2026-12-30 — S8 part 2: evening HOME sub-slices (140–146 meal, then worker rest / shopper / worship / chores → socialising); one shopper per household = lowest-id living adult without a job; worship requires church open and religiousness ≥ 70.
 - 2026-12-29 — S8: recipes planks (2 wood→1), firewood (1 wood→2), flour (2 food→1), bread (1 flour+1 wood→2), bricks (2 clay+1 wood→2); prices clay 1 / planks 6 / firewood 2 / flour 4 / bread 4 / bricks 4; yearly trader limits 60 / 60 / 100 / 60 / 80 / 50; one order per workshop; raw inputs only bought from the trader (processed inputs like flour must be produced).
 - 2026-12-29 — S8: the representative-day ration is allocated before production in the settlement path too, so day-run and off-screen households are identical; wear values are snapped to 4 decimals.
 - 2026-12-29 — S7: ration leaves household stock at day start; meals 40% breakfast / 30% midday / 30% evening; workers carry 30% as packed food; settlement finishes uneaten rations; shortage gives a proportional partial ration.

@@ -74,6 +74,21 @@ func _init() -> void:
 			var hud := scene.get("_hud") as GameHud
 			if hud != null:
 				hud.set_panel_state(true, false)
+	if args.has("evening"):
+		# S8 evening routine: jobs, an open church, one season, clock at 150 s (chores, shopping, worship).
+		var evening_society := scene.get("society") as PopulationManager
+		var evening_clock := scene.get_node_or_null("TimeController") as TimeController
+		if evening_society != null and evening_clock != null:
+			var evening_jobs: Array[StringName] = [
+				&"woodcutter", &"farmer", &"quarryman", &"farmer",
+				&"builder", &"farmer", &"guard", &"farmer",
+			]
+			for index in evening_jobs.size():
+				evening_society.assign_job(index + 1, evening_jobs[index])
+			evening_society.open_service(&"church")
+			evening_clock.skip_season()
+			evening_clock.season_elapsed = 150.0
+			evening_society.set_schedule_time(150.0)
 	if args.has("workshop"):
 		var workshop := scene.get("production") as ProductionManager
 		if workshop != null:
@@ -162,6 +177,10 @@ func _init() -> void:
 		# Let the villagers walk to their current daily destinations before capturing.
 		var workers := scene.get("_workers") as WorkerVisualManager
 		workers.update_visuals(45.0, 50.0)
+	if args.has("evening") and scene.get("_workers") != null:
+		var evening_workers := scene.get("_workers") as WorkerVisualManager
+		evening_workers.update_visuals(60.0, 150.0)
+		evening_workers.update_visuals(0.1, 150.0)
 	for i in 10:
 		await process_frame
 	var image := root.get_texture().get_image()

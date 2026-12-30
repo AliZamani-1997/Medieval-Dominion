@@ -22,6 +22,9 @@ const SAWMILL_POS := Vector2(28.0, -14.0)
 const STONECUTTER_POS := Vector2(-28.0, -14.0)
 const GUARD_POST := Vector2(2.0, -4.0)
 const BUILDER_YARD := Vector2(-4.0, -2.0)
+## S8 evening routine destinations (match the WorldDecor building placements).
+const MARKET_POS := Vector2(26.0, -2.0)
+const CHURCH_POS := Vector2(-2.0, -27.0)
 
 const MODEL_SOLDIER := "CHR_Soldier_Infantry_Base"
 const MODEL_MILITIA := "CHR_Militia_Spear_Base"
@@ -119,6 +122,11 @@ func update_visuals(delta: float, _season_seconds: float = 0.0, focus: Vector2 =
 			working = true
 		elif activity == &"TRAVELLING":
 			target = workplace_for(person)
+		elif activity == &"SHOPPING":
+			target = market_spot_for(person)
+		elif activity == &"WORSHIP":
+			target = church_spot_for(person)
+		# HOUSEHOLD_TASK, SOCIALIZING, RESTING and IDLE stay at home (default target).
 		worker.update_visual(delta, target, working, work_anim, hide_when_arrived)
 
 
@@ -203,6 +211,16 @@ func workplace_for(person: PersonData) -> Vector2:
 
 func guard_post_for(person: PersonData) -> Vector2:
 	return GUARD_POST + _person_offset(person.id, 1.8)
+
+
+func market_spot_for(person: PersonData) -> Vector2:
+	## Evening shopping: stand in front of the market stalls.
+	return MARKET_POS + Vector2(-3.2, 2.0) + _person_offset(person.id, 1.0)
+
+
+func church_spot_for(person: PersonData) -> Vector2:
+	## Evening worship: stand at the church door.
+	return CHURCH_POS + Vector2(0.0, 3.6) + _person_offset(person.id, 1.0)
 
 
 func _person_offset(person_id: int, radius: float) -> Vector2:

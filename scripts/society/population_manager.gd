@@ -81,6 +81,41 @@ const FOOD_STORAGE_PER_HOUSE_LEVEL := 30.0
 const FOOD_STORAGE_CHEST_BONUS := 20.0
 const FOOD_SPOILAGE_RATE := 0.10
 
+# S8 house condition and maintenance (Closed Living Economy §9.3, §4.2 priority 3):
+# every house loses condition each season; the household repairs it with wood and coins
+# before lower-priority spending. Housing quality feeds the living-standard tiers.
+const HOUSE_CONDITION_DECAY := 0.02
+const HOUSE_CONDITION_WINTER_MULTIPLIER := 1.5
+const HOUSE_CONDITION_CROWDED_DECAY := 0.01
+const HOUSE_REPAIR_THRESHOLD := 0.75
+const HOUSE_REPAIR_WOOD := 1.0
+const HOUSE_REPAIR_COST := 500          # 5.00 coins in hundredths
+const HOUSE_REPAIR_GAIN := 0.15
+const HOUSING_TIER_MINIMUMS: Dictionary = {3: 50.0, 4: 70.0, 5: 85.0}
+
+# S8 personal needs (Closed Living Economy §5.3-5.4, §13.1): seasonal targets that needs
+# move toward by a fixed share, so values change gradually and stay deterministic.
+const NEED_ADJUST_RATE := 0.5
+const SOCIAL_ADJUST_RATE := 0.25
+const WINTER_NO_FUEL_WARMTH_LOSS := 50.0
+const COLD_SEASON_NO_FUEL_WARMTH_LOSS := 35.0
+const NO_CLOAK_WARMTH_LOSS := 15.0
+const NO_BODY_CLOTHING_WARMTH_LOSS := 10.0
+const HOUSE_CONDITION_WARMTH_LOSS := 20.0
+const WORKER_FATIGUE_TARGET := 25.0
+const IDLE_FATIGUE_TARGET := 10.0
+const HUNGRY_FATIGUE_BONUS := 15.0
+const COLD_FATIGUE_BONUS := 10.0
+const ELDER_FATIGUE_BONUS := 5.0
+const HEALTH_RECOVERY_BASE := 4.0
+const HEALTH_RECOVERY_HEALER_BONUS := 2.0
+const SOCIAL_TARGET_BASE := 70.0
+const SOCIAL_TARGET_PARTNER_HOME := 15.0
+const SOCIAL_TARGET_CHURCH := 10.0
+const SOCIAL_TARGET_CHILD := 5.0
+const SOCIAL_TARGET_ALONE := -15.0
+const COLD_SEASONS: Array[String] = ["AUTUMN", "WINTER"]
+
 # Family and household rules (Society System §4, §8; Family System §7, §10)
 const ADULT_AGE := 18
 const MIN_WORK_AGE := 14
@@ -114,6 +149,7 @@ var items: Dictionary = {}         # int instance id -> ItemInstance (durable go
 var item_definitions: Dictionary = {}  # StringName -> ItemDefinition
 var next_item_id: int = 1
 var current_phase: String = ""     # visual daily phase name
+var _schedule_key: String = ""     # finer activity slice (phase + HOME sub-slice)
 var vacant_houses: Array[int] = [] # house levels of empty houses
 var closed_household_ids: Array[int] = []
 var next_person_id: int = 1
@@ -126,6 +162,7 @@ var has_healer: bool = false
 var day_label: String = ""         # "%d %s" of the representative day whose ration is allocated
 var day_food: Dictionary = {}      # household id -> {"need": float, "taken": float}
 var spoilage_records: Array[Dictionary] = []
+var house_repair_records: Array[Dictionary] = []
 var last_summary: Dictionary = {}
 var _last_year: int = -1
 ## Optional MilitaryManager attached for service effects (M04); null keeps M01-M03 behaviour.
@@ -236,6 +273,7 @@ func _create_adult(sex: PersonData.Sex, person_name: String, household_id: int,
 		attributes["religiousness"] = mini(100, int(attributes["religiousness"]) + 5)
 	person.attributes = attributes
 	persons[person.id] = person
+	refresh_personal_satisfaction(person)
 	return person
 
 
@@ -577,11 +615,15 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		"food_eaten": 0.0,
 		"food_spoiled": 0.0,
 		"wood_burned": 0.0,
+		"house_repairs": 0,
+		"house_condition_loss": 0.0,
 	}
 	var extracted: Dictionary = {}    # household id -> {good: units}
 	var shortages: Dictionary = {}    # household id -> {food: bool, wood: bool}
 	var shortfall: Dictionary = {}    # household id -> {good: units}
 	var season_income: Dictionary = {}  # household id -> hundredths (sales + wages)
+	var ration_shares: Dictionary = {}  # household id -> 0..1 share of the food need met today
+	var fuel_ok: Dictionary = {}        # household id -> bool (firewood need met)
 
 	# 0. The representative day's food ration leaves household stock at day start. When the
 	#    clock already ran the day (begin_season) this is a no-op; otherwise allocate now,
@@ -603,6 +645,8 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		var good := String(job.product)
 		var amount := SocietyRules.job_output(person, job, household.satisfaction)
 		amount *= tool_efficiency(person, job)
+		# Unmet personal needs (hunger, exhaustion, cold, illness) reduce output; 1.0 when met.
+		amount *= PersonNeeds.work_factor(person)
 		if military != null:
 			amount *= military.work_factor(person.id)
 		if job.id == &"farmer":
@@ -620,6 +664,11 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		var wood_used := minf(float(household.stock.get("wood", 0.0)), wood_need)
 		household.stock["wood"] = float(household.stock.get("wood", 0.0)) - wood_used
 		summary["wood_burned"] = float(summary["wood_burned"]) + wood_used
+		var food_info: Dictionary = day_food.get(household.id, {})
+		var food_need := float(food_info.get("need", 0.0))
+		var food_taken := float(food_info.get("taken", 0.0))
+		ration_shares[household.id] = 1.0 if food_need <= 0.0001 else clampf(food_taken / food_need, 0.0, 1.0)
+		fuel_ok[household.id] = wood_need - wood_used <= 0.0001
 		var food_short := _finish_day(household, summary)
 		var wood_short := wood_need - wood_used
 		shortages[household.id] = {"food": food_short > 0.0001, "wood": wood_short > 0.0001}
@@ -702,9 +751,15 @@ func process_season(season_name: String, year: int) -> Dictionary:
 	# 4a. Stored food above the household storage capacity spoils (recorded loss).
 	_apply_spoilage(season_name, year, summary)
 
-	# 4b. Durable goods: wear, household purchases in priority order, repairs, living standards.
+	# 4b. Durable goods: wear, house decay, personal needs from this season's conditions
+	#     (ration share, fuel, clothing worn during the season, house condition), then household
+	#     purchases in priority order (clothing, housing maintenance, tools, comfort) and
+	#     living standards from the state after purchases.
 	_wear_items(summary)
+	_decay_house_conditions(season_name, summary)
+	_update_personal_needs(season_name, ration_shares, fuel_ok, summary)
 	_household_purchases(season_name, summary)
+	_refresh_all_personal_satisfaction()
 	_update_living_standard(season_name)
 
 	# 5. Satisfaction, job skill and literacy updates (families may leave below 20 for two seasons).
@@ -723,6 +778,7 @@ func process_season(season_name: String, year: int) -> Dictionary:
 	for household in households.values():
 		summary["household_coins"][household.id] = treasury.balance(_account(household.id))
 	summary["population"] = population()
+	summary["quality_of_life"] = village_quality_of_life()
 	last_summary = summary
 	season_processed.emit(summary)
 	EventBus.shared().season_processed.emit(season_name, year, summary)
@@ -993,6 +1049,7 @@ func _create_child(mother: PersonData, father: PersonData) -> PersonData:
 	attributes["knowledge"] = 0
 	child.attributes = attributes
 	persons[child.id] = child
+	refresh_personal_satisfaction(child)
 	return child
 
 
@@ -1010,6 +1067,8 @@ func death_chance(person: PersonData, season_name: String, shortages: Dictionary
 			chance += 0.05
 	if has_healer:
 		chance -= 0.02
+	# Poor health from chronic hunger, cold or exhaustion adds risk; health 100 adds nothing.
+	chance += PersonNeeds.death_chance_modifier(person)
 	return clampf(chance, 0.0, 1.0)
 
 
@@ -1414,6 +1473,9 @@ func _household_purchases(season_name: String, summary: Dictionary) -> void:
 					if cloak_id >= 0:
 						equip_clothing(member.id, cloak_id)
 						summary["bought"] = int(summary.get("bought", 0)) + 1
+		# Priority 3: housing and maintenance - repair a worn house with wood and coins.
+		if household.house_condition < HOUSE_REPAIR_THRESHOLD and repair_house(household):
+			summary["house_repairs"] = int(summary.get("house_repairs", 0)) + 1
 		# Priority 4: work continuity - required tools, then repairs.
 		for member in members:
 			if member.job_id == &"" or not jobs.has(member.job_id):
@@ -1477,21 +1539,198 @@ func compute_living_standard(household: HouseholdData, _season_name: String = ""
 		if household_has_item(household.id, def_id):
 			fixture_count += 1
 	var coins := treasury.balance(_account(household.id))
+	var housing := housing_score(household)
 	var tier := 1
 	if food_ok and fuel_ok and clothing_ok:
 		tier = 2
-	if tier >= 2 and tools_ok and fixture_count >= 2 and coins >= 1000:
+	if tier >= 2 and tools_ok and fixture_count >= 2 and coins >= 1000 \
+			and housing >= float(HOUSING_TIER_MINIMUMS[3]):
 		tier = 3
-	if tier >= 3 and fixture_count >= 4 and winter_ok and coins >= 5000:
+	if tier >= 3 and fixture_count >= 4 and winter_ok and coins >= 5000 \
+			and housing >= float(HOUSING_TIER_MINIMUMS[4]):
 		tier = 4
-	if tier >= 4 and coins >= 20000 and household.house_level >= 2:
+	if tier >= 4 and coins >= 20000 and household.house_level >= 2 \
+			and housing >= float(HOUSING_TIER_MINIMUMS[5]):
 		tier = 5
 	return tier
+
+
+func housing_score(household: HouseholdData) -> float:
+	## Housing quality 0..100, separate from cash (Closed Living Economy §9.3, §12.2):
+	## structural condition 40, space/crowding 20, house level 20, furniture 15, storage 5.
+	## A wealthy family in a damaged, overcrowded house therefore gets a low housing score.
+	var members := living_members(household).size()
+	if members <= 0:
+		return 0.0
+	var capacity := maxi(household.capacity(), 1)
+	var condition_part := 40.0 * clampf(household.house_condition, 0.0, 1.0)
+	var over := maxf(0.0, float(members - capacity))
+	var space_part := 20.0 * clampf(1.0 - over * 0.5, 0.0, 1.0)
+	var level_part := 20.0 * clampf(float(household.house_level - 1) / 2.0, 0.0, 1.0)
+	var fixture_count := 0
+	for def_id in COMFORT_FIXTURES:
+		if household_has_item(household.id, def_id):
+			fixture_count += 1
+	var fixture_part := 15.0 * clampf(float(fixture_count) / float(COMFORT_FIXTURES.size()), 0.0, 1.0)
+	var storage_part := 5.0 if household_has_item(household.id, &"furniture_chest") else 0.0
+	return condition_part + space_part + level_part + fixture_part + storage_part
+
+
+func _decay_house_conditions(season_name: String, summary: Dictionary) -> void:
+	## Every house wears each season (faster in winter and when overcrowded).
+	var multiplier := HOUSE_CONDITION_WINTER_MULTIPLIER if season_name == "WINTER" else 1.0
+	for household in households.values():
+		var loss := HOUSE_CONDITION_DECAY * multiplier
+		if household.member_ids.size() > household.capacity():
+			loss += HOUSE_CONDITION_CROWDED_DECAY
+		var before: float = household.house_condition
+		household.house_condition = clampf(before - loss, 0.0, 1.0)
+		summary["house_condition_loss"] = float(summary.get("house_condition_loss", 0.0)) + (before - household.house_condition)
+
+
+func repair_house(household: HouseholdData) -> bool:
+	## Housing maintenance (Closed Living Economy §4.2 priority 3, §9.3): wood and coins from
+	## the household restore house condition. Refused at full condition or without materials/coins.
+	if household == null or not households.has(household.id):
+		return false
+	if household.house_condition >= 1.0 - 0.0001:
+		return false
+	if float(household.stock.get("wood", 0.0)) < HOUSE_REPAIR_WOOD - 0.0001:
+		return false
+	if treasury.balance(_account(household.id)) < HOUSE_REPAIR_COST:
+		return false
+	if not treasury.transfer(_account(household.id), "treasury", HOUSE_REPAIR_COST, "house_repair"):
+		return false
+	household.stock["wood"] = float(household.stock.get("wood", 0.0)) - HOUSE_REPAIR_WOOD
+	var before: float = household.house_condition
+	household.house_condition = minf(1.0, before + HOUSE_REPAIR_GAIN)
+	house_repair_records.append({
+		"season": treasury.season_label, "household_id": household.id,
+		"gain": household.house_condition - before, "cost": HOUSE_REPAIR_COST, "wood": HOUSE_REPAIR_WOOD,
+	})
+	if house_repair_records.size() > 200:
+		house_repair_records = house_repair_records.slice(house_repair_records.size() - 200)
+	return true
 
 
 func _update_living_standard(season_name: String) -> void:
 	for household in households.values():
 		household.living_standard = compute_living_standard(household, season_name)
+
+
+func _update_personal_needs(season_name: String, ration_shares: Dictionary,
+		fuel_ok: Dictionary, _summary: Dictionary) -> void:
+	## Seasonal needs update (Closed Living Economy §5.3-5.4): uses the ration share the
+	## household actually received, its fuel, clothing and house condition, so a day that
+	## ran visibly and an off-screen settlement produce identical values.
+	for household in households.values():
+		var share := float(ration_shares.get(household.id, 1.0))
+		var fuel_met: bool = bool(fuel_ok.get(household.id, true))
+		for member in living_members(household):
+			_apply_person_needs(member, household, season_name, share, fuel_met)
+
+
+func _apply_person_needs(person: PersonData, household: HouseholdData, season_name: String,
+		food_share: float, fuel_ok: bool) -> void:
+	# Hunger: 0 fed .. 100 starving; a short ration moves it toward the missing share.
+	var hunger_target := (1.0 - clampf(food_share, 0.0, 1.0)) * 100.0
+	person.hunger = clampf(lerpf(person.hunger, hunger_target, NEED_ADJUST_RATE), 0.0, 100.0)
+	# Warmth: fuel in cold seasons, cloak and body clothing, shelter quality.
+	var warmth_target := 100.0
+	if not fuel_ok:
+		warmth_target -= WINTER_NO_FUEL_WARMTH_LOSS if season_name == "WINTER" else COLD_SEASON_NO_FUEL_WARMTH_LOSS
+	if season_name in COLD_SEASONS and not has_usable_clothing(person, &"OUTER_CLOTHING"):
+		warmth_target -= NO_CLOAK_WARMTH_LOSS
+	if not has_usable_clothing(person, &"BODY_CLOTHING"):
+		warmth_target -= NO_BODY_CLOTHING_WARMTH_LOSS
+	warmth_target -= (1.0 - clampf(household.house_condition, 0.0, 1.0)) * HOUSE_CONDITION_WARMTH_LOSS
+	person.warmth = clampf(lerpf(person.warmth, clampf(warmth_target, 0.0, 100.0), NEED_ADJUST_RATE), 0.0, 100.0)
+	# Fatigue: work, hunger and cold tire; sleep between seasons restores toward the target.
+	var fatigue_target := IDLE_FATIGUE_TARGET
+	if person.age >= MIN_WORK_AGE and person.job_id != &"" and jobs.has(person.job_id):
+		fatigue_target = WORKER_FATIGUE_TARGET
+	if food_share < 0.999:
+		fatigue_target += HUNGRY_FATIGUE_BONUS
+	if season_name == "WINTER" and not fuel_ok:
+		fatigue_target += COLD_FATIGUE_BONUS
+	if person.age >= ELDER_AGE:
+		fatigue_target += ELDER_FATIGUE_BONUS
+	person.fatigue = clampf(lerpf(person.fatigue, fatigue_target, NEED_ADJUST_RATE), 0.0, 100.0)
+	# Health: chronic hunger, cold and exhaustion hurt; adequate conditions and a healer restore.
+	var health_delta := 0.0
+	if person.hunger > 50.0:
+		health_delta -= (person.hunger - 50.0) * 0.10
+	if person.warmth < 30.0:
+		health_delta -= (30.0 - person.warmth) * 0.10
+	if person.fatigue > 70.0:
+		health_delta -= (person.fatigue - 70.0) * 0.05
+	if person.hunger < 25.0 and person.warmth > 60.0 and person.fatigue < 50.0:
+		health_delta += HEALTH_RECOVERY_BASE + (HEALTH_RECOVERY_HEALER_BONUS if has_healer else 0.0)
+	person.health = clampf(person.health + health_delta, 0.0, 100.0)
+	# Social contact: family at home and the church raise it; living alone lowers it.
+	var social_target := SOCIAL_TARGET_BASE
+	if household.member_ids.size() >= 2:
+		social_target += SOCIAL_TARGET_PARTNER_HOME
+	if household.member_ids.size() == 1:
+		social_target += SOCIAL_TARGET_ALONE
+	if has_church:
+		social_target += SOCIAL_TARGET_CHURCH
+	if person.age < ADULT_AGE:
+		social_target += SOCIAL_TARGET_CHILD
+	person.social_need = clampf(lerpf(person.social_need, clampf(social_target, 0.0, 100.0), SOCIAL_ADJUST_RATE), 0.0, 100.0)
+	refresh_personal_satisfaction(person)
+
+
+func _refresh_all_personal_satisfaction() -> void:
+	## After settlement purchases: people who just received clothing feel the difference.
+	for person in persons.values():
+		if person.alive and not person.departed:
+			refresh_personal_satisfaction(person)
+
+
+func refresh_personal_satisfaction(person: PersonData) -> void:
+	## Personal satisfaction from the person's current needs and clothing (Closed Living Economy §13.1).
+	var clothing_ok := has_usable_clothing(person, &"BODY_CLOTHING") and has_usable_clothing(person, &"FOOTWEAR")
+	person.personal_satisfaction = PersonNeeds.satisfaction(person, clothing_ok)
+
+
+func village_quality_of_life() -> Dictionary:
+	## Village-level quality-of-life indicators (Closed Living Economy §13.6, S8 Phase F):
+	## averages over living people and households; never money.
+	var people: Array[PersonData] = []
+	for person in persons.values():
+		if person.alive and not person.departed:
+			people.append(person)
+	var count := people.size()
+	var totals: Dictionary = {"hunger": 0.0, "fatigue": 0.0, "warmth": 0.0, "health": 0.0,
+		"social_need": 0.0, "personal_satisfaction": 0.0}
+	for person in people:
+		totals["hunger"] += person.hunger
+		totals["fatigue"] += person.fatigue
+		totals["warmth"] += person.warmth
+		totals["health"] += person.health
+		totals["social_need"] += person.social_need
+		totals["personal_satisfaction"] += person.personal_satisfaction
+	for key in totals.keys():
+		totals[key] = float(totals[key]) / float(count) if count > 0 else 0.0
+	var household_count := households.size()
+	var hcount := float(maxi(household_count, 1))
+	var satisfaction_total := 0.0
+	var condition_total := 0.0
+	var housing_total := 0.0
+	var tier_total := 0.0
+	for household in households.values():
+		satisfaction_total += household.satisfaction
+		condition_total += household.house_condition
+		housing_total += housing_score(household)
+		tier_total += float(household.living_standard)
+	totals["household_satisfaction"] = satisfaction_total / hcount if household_count > 0 else 0.0
+	totals["house_condition"] = condition_total / hcount if household_count > 0 else 0.0
+	totals["housing_score"] = housing_total / hcount if household_count > 0 else 0.0
+	totals["living_standard"] = tier_total / hcount if household_count > 0 else 0.0
+	totals["population"] = count
+	totals["households"] = household_count
+	return totals
 
 
 func begin_season(season_name: String, year: int) -> bool:
@@ -1505,6 +1744,7 @@ func begin_season(season_name: String, year: int) -> bool:
 	day_label = label
 	day_food.clear()
 	current_phase = ""
+	_schedule_key = ""
 	for household in households.values():
 		var need := food_need_of(household)
 		var stock := float(household.stock.get("food", 0.0))
@@ -1597,17 +1837,46 @@ func _apply_spoilage(season_name: String, year: int, summary: Dictionary) -> voi
 func set_schedule_time(season_seconds: float) -> void:
 	## Representative day clock: updates each person's activity and serves the day's meals
 	## (breakfast, packed midday meal, evening meal at home) from the ration allocated by
-	## begin_season. Household stock and money are never touched here.
+	## begin_season. Household stock and money are never touched here. Evening sub-slices
+	## add household tasks, shopping (one idle adult per household), worship (devout
+	## non-workers when the church is open) and socialising (S8 Phase G).
 	var phase := DailySchedule.phase_at(season_seconds)
 	var phase_name := str(phase["name"])
-	if phase_name == current_phase:
+	var key := DailySchedule.activity_key(season_seconds)
+	if key == _schedule_key and phase_name == current_phase:
 		return
+	_schedule_key = key
+	var phase_changed := phase_name != current_phase
 	current_phase = phase_name
+	var shoppers := _shopper_ids()
 	for person in persons.values():
 		if person.alive and not person.departed:
-			person.current_activity = DailySchedule.activity_for(person, season_seconds)
-	_serve_meal(phase_name)
+			person.current_activity = DailySchedule.activity_for(
+				person, season_seconds, shoppers.has(person.id), has_church)
+	if phase_changed:
+		_serve_meal(phase_name)
 	state_changed.emit()
+
+
+func _shopper_ids() -> Dictionary:
+	## One shopper per household: the lowest-id living adult without a job (workers rest).
+	var result: Dictionary = {}
+	var household_ids: Array = households.keys()
+	household_ids.sort()
+	for household_id in household_ids:
+		var household: HouseholdData = households[household_id]
+		var chosen := -1
+		for member_id in household.member_ids:
+			var person: PersonData = persons.get(member_id)
+			if person == null or not person.alive or person.departed or not person.is_adult():
+				continue
+			if person.job_id != &"":
+				continue
+			if chosen < 0 or person.id < chosen:
+				chosen = person.id
+		if chosen >= 0:
+			result[chosen] = true
+	return result
 
 
 # ------------------------------------------------------------------ save / load
@@ -1637,6 +1906,12 @@ func to_dict() -> Dictionary:
 			"packed_food": person.packed_food,
 			"daily_ration": person.daily_ration,
 			"meals_eaten": person.meals_eaten,
+			"hunger": person.hunger,
+			"fatigue": person.fatigue,
+			"warmth": person.warmth,
+			"health": person.health,
+			"social_need": person.social_need,
+			"personal_satisfaction": person.personal_satisfaction,
 		})
 	var household_list: Array = []
 	for household in households.values():
@@ -1681,6 +1956,7 @@ func to_dict() -> Dictionary:
 		"day_label": day_label,
 		"day_food": day_food.duplicate(true),
 		"spoilage_records": spoilage_records.duplicate(true),
+		"house_repair_records": house_repair_records.duplicate(true),
 		"vacant_houses": vacant_houses.duplicate(),
 		"closed_household_ids": closed_household_ids.duplicate(),
 		"next_person_id": next_person_id,
@@ -1738,6 +2014,12 @@ func from_dict(data: Dictionary) -> void:
 		person.packed_food = float(raw.get("packed_food", 0.0))
 		person.daily_ration = float(raw.get("daily_ration", 0.0))
 		person.meals_eaten = float(raw.get("meals_eaten", 0.0))
+		person.hunger = float(raw.get("hunger", 0.0))
+		person.fatigue = float(raw.get("fatigue", 0.0))
+		person.warmth = float(raw.get("warmth", 100.0))
+		person.health = float(raw.get("health", 100.0))
+		person.social_need = float(raw.get("social_need", 70.0))
+		person.personal_satisfaction = float(raw.get("personal_satisfaction", 70.0))
 		persons[person.id] = person
 	for raw in data.get("households", []):
 		var household := HouseholdData.new()
@@ -1775,6 +2057,7 @@ func from_dict(data: Dictionary) -> void:
 		items[inst.instance_id] = inst
 	next_item_id = int(data.get("next_item_id", 1))
 	current_phase = str(data.get("current_phase", ""))
+	_schedule_key = ""
 	day_label = str(data.get("day_label", ""))
 	day_food.clear()
 	for key in data.get("day_food", {}):
@@ -1787,6 +2070,15 @@ func from_dict(data: Dictionary) -> void:
 			"household_id": int(raw_record.get("household_id", 0)),
 			"good": str(raw_record.get("good", "food")),
 			"amount": float(raw_record.get("amount", 0.0)),
+		})
+	house_repair_records.clear()
+	for raw_record in data.get("house_repair_records", []):
+		house_repair_records.append({
+			"season": str(raw_record.get("season", "")),
+			"household_id": int(raw_record.get("household_id", 0)),
+			"gain": float(raw_record.get("gain", 0.0)),
+			"cost": int(raw_record.get("cost", 0)),
+			"wood": float(raw_record.get("wood", 0.0)),
 		})
 	for key in data.get("families", {}):
 		var family_raw: Dictionary = data["families"][key]
