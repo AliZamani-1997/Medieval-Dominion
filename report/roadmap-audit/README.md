@@ -24,9 +24,9 @@
 | S11 | Soldiers | done (+ behaviour §5–§6 row) | `report/m04-military/README.md`, `report/s11-combat-training/README.md`, `test_military.gd` (421), `test_s11_combat_training.gd` (317) |
 | S12 | Full challenge system | done | `report/s12-challenge-checklist/README.md`, `test_s12_challenge_checklist.gd` (129), `test_challenges.gd` (85) |
 | S13 | World and visuals | mostly done — attachable equipment and target-hardware gate open | `report/s13-world-visuals/README.md`, `test_s13_world.gd` (73) |
-| S14 | Release quality | open | see below |
+| S14 | Release quality | mostly done — export build + clean-machine test need templates; human playtests open | `report/s14-release/README.md`, `test_s14_release.gd` (75), `tools/balance_sim.gd`, `tools/export_game.gd` |
 
-Next unfinished stage in roadmap order: **S14 — Release quality** (S13 has one open line: attachable equipment visuals, and the benchmark gate needs the owner's target hardware).
+Next unfinished stage in roadmap order: **S14 — Release quality** closing steps (install the Godot 4.8 export templates → build `export/windows/MedievalDominion.exe` → clean-machine test; human playtests; balance tuning) (S13 has one open line: attachable equipment visuals, and the benchmark gate needs the owner's target hardware).
 
 ## S0 — Audit and baseline — done
 - [x] List scenes, autoloads, scripts, resources and what already works — `report/s0-audit/README.md`.
@@ -133,15 +133,15 @@ Next unfinished stage in roadmap order: **S14 — Release quality** (S13 has one
 - [x] Low / Medium / High / Ultra presets.
 - [~] **Gate:** all seven benchmark scenes in Graphics §17 are measured — `tools/benchmark_scenes.gd` built and run on the dev machine: 5 of 7 scenes hold 30 FPS at High, `mixed_scene` 29.8 FPS, `dense_forest` needs Low (40.8 FPS); the full main scene is 66.8–81.4 ms (12–15 FPS, CPU-bound) as already recorded in M06. 30 FPS on the **target hardware (GTX 950M class)** is not verified by the owner.
 
-## S14 — Release quality — open
-- [~] Menus, settings, tutorial, management panels, tooltips — menus, settings, panels and tooltips are built (M07); **no tutorial**.
-- [~] Balance passes with headless simulations and playtests — 24 headless suites (3,844 checks) including long runs; no human balance passes / playtests recorded (owner playtest items are open in `docs/PROGRESS.md`).
-- [~] Long-run, large-village and save-migration tests — long runs exist (S5 200 seasons, S12 120 seasons); no dedicated large-village test; the save migration hook exists but there are no migration entries yet.
-- [ ] Export builds and test them on a clean machine — no export presets or builds (`export/` holds GLB assets only).
-- [~] **Gate:** no known crash or save-corrupting bug — all suites green, main scene and menu headless clean; no release testing yet.
+## S14 — Release quality — mostly done (2026-12-30)
+- [x] Menus, settings, tutorial, management panels, tooltips — menus, settings, panels and tooltips were built in M07 (extended through S12); the guided tutorial is new: `TutorialManager` (four steps: jobs → end season → workshop order → challenges panel) + `TutorialOverlay` card + main wiring, saved as `"tutorial"` (schema v2).
+- [~] Balance passes with headless simulations and playtests — `tools/balance_sim.gd` runs 200-season headless passes (seeds 11/12/13, challenges on/off; results in `report/s14-release/README.md`); 25 headless suites (3,920 checks) including long runs; **no human balance passes / playtests recorded** (owner playtest items are open in `docs/PROGRESS.md`).
+- [x] Long-run, large-village and save-migration tests — S5 200-season gate (334 checks), S12 120-season run, `tests/test_s14_release.gd` large village (248 people / 64 households, 12 full seasons, invariants, avg 76–79 ms/season, identical reloaded copy) and SaveManager schema v2 with the `v1_to_v2` migration tested from real v1 and v2 files.
+- [~] Export builds and test them on a clean machine — `export_presets.cfg` (Windows Desktop → `export/windows/MedievalDominion.exe`, embed PCK, x86_64, tests/tools/report/docs excluded) and `tools/export_game.gd` (dry run + template check, verified) are in place; the Godot 4.8 export templates are not installed on this machine, so **no binary was built and no clean-machine test was run**.
+- [~] **Gate:** no known crash or save-corrupting bug — all 25 suites green (3,920 checks), main scene headless clean, v1→v2 migration tested; no release build testing yet.
 
 ## Notes from the audit
 
 - The stage order was followed except that the behaviour rule (Character Behaviour System) added S11 ahead of S10; S10 was then completed before S12.
-- S6's owner playtest gate is the only gate that was never formally recorded; the owner instructed work to continue through S7–S13.
-- Open owner decisions are listed in `docs/PROGRESS.md` (§11/§12 age curve and growth, target-hardware benchmark confirmation, S14 balance/playtests, 38 pending `ui_*` icons in `icons/WANTED.md`).
+- S6's owner playtest gate is the only gate that was never formally recorded; the owner instructed work to continue through S7–S14.
+- Open owner decisions are listed in `docs/PROGRESS.md` (§11/§12 age curve and growth, target-hardware benchmark confirmation, S14 export templates / balance tuning / human playtests, 38 pending `ui_*` icons in `icons/WANTED.md`).

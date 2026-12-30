@@ -40,6 +40,7 @@ var animals: AnimalManager
 var challenges: ChallengeManager
 var production: ProductionManager
 var behaviour: BehaviourManager
+var tutorial: TutorialManager
 var _workers: WorkerVisualManager
 var _decor: WorldDecor
 var _terrain: TerrainRegion
@@ -53,6 +54,8 @@ var _production_panel: ProductionPanel
 var _animal_panel: AnimalPanel
 var _pause_menu: PauseMenu
 var _game_over_panel: GameOverPanel
+var _tutorial_overlay: TutorialOverlay
+var _challenges_opened: bool = false
 var _spawned: int = 0
 var _plot_count: int = 0
 var _was_paused: bool = false
@@ -139,6 +142,7 @@ func _ready() -> void:
 	time_controller.set_speed_index(GameSettings.default_speed_index)
 	GameSettings.apply_display()
 	time_controller.season_changed.connect(_on_season_changed)
+	tutorial = TutorialManager.new()
 	_setup_hud()
 	if GameSession.load_on_start:
 		GameSession.reset()
@@ -262,6 +266,13 @@ func _setup_hud() -> void:
 	_game_over_panel.load_requested.connect(_on_game_over_load)
 	_game_over_panel.main_menu_requested.connect(_on_pause_main_menu)
 
+	# S14 tutorial card: first steps for a new game, hidden once finished or skipped.
+	_tutorial_overlay = TutorialOverlay.new()
+	_tutorial_overlay.name = "TutorialOverlay"
+	layer.add_child(_tutorial_overlay)
+	_tutorial_overlay.setup(tutorial)
+	_tutorial_overlay.skip_requested.connect(_on_tutorial_skip)
+
 	challenges.challenge_started.connect(_on_challenge_started)
 	challenges.challenge_resolved.connect(_on_challenge_resolved)
 	challenges.game_over.connect(_on_game_over)
@@ -294,6 +305,7 @@ func _toggle_challenges_panel() -> void:
 	var opening := not _challenges_panel.visible
 	_challenges_panel.visible = opening
 	if opening:
+		_challenges_opened = true
 		_panel.visible = false
 		_military_panel.visible = false
 		_production_panel.visible = false
@@ -378,6 +390,41 @@ func _ring_bell(signal_name: StringName) -> void:
 
 func _on_activity_reported(report: Dictionary) -> void:
 	_hud.show_message(str(report.get("message", "A worker is blocked.")), "alert", 6.0)
+
+
+func _on_tutorial_skip() -> void:
+	if tutorial == null:
+		return
+	tutorial.skip()
+	_tutorial_overlay.refresh()
+	_hud.show_message("Tutorial skipped.", "info", 4.0)
+
+
+func _update_tutorial() -> void:
+	## Feeds the first-steps checklist with the current world state (read-only).
+	if tutorial == null or _tutorial_overlay == null:
+		return
+	var idle_adults := 0
+	var working_adults := 0
+	for person in society.persons.values():
+		if not person.alive or person.departed or not person.is_adult():
+			continue
+		if person.job_id == &"":
+			idle_adults += 1
+		else:
+			working_adults += 1
+	var state := {
+		"idle_adults": idle_adults,
+		"working_adults": working_adults,
+		"seasons_ended": time_controller.season_index,
+		"production_runs": production.production_records.size(),
+		"challenges_opened": 1 if _challenges_opened else 0,
+	}
+	if tutorial.update(state):
+		_tutorial_overlay.refresh()
+		if tutorial.finished:
+			_hud.show_message("Tutorial complete — the village is yours.", "check", 6.0)
+	_tutorial_overlay.visible = tutorial.is_active()
 
 
 func _on_challenge_started(instance: ChallengeInstance) -> void:
@@ -467,6 +514,7 @@ func _process(delta: float) -> void:
 	# Day cycle follows the simulation clock, so pause and time scale are respected.
 	if _day_cycle != null:
 		_day_cycle.apply(time_controller.season_elapsed)
+	_update_tutorial()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -538,6 +586,7 @@ func _save() -> bool:
 		"behaviour": behaviour.to_dict(),
 		"combat": combat.to_dict(),
 		"training": training.to_dict(),
+		"tutorial": tutorial.to_dict(),
 	}
 	var err := SaveManager.save_game(state)
 	if err == OK:
@@ -577,6 +626,9 @@ func _load() -> bool:
 			training.from_dict(state["training"])
 		if state.has("combat"):
 			combat.from_dict(state["combat"])
+		if state.has("tutorial"):
+			tutorial.from_dict(state["tutorial"])
+		_tutorial_overlay.refresh()
 		_panel.refresh()
 		_military_panel.refresh()
 		_challenges_panel.refresh()

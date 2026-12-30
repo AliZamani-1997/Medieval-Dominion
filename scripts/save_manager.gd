@@ -3,11 +3,14 @@ extends RefCounted
 ## Save/load with schema versioning and a migration hook (M00, S2).
 ## Saves plain dictionaries to JSON under user://saves/.
 
-const SAVE_VERSION := 1
+## Save schema history:
+##   1 — initial schema (S2)
+##   2 — adds the guided tutorial section (S14); v1 saves load as tutorial finished.
+const SAVE_VERSION := 2
 const SAVE_DIR := "user://saves"
 const SAVE_PATH := "user://saves/savegame.json"
-## Migration steps: version N payload -> version N+1 payload. Empty until the first format change.
-const MIGRATIONS: Dictionary = {}
+## Migration steps: version N payload -> version N+1 payload (see `_migrate_step`).
+const MIGRATIONS: Dictionary = {1: "v1_to_v2"}
 
 
 static func has_save() -> bool:
@@ -35,11 +38,35 @@ static func migrate(payload: Dictionary) -> Dictionary:
 		return {}
 	var current := payload.duplicate(true)
 	while int(current.get("version", 0)) < SAVE_VERSION:
-		var step: Callable = MIGRATIONS.get(int(current.get("version", 0)), Callable())
-		if not step.is_valid():
+		var from_version := int(current.get("version", 0))
+		if not MIGRATIONS.has(from_version):
 			return {}
-		current = step.call(current)
+		current = _migrate_step(from_version, current)
+		if current.is_empty():
+			return {}
 	return current
+
+
+static func _migrate_step(version: int, payload: Dictionary) -> Dictionary:
+	match version:
+		1:
+			return _migrate_v1_to_v2(payload)
+	return {}
+
+
+static func _migrate_v1_to_v2(payload: Dictionary) -> Dictionary:
+	## v2 adds the guided tutorial state. Saves made before the tutorial existed count as
+	## finished so returning players are not shown the first-steps card; a broken state value
+	## is kept untouched for the state shape check in load_game.
+	var migrated := payload.duplicate(true)
+	migrated["version"] = 2
+	var state: Variant = migrated.get("state", {})
+	if typeof(state) == TYPE_DICTIONARY:
+		var state_dict: Dictionary = state
+		if not state_dict.has("tutorial"):
+			state_dict["tutorial"] = {"step_index": 0, "finished": true, "skipped": true}
+		migrated["state"] = state_dict
+	return migrated
 
 
 static func load_game() -> Dictionary:

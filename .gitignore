@@ -1,6 +1,5 @@
 # Godot 4 — engine cache and local editor state
 .godot/
-/export_presets.cfg
 *.log
 *.tmp
 

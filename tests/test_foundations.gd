@@ -260,8 +260,12 @@ func test_save_migration() -> void:
 	check(SaveManager.migrate({"state": {}}).is_empty(), "a save without a version is rejected")
 	check(SaveManager.migrate({"version": 1, "state": "broken"}).get("state", {}) == "broken",
 		"migration keeps the payload for the state shape check in load_game")
-	check(SaveManager.SAVE_VERSION == 1 and SaveManager.MIGRATIONS.is_empty(),
-		"schema is at version 1 with the migration hook ready")
+	check(SaveManager.SAVE_VERSION == 2 and SaveManager.MIGRATIONS.has(1),
+		"schema is at version 2 with the v1 -> v2 migration registered")
+	var migrated_v1 := SaveManager.migrate({"version": 1, "saved_at": "old", "state": {"season_index": 5}})
+	check(int(migrated_v1.get("version", 0)) == 2 and int(migrated_v1["state"].get("season_index", -1)) == 5
+		and migrated_v1["state"].has("tutorial") and bool(migrated_v1["state"]["tutorial"].get("finished", false)),
+		"a v1 save migrates to v2 with the tutorial marked finished and its state kept")
 
 
 # ------------------------------------------------------------------ 6. save -> load -> save identical

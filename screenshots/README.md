@@ -37,6 +37,7 @@ Visual QA captures (Godot GL Compatibility renderer, 1600x900).
 - `s13_terrain_region.png` — S13 world: main scene at view 64 — the village on its flat plateau, hills with region trees and rocks, the region road running east through the hills, the pond and the lake at the edge, warm dawn light from the day cycle.
 - `s12_challenge_dashboard.png` — S12 challenge dashboard after one short season: Food Shortage (Major, Stable, "Affects: Society, Market · simulation", advice, import/ration buttons) and Economic Pressure (Moderate, chain depth 1), with the Recent events list showing both started events.
 - `s4_buyer_order.png` — S4 buyer order: society panel and HUD after two seasons with one short household — toast "Neighbours first: 15 food bought from another family, 37 left for the trader", household rows with owner icons (coin, food, wood, stone, house/hearth with a coloured condition dot, job tools) and monochrome placeholders for the pending UI chrome icons.
+- `s14_tutorial.png` — S14 tutorial: main scene at start with the first-steps card bottom-left — "Put your founders to work · 1 / 4 · Skip", the step text ("Open the Village panel (C) and give every adult founder a job. Fit stars show who suits each job best.") and the hint "→ Village panel (C)".
 
 ## Regenerate
 
