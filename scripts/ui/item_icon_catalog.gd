@@ -16,10 +16,10 @@ const MANIFEST_PATH := "res://icons/manifest.json"
 
 ## Market and workshop goods (`Market.PRICES`, `EquipmentManager.MATERIAL_PRICES`).
 const GOOD_SLUGS: Dictionary = {
-	"coin": "coin", "wood": "logs", "stone": "stone", "clay": "clay",
-	"planks": "planks", "firewood": "firewood", "flour": "wheat_flour",
-	"bread": "wheat_bread", "bricks": "brick", "iron": "iron_ore",
-	"leather": "leather", "cloth": "wool_cloth",
+	"coin": "coin", "food": "food", "wood": "wood", "stone": "stone", "clay": "clay",
+	"planks": "planks", "firewood": "firewood", "flour": "flour",
+	"bread": "bread", "bricks": "bricks", "iron": "iron",
+	"leather": "leather", "cloth": "cloth",
 }
 
 ## Durable items (`resources/items/*.tres`) — all 12 covered by the icon set.
@@ -33,13 +33,15 @@ const ITEM_SLUGS: Dictionary = {
 
 ## Military equipment (`resources/equipment/*.tres`).
 const EQUIPMENT_SLUGS: Dictionary = {
-	&"weapon_sword": "sword", &"weapon_spear": "spear", &"weapon_bow": "bow",
-	&"shield_wooden": "round_shield", &"armor_gambeson": "gambeson",
-	&"armor_mail": "chainmail", &"helmet_iron": "nasal_helm",
+	&"weapon_club": "club", &"weapon_sword": "sword", &"weapon_spear": "spear",
+	&"weapon_bow": "bow", &"shield_wooden": "wooden_shield",
+	&"armor_gambeson": "gambeson", &"armor_mail": "chainmail",
+	&"helmet_iron": "nasal_helm", &"boots_leather": "leather_boots",
 }
 
 ## Combat weapon profiles (`resources/military/combat/weapons/*.tres`).
 const WEAPON_SLUGS: Dictionary = {
+	&"fists": "fists", &"work_tool": "work_tool",
 	&"dagger": "dagger", &"sword": "sword", &"axe": "war_axe", &"mace": "mace",
 	&"flail": "flail", &"spear": "spear", &"halberd": "halberd",
 	&"greatsword": "greatsword", &"javelin": "javelin", &"bow": "bow",
@@ -66,6 +68,27 @@ const CROP_SLUGS: Dictionary = {
 	&"tomato": "tomato",
 }
 
+## Animal species (`resources/animals/*.tres`) and encounter hostiles.
+const ANIMAL_SLUGS: Dictionary = {
+	&"cow": "animal_cow", &"sheep": "animal_sheep", &"chicken": "animal_chicken",
+	&"deer": "animal_deer", &"rabbit": "animal_rabbit", &"boar": "animal_boar",
+	&"wolf": "animal_wolf",
+}
+const HOSTILE_SLUGS: Dictionary = {
+	&"bandit": "bandit", &"bandit_archer": "bandit_archer",
+}
+
+## Guard training courses and guard building levels (UI badges).
+const COURSE_SLUGS: Dictionary = {
+	&"melee": "course_melee", &"archery": "course_archery", &"defence": "course_defence",
+	&"conditioning": "course_conditioning", &"discipline": "course_discipline",
+	&"leadership": "course_leadership", &"field_care": "course_field_care",
+}
+const GUARD_BUILDING_SLUGS: Dictionary = {
+	&"guard_watch_platform": "guard_watch_platform", &"guard_watchtower": "guard_watchtower",
+	&"guard_keep": "guard_keep",
+}
+
 ## Decorative background frame levels (rarity / value only; no simulation effect).
 const BACKGROUNDS: Dictionary = {
 	1: "level_1_green", 2: "level_2_blue", 3: "level_3_purple", 4: "level_4_red",
@@ -80,7 +103,22 @@ const RARITY_LEVEL: Dictionary = {
 	&"helmet_iron": 3, &"boots_leather": 2, &"shield_wooden": 2,
 	&"greatsword": 4, &"crossbow": 4, &"plate": 4, &"full_plate": 4,
 	&"gold_ore": 4, &"copper_ore": 2, &"silver_ore": 3,
+	&"club": 1, &"leather_boots": 2, &"wooden_shield": 2,
+	&"fists": 1, &"work_tool": 1,
+	&"cow": 1, &"sheep": 1, &"chicken": 1, &"deer": 1, &"rabbit": 1,
+	&"boar": 2, &"wolf": 3, &"bandit": 2, &"bandit_archer": 3,
+	&"course_melee": 2, &"course_archery": 2, &"course_defence": 2,
+	&"course_conditioning": 2, &"course_discipline": 2,
+	&"course_leadership": 3, &"course_field_care": 2,
+	&"guard_watch_platform": 1, &"guard_watchtower": 2, &"guard_keep": 3,
 }
+
+## Every namespace table (used by slug_for and mapped_ids).
+const TABLES: Array[Dictionary] = [
+	GOOD_SLUGS, ITEM_SLUGS, EQUIPMENT_SLUGS, WEAPON_SLUGS, SHIELD_SLUGS,
+	ARMOR_SLUGS, CROP_SLUGS, ANIMAL_SLUGS, HOSTILE_SLUGS, COURSE_SLUGS,
+	GUARD_BUILDING_SLUGS,
+]
 
 static var _cache: Dictionary = {}
 
@@ -88,7 +126,8 @@ static var _cache: Dictionary = {}
 static func slug_for(item_id: StringName, kind: String = "") -> String:
 	## Resolves an id to its `icons/items/<slug>.svg` name. `kind` disambiguates ids used
 	## in more than one namespace (e.g. "good:leather" vs "armor:leather"):
-	## "", "good", "item", "equipment", "weapon", "shield", "armor", "crop".
+	## "", "good", "item", "equipment", "weapon", "shield", "armor", "crop",
+	## "animal", "hostile", "course", "guard_building".
 	var key := StringName(str(item_id))
 	match kind:
 		"good":
@@ -105,8 +144,15 @@ static func slug_for(item_id: StringName, kind: String = "") -> String:
 			return str(ARMOR_SLUGS.get(key, ""))
 		"crop":
 			return str(CROP_SLUGS.get(key, ""))
-	for table in [GOOD_SLUGS, ITEM_SLUGS, EQUIPMENT_SLUGS, WEAPON_SLUGS,
-			SHIELD_SLUGS, ARMOR_SLUGS, CROP_SLUGS]:
+		"animal":
+			return str(ANIMAL_SLUGS.get(key, ""))
+		"hostile":
+			return str(HOSTILE_SLUGS.get(key, ""))
+		"course":
+			return str(COURSE_SLUGS.get(key, ""))
+		"guard_building":
+			return str(GUARD_BUILDING_SLUGS.get(key, ""))
+	for table in TABLES:
 		if table.has(key) or table.has(str(key)):
 			return str(table.get(key, table.get(str(key), "")))
 	return ""
@@ -160,8 +206,7 @@ static func background_for(item_id: StringName, kind: String = "") -> Texture2D:
 static func mapped_ids() -> Array[String]:
 	## All live gameplay ids that already have an item icon.
 	var result: Array[String] = []
-	for table in [GOOD_SLUGS, ITEM_SLUGS, EQUIPMENT_SLUGS, WEAPON_SLUGS,
-			SHIELD_SLUGS, ARMOR_SLUGS, CROP_SLUGS]:
+	for table in TABLES:
 		for key in table:
 			result.append(str(key))
 	result.sort()

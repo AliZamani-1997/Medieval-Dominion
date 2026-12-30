@@ -1384,5 +1384,222 @@
   "id": "",
   "slug": "coin",
   "file": "items/coin.svg"
+ },
+ {
+  "name": "Food",
+  "category": "Basic food",
+  "id": "food",
+  "slug": "food",
+  "file": "items/food.svg"
+ },
+ {
+  "name": "Wooden Club",
+  "category": "Weapon",
+  "id": "weapon_club",
+  "slug": "club",
+  "file": "items/club.svg"
+ },
+ {
+  "name": "Leather Boots",
+  "category": "Clothing",
+  "id": "boots_leather",
+  "slug": "leather_boots",
+  "file": "items/leather_boots.svg"
+ },
+ {
+  "name": "Fists",
+  "category": "Weapon",
+  "id": "fists",
+  "slug": "fists",
+  "file": "items/fists.svg"
+ },
+ {
+  "name": "Work tool",
+  "category": "Work tool",
+  "id": "work_tool",
+  "slug": "work_tool",
+  "file": "items/work_tool.svg"
+ },
+ {
+  "name": "Wood",
+  "category": "Forest",
+  "id": "wood",
+  "slug": "wood",
+  "file": "items/wood.svg"
+ },
+ {
+  "name": "Iron",
+  "category": "Mineral",
+  "id": "iron",
+  "slug": "iron",
+  "file": "items/iron.svg"
+ },
+ {
+  "name": "Cloth",
+  "category": "Processed",
+  "id": "cloth",
+  "slug": "cloth",
+  "file": "items/cloth.svg"
+ },
+ {
+  "name": "Flour",
+  "category": "Processed",
+  "id": "flour",
+  "slug": "flour",
+  "file": "items/flour.svg"
+ },
+ {
+  "name": "Bread",
+  "category": "Basic food",
+  "id": "bread",
+  "slug": "bread",
+  "file": "items/bread.svg"
+ },
+ {
+  "name": "Bricks",
+  "category": "Processed",
+  "id": "bricks",
+  "slug": "bricks",
+  "file": "items/bricks.svg"
+ },
+ {
+  "name": "Wooden Shield",
+  "category": "Shield",
+  "id": "shield_wooden",
+  "slug": "wooden_shield",
+  "file": "items/wooden_shield.svg"
+ },
+ {
+  "name": "Cow",
+  "category": "Animal",
+  "id": "cow",
+  "slug": "animal_cow",
+  "file": "items/animal_cow.svg"
+ },
+ {
+  "name": "Sheep",
+  "category": "Animal",
+  "id": "sheep",
+  "slug": "animal_sheep",
+  "file": "items/animal_sheep.svg"
+ },
+ {
+  "name": "Chicken",
+  "category": "Animal",
+  "id": "chicken",
+  "slug": "animal_chicken",
+  "file": "items/animal_chicken.svg"
+ },
+ {
+  "name": "Deer",
+  "category": "Animal",
+  "id": "deer",
+  "slug": "animal_deer",
+  "file": "items/animal_deer.svg"
+ },
+ {
+  "name": "Rabbit",
+  "category": "Animal",
+  "id": "rabbit",
+  "slug": "animal_rabbit",
+  "file": "items/animal_rabbit.svg"
+ },
+ {
+  "name": "Wild Boar",
+  "category": "Animal",
+  "id": "boar",
+  "slug": "animal_boar",
+  "file": "items/animal_boar.svg"
+ },
+ {
+  "name": "Wolf",
+  "category": "Animal",
+  "id": "wolf",
+  "slug": "animal_wolf",
+  "file": "items/animal_wolf.svg"
+ },
+ {
+  "name": "Bandit",
+  "category": "Enemy",
+  "id": "bandit",
+  "slug": "bandit",
+  "file": "items/bandit.svg"
+ },
+ {
+  "name": "Bandit archer",
+  "category": "Enemy",
+  "id": "bandit_archer",
+  "slug": "bandit_archer",
+  "file": "items/bandit_archer.svg"
+ },
+ {
+  "name": "Melee",
+  "category": "Course",
+  "id": "course_melee",
+  "slug": "course_melee",
+  "file": "items/course_melee.svg"
+ },
+ {
+  "name": "Archery",
+  "category": "Course",
+  "id": "course_archery",
+  "slug": "course_archery",
+  "file": "items/course_archery.svg"
+ },
+ {
+  "name": "Defence",
+  "category": "Course",
+  "id": "course_defence",
+  "slug": "course_defence",
+  "file": "items/course_defence.svg"
+ },
+ {
+  "name": "Conditioning",
+  "category": "Course",
+  "id": "course_conditioning",
+  "slug": "course_conditioning",
+  "file": "items/course_conditioning.svg"
+ },
+ {
+  "name": "Discipline",
+  "category": "Course",
+  "id": "course_discipline",
+  "slug": "course_discipline",
+  "file": "items/course_discipline.svg"
+ },
+ {
+  "name": "Leadership",
+  "category": "Course",
+  "id": "course_leadership",
+  "slug": "course_leadership",
+  "file": "items/course_leadership.svg"
+ },
+ {
+  "name": "Field care",
+  "category": "Course",
+  "id": "course_field_care",
+  "slug": "course_field_care",
+  "file": "items/course_field_care.svg"
+ },
+ {
+  "name": "Watch platform",
+  "category": "Guard building",
+  "id": "guard_watch_platform",
+  "slug": "guard_watch_platform",
+  "file": "items/guard_watch_platform.svg"
+ },
+ {
+  "name": "Watchtower",
+  "category": "Guard building",
+  "id": "guard_watchtower",
+  "slug": "guard_watchtower",
+  "file": "items/guard_watchtower.svg"
+ },
+ {
+  "name": "Keep",
+  "category": "Guard building",
+  "id": "guard_keep",
+  "slug": "guard_keep",
+  "file": "items/guard_keep.svg"
  }
 ]
