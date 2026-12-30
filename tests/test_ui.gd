@@ -131,6 +131,7 @@ func test_icons_and_theme() -> void:
 		if texture == null or texture.get_width() < 16 or texture.get_height() < 16:
 			missing.append(icon_name)
 	check(missing.is_empty(), "every catalog icon loads as a texture%s" % ("" if missing.is_empty() else ": " + str(missing)))
+	# Monochrome placeholder folder: exactly the catalogued names (fallback for pending owner icons).
 	var files := DirAccess.get_files_at(UiIcons.ICON_DIR)
 	var on_disk := 0
 	var uncatalogued: Array[String] = []
@@ -141,16 +142,66 @@ func test_icons_and_theme() -> void:
 		var icon_name := file_name.trim_suffix(".svg")
 		if not UiIcons.CATALOG.has(icon_name):
 			uncatalogued.append(icon_name)
-	check(on_disk == UiIcons.CATALOG.size(), "icon folder holds exactly the catalogued SVGs (%d)" % on_disk)
-	check(uncatalogued.is_empty(), "no uncatalogued icon files exist%s" % ("" if uncatalogued.is_empty() else ": " + str(uncatalogued)))
+	check(on_disk == UiIcons.CATALOG.size(), "placeholder folder holds exactly the catalogued SVGs (%d)" % on_disk)
+	check(uncatalogued.is_empty(), "no uncatalogued placeholder files exist%s" % ("" if uncatalogued.is_empty() else ": " + str(uncatalogued)))
+	# Every UI icon name maps to a slug in the owner icon folder (icons/items/).
+	var unmapped: Array[String] = []
+	for icon_name in UiIcons.CATALOG:
+		if UiIcons.owner_slug(icon_name) == "":
+			unmapped.append(icon_name)
+	check(unmapped.is_empty(), "every catalog icon maps to an icons/items slug%s" % ("" if unmapped.is_empty() else ": " + str(unmapped)))
+	check(UiIcons.owner_slug("copper") == "copper_ingot", "copper resource maps to the copper_ingot icon")
+	# Icons with an existing owner SVG are served from icons/items/ (full colour, untinted).
+	var owner_names: Array[String] = ["coin", "food", "wood", "stone", "iron", "copper", "leather", "cloth",
+		"job_farmer", "job_woodcutter", "job_quarryman", "job_builder", "job_guard",
+		"soldier", "militia", "role_infantry", "role_archer", "role_scout", "role_quartermaster",
+		"role_leader", "sword", "shield", "armor", "bolt", "flame", "workshop", "pack", "house"]
+	var owner_ok := true
+	for icon_name in owner_names:
+		var tex := UiIcons.texture(icon_name)
+		if not UiIcons.uses_owner_icon(icon_name) or tex == null or not tex.resource_path.begins_with(UiIcons.OWNER_DIR):
+			owner_ok = false
+			print("  not served from icons/items: ", icon_name)
+	check(owner_ok, "goods, jobs, roles, gear and house icons come from icons/items/ (%d names)" % owner_names.size())
+	# Pending UI icons fall back to the monochrome placeholders and are listed in icons/WANTED.md.
+	var pending := UiIcons.pending_owner_icons()
+	var pending_ok := true
+	var wanted_missing: Array[String] = []
+	var wanted_text := FileAccess.get_file_as_string("res://icons/WANTED.md")
+	for icon_name in pending:
+		var tex := UiIcons.texture(icon_name)
+		if tex == null or not tex.resource_path.begins_with(UiIcons.ICON_DIR):
+			pending_ok = false
+		var slug := UiIcons.owner_slug(icon_name)
+		if slug == "" or wanted_text.find(slug) < 0:
+			wanted_missing.append(icon_name)
+	check(pending_ok, "pending UI icons use the placeholder folder (%d pending)" % pending.size())
+	check(wanted_missing.is_empty(), "every pending UI icon is listed in icons/WANTED.md%s" % ("" if wanted_missing.is_empty() else ": " + str(wanted_missing)))
+	check(pending.has("close") and pending.has("pause") and pending.has("season_winter") and pending.has("church"),
+		"UI chrome without an item equivalent is pending (close, pause, season, church)")
+	check(not pending.has("coin") and not pending.has("sword") and not pending.has("soldier"),
+		"icons with an item equivalent are not pending")
 	check(UiIcons.job_icon(&"farmer") == "job_farmer" and UiIcons.job_icon(&"unknown") == "job_idle", "job id maps to its icon with an idle fallback")
 	check(UiIcons.season_icon("WINTER") == "season_winter" and UiIcons.role_icon(&"role_sentinel") == "shield", "season and role ids map to icons")
 	check(UiIcons.readiness_icon(&"READY") == "check" and UiIcons.readiness_icon(&"RESTING") == "moon", "readiness states map to icons")
 	check(UiIcons.activity_icon(&"SLEEPING") == "moon" and UiIcons.resource_icon("iron") == "iron", "activity and resource ids map to icons")
-	var rect := UiIcons.icon_rect("coin", Color("#f0c868"), 18.0)
-	check(rect.texture == UiIcons.texture("coin") and rect.modulate == Color("#f0c868") and rect.custom_minimum_size == Vector2(18, 18), "icon_rect builds a tinted texture rect")
+	check(UiIcons.resource_icon("copper") == "copper" and UiIcons.uses_owner_icon("copper"), "copper resource icon is the owner copper ingot")
+	# Full-colour owner icons are never tinted; monochrome placeholders take the tint.
+	var coin_rect := UiIcons.icon_rect("coin", Color("#f0c868"), 18.0)
+	check(coin_rect.texture == UiIcons.texture("coin") and coin_rect.modulate == Color.WHITE
+		and coin_rect.custom_minimum_size == Vector2(18, 18), "icon_rect keeps a full-colour icon untinted")
+	var close_rect := UiIcons.icon_rect("close", Color("#f0c868"), 18.0)
+	check(close_rect.texture == UiIcons.texture("close") and close_rect.modulate == Color("#f0c868"),
+		"icon_rect tints a placeholder icon with the given colour")
 	var button := UiIcons.icon_button("close", "Close panel")
-	check(button.icon == UiIcons.texture("close") and button.tooltip_text == "Close panel" and button.text == "", "icon_button builds an icon-only button with a tooltip")
+	check(button.icon == UiIcons.texture("close") and button.tooltip_text == "Close panel" and button.text == "",
+		"icon_button builds an icon-only button with a tooltip")
+	check(button.get_theme_color("icon_normal_color") == UiTheme.COLOR_TEXT, "placeholder icon button keeps the tinted icon states")
+	var sword_button := UiIcons.icon_button("sword", "To arms")
+	check(sword_button.icon == UiIcons.texture("sword")
+		and sword_button.get_theme_color("icon_normal_color") == Color.WHITE
+		and sword_button.get_theme_color("icon_pressed_color") == Color.WHITE,
+		"owner icon button keeps its full colours in every state")
 	var small := UiIcons.small_icon_button("target", "Drill", &"SmallButton", UiTheme.COLOR_TEXT, 16.0)
 	check(small.icon == UiIcons.texture("target") and small.tooltip_text == "Drill" and small.theme_type_variation == &"SmallButton", "small_icon_button builds a compact icon button")
 	var chip := UiIcons.chip("coin", "12.50", UiTheme.COLOR_ACCENT, "Treasury")
@@ -158,6 +209,16 @@ func test_icons_and_theme() -> void:
 	var value_label := chip.find_child("Value", true, false) as Label
 	check(value_label != null and value_label.text == "13.00" and chip.tooltip_text == "Treasury", "chip shows an icon + value and updates its text")
 	check(count_icon_rects(chip) == 1, "chip contains one icon")
+	var coin_chip_icon := chip.find_child("Icon_coin", true, false) as TextureRect
+	check(coin_chip_icon != null and coin_chip_icon.modulate == Color.WHITE, "chip shows a full-colour coin icon untinted")
+	var pending_chip := UiIcons.chip("people", "8 / 20", UiTheme.COLOR_INFO, "Population")
+	var people_chip_icon := pending_chip.find_child("Icon_people", true, false) as TextureRect
+	check(people_chip_icon != null and people_chip_icon.modulate == UiTheme.COLOR_INFO, "chip tints a placeholder icon")
+	var wheat_tex := ItemIconCatalog.texture_for(&"wheat", "crop")
+	check(wheat_tex != null, "owner item texture loads for chip_texture")
+	var item_chip := UiIcons.chip_texture(wheat_tex, "30", "Wheat stock")
+	check(count_icon_rects(item_chip) == 1 and (item_chip.find_child("Value", true, false) as Label).text == "30",
+		"chip_texture builds a chip around an owner item texture")
 	var theme := UiTheme.build()
 	check(theme.has_stylebox("panel", "PanelContainer") and theme.has_stylebox("normal", "Button"), "theme defines panel and button styles")
 	check(theme.get_type_variation_base(&"CardPanel") == &"PanelContainer" and theme.get_type_variation_base(&"HudBar") == &"PanelContainer", "theme registers panel type variations")
@@ -400,7 +461,7 @@ func test_hud_panels_and_pause_menu() -> void:
 	var treasury_before := society.treasury.balance("treasury")
 	var buy_buttons: Array = []
 	collect_buttons_with_text(military_panel, "+5", buy_buttons)
-	check(buy_buttons.size() == 4, "four buy-material buttons exist (wood, iron, leather, cloth)")
+	check(buy_buttons.size() == 5, "five buy-material buttons exist (wood, iron, copper, leather, cloth)")
 	(buy_buttons[0] as Button).pressed.emit()
 	check(absf(float(military.equipment.store["wood"]) - (store_before + 5.0)) < 0.001, "buy button purchases five wood")
 	check(society.treasury.balance("treasury") == treasury_before - 1000, "buy button pays 10 coins through the treasury")

@@ -24,7 +24,7 @@ const GOVERNMENT_ARMORY := "government_armory"
 const RECOVERY_REGISTRY_LOCATION := "recovery_registry"
 
 ## Government material prices in hundredths of a coin (bought from the external trader).
-const MATERIAL_PRICES: Dictionary = {"wood": 200, "stone": 300, "iron": 500, "leather": 250, "cloth": 300}
+const MATERIAL_PRICES: Dictionary = {"wood": 200, "stone": 300, "iron": 500, "copper": 500, "leather": 250, "cloth": 300}
 ## Workshop speed bonus per assigned worker.
 const WORKER_SPEED_BONUS := 0.15
 ## Quality of equipment bought directly from the market.
@@ -139,7 +139,7 @@ func _reset_runtime() -> void:
 	repairs.clear()
 	recovery.clear()
 	salvage_history.clear()
-	store = {"wood": 0.0, "stone": 0.0, "iron": 0.0, "leather": 0.0, "cloth": 0.0}
+	store = {"wood": 0.0, "stone": 0.0, "iron": 0.0, "copper": 0.0, "leather": 0.0, "cloth": 0.0}
 	workshops.clear()
 	_register_default_workshops()
 	next_instance_id = 1

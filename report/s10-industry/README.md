@@ -1,7 +1,7 @@
 # S10 — Equipment and industry (industry chains)
 
 **Date:** 2026-12-30
-**Status:** Completed — iron/copper smelting, leather, cloth and linen, forged tools, armoury delivery; equipment core was already delivered by M04
+**Status:** Completed — iron/copper smelting, leather, cloth and linen, forged tools, armoury delivery; equipment core was already delivered by M04; follow-up: copper is consumed by equipment (kettle hat)
 **Roadmap:** `docs/roadmap/New_Roadmap.md` S10 (Resource Economy stage 4: iron and copper production, tools, leather and textiles)
 **Reported as:** `Stage: S10 — industry chains (iron/copper, leather, textiles, tools)`
 
@@ -44,7 +44,7 @@ Continue with the next open stage. S11 (behaviour §5–§6) and the icon set we
 
 ## Verification
 
-- **All 20 suites pass** (`tests/run_all.gd`): **3203 checks, 0 failures** — the previous 19 suites (2906 checks) stay green; `test_production` 128 (was 123); `test_s10_industry` 277.
+- At the time of this stage: **all 20 suites passed** (`tests/run_all.gd`), **3203 checks, 0 failures** — the previous 19 suites (2906 checks) stayed green; `test_production` 128 (was 123); `test_s10_industry` 277. After the copper follow-up and the icon-source change the same suite runs 303 checks (all 21 suites, 3308 checks, 0 failures).
 - Main scene and main menu run headless without script errors; the screenshot was captured with the real renderer and inspected.
 - `test_s10_industry.gd` covers:
   - Data: all 9 recipes load with the documented workshop, inputs, outputs and duration; 9 workshop types; the six raw industry goods are buyable raw inputs while iron, copper and processed goods are refused by `buy_input`; every price and yearly limit matches; `trader_bought` has one counter per limit; iron/leather/cloth prices equal the armoury material prices; value added for the five material recipes; tool recipes profit over the smelting cost; icons exist for every new good and tool.
@@ -55,16 +55,29 @@ Continue with the next open stage. S11 (behaviour §5–§6) and the icon set we
   - Save/load: smelter and tannery running mid-order survive JSON; 14 s completes neither; +1 s completes the smelter (2 iron) only; +5 s completes the tannery (2 leather); 100 s more produces nothing; invariants hold; an old save without the four new workshop keys loads them free and can start an iron order.
   - Panel: 14 rows; iron row has Buy/Start/Sell/Deliver; Buy shows 5.00 and buys 2 ore + 1 coal; Start runs the order; status 50 % → idle; copper row shows `busy` during the iron run and `idle` after; Sell 2 / Deliver 2; Deliver moves 2 iron to the armoury store and disables; planks row has no visible Deliver; tool row Buy shows 2.00 (wood only), Start stays disabled without iron, enables once iron is in the store, and Sell restocks the market shelf.
 
+## Follow-up (same day) — copper is used for equipment: the kettle hat
+
+The owner decided copper is not only a trade good but is consumed by equipment. Added without touching existing equipment:
+
+- **New equipment definition** `helmet_kettle` (`resources/equipment/helmet_kettle.tres`): "Kettle Hat", category `head_armor`, slot `HEAD`, tag `helmet`, protection 9, mobility −0.01, value 7.50, durability 95, wear 2.2/season, repaired with 1 iron per step, repair profile `repair_helmet_kettle`, salvage profile `salvage_helmet_kettle`.
+- **New recipe** `recipe_helmet_kettle` (`resources/equipment/recipes/recipe_helmet_kettle.tres`): 1 iron + 1 copper → 1 kettle hat, metalworking, 35 s, same quality profile as the other equipment recipes.
+- **New salvage recipe** `salvage_helmet_kettle`: returns 1 iron at full condition (the copper brim is not recovered).
+- **New combat armour profile** `kettle_hat` (`resources/military/combat/armor/armor_kettle_hat.tres`): slot `HEAD`, protection 0.09, speed penalty 0.01, `definition_ids` = [`helmet_kettle`]; the combat catalog now has 8 armour profiles (6 body + helmet + kettle hat).
+- **Copper as armoury material**: `EquipmentManager.MATERIAL_PRICES["copper"] = 500` (5.00, equal to the market price) and `copper` added to the armoury store (starting 6 in `MilitaryManager.STARTING_STORE`), so the civilian smelter's copper can be delivered to the armoury with the existing `supply_military("copper", …)` bridge (the Smelt Copper row now shows a Deliver button) or bought with the armoury's +5 button (`MilitaryPanel.MATERIALS` gained `copper`).
+- **Shelf and icons**: `Market.ITEM_STOCK_DEFAULT["helmet_kettle"] = 4`; `ItemIconCatalog.EQUIPMENT_SLUGS[&"helmet_kettle"] = "kettle_hat"` (the owner's `kettle_hat.svg` icon) and rarity level 3.
+- **Tests**: `tests/test_s10_industry.gd` gained `test_copper_equipment` (26 checks → 303 total): definition/recipe/salvage/shelf/icon data, copper delivered from the civilian smelter to the armoury, the job consumes 1 iron + 1 copper once and completes exactly one kettle hat after 35 s (never twice), `CombatManager.gear_for` counts the carried kettle hat as a helmet with 0.09 protection and 0.01 speed penalty, salvage returns 1 iron and no copper once. `tests/test_military.gd` counts updated to 10 definitions / 10 recipes / 10 salvage recipes (421 checks) and `tests/test_s11_combat_training.gd` to 8 armour profiles (317 checks).
+
 ## Not verified
 
 - Balance of the new prices, trader limits, durations and tool margins is starting data; no human playtest.
 - No new visual buildings for the smelter, tannery, weaver or blacksmith in the village scene — the workshops are panel-level production like S8.
-- Copper has no consumer recipe yet (trade good only); glass, lime, sand, leather/wool from live animals and the remaining Resource stage 4 items are not built.
+- Glass, lime, sand, leather/wool from live animals and the remaining Resource stage 4 items are not built; copper is consumed only by the kettle hat recipe.
 
 ## Changed files
 
 - New: `resources/production/recipes/recipe_{iron,copper,leather,cloth,linen,tool_axe,tool_pickaxe,tool_hoe,tool_hammer}.tres`, `tests/test_s10_industry.gd`, `tests/test_s10_industry.gd.uid`, `report/s10-industry/README.md`, `screenshots/s10_industry.png`.
 - Modified: `scripts/economy/market.gd`, `scripts/production/production_manager.gd`, `scripts/ui/production_panel.gd`, `scripts/ui/item_icon_catalog.gd`, `scripts/main.gd`, `tools/capture_screenshot.gd`, `tests/run_all.gd`, `tests/test_production.gd`, `tests/README.md`, `scripts/production/README.md`, `scripts/economy/README.md`, `scripts/ui/README.md`, `scripts/README.md`, `resources/production/README.md`, `resources/production/recipes/README.md`, `tools/README.md`, `screenshots/README.md`, `report/README.md`, `docs/PROGRESS.md` (owner-approved progress file), project memory.
+- Follow-up new: `resources/equipment/helmet_kettle.tres`, `resources/equipment/recipes/recipe_helmet_kettle.tres`, `resources/equipment/salvage/salvage_helmet_kettle.tres`, `resources/military/combat/armor/armor_kettle_hat.tres`. Follow-up modified: `scripts/military/equipment/equipment_manager.gd`, `scripts/military/military_manager.gd`, `scripts/economy/market.gd`, `scripts/ui/item_icon_catalog.gd`, `scripts/ui/military_panel.gd`, `scripts/ui/ui_icons.gd`, `tests/test_s10_industry.gd`, `tests/test_military.gd`, `tests/test_s11_combat_training.gd`, `resources/equipment/README.md`, `resources/equipment/recipes/README.md`, `resources/equipment/salvage/README.md`, `resources/military/README.md`, `scripts/military/equipment/README.md`, `scripts/military/README.md`.
 
 ## Decisions taken (recorded in docs/PROGRESS.md)
 
@@ -77,4 +90,4 @@ Continue with the next open stage. S11 (behaviour §5–§6) and the icon set we
 
 - Adopt §11/§12 of the Character Behaviour System (age curve, born/earned split, growth table) now or later?
 - Next stage: S12 full challenge system (Challenge System phases 3–7, §16 checklist), S5 200-season gate + S4 buyer order, S13 terrain/benchmark scenes, S14 tutorial/export, or remaining behaviour-rule items (character card UI, friendships/heirlooms/festivals).
-- Whether copper should feed an equipment or tool recipe (e.g. copper pots, buckles) or stay a trade good.
+- Copper now feeds the kettle hat equipment recipe (owner decision); whether more copper recipes (buckles, pots, bronze fittings) should follow.

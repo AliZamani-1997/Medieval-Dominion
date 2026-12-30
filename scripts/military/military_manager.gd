@@ -57,7 +57,7 @@ const NEAR_SIMULATION := &"NEAR"
 const DISTANT_SIMULATION := &"DISTANT"
 ## Starting government workshop stock (material units).
 const STARTING_STORE: Dictionary = {
-	"wood": 30.0, "stone": 15.0, "iron": 12.0, "leather": 8.0, "cloth": 6.0,
+	"wood": 30.0, "stone": 15.0, "iron": 12.0, "copper": 6.0, "leather": 8.0, "cloth": 6.0,
 }
 
 var society: PopulationManager = null

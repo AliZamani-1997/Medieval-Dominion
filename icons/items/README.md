@@ -1,6 +1,6 @@
 # icons/items
 
-Full-colour 256×256 SVG item icons (229 files), catalogued in `../manifest.json`.
+Full-colour 256×256 SVG icons (229 item files), catalogued in `../manifest.json`.
 
 ## Contents
 
@@ -11,4 +11,4 @@ Full-colour 256×256 SVG item icons (229 files), catalogued in `../manifest.json
 
 - `viewBox="0 0 256 256" width="256" height="256"`, layered gradients, no baked text.
 - Filenames are `snake_case`; `manifest.json` ties each icon to an optional uppercase gameplay `id` and its `slug`.
-- All currently implemented Godot items, goods, equipment, animals, enemies, courses and guard buildings have icons; any future request belongs in `../WANTED.md`.
+- All currently implemented Godot items, goods, equipment, animals, enemies, courses and guard buildings have icons. UI chrome icons (`ui_*.svg`, category `UI`) are requested in `../WANTED.md`; any future request belongs there too.

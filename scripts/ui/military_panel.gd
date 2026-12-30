@@ -6,7 +6,7 @@ extends PanelContainer
 signal close_requested
 
 const RANK_NAMES: Array[String] = ["Private", "Corporal", "Sergeant"]
-const MATERIALS: Array[String] = ["wood", "iron", "leather", "cloth"]
+const MATERIALS: Array[String] = ["wood", "iron", "copper", "leather", "cloth"]
 const SOLDIER_SCROLL_HEIGHT := 98.0
 const CANDIDATE_SCROLL_HEIGHT := 176.0
 
@@ -132,7 +132,7 @@ func setup(p_military: MilitaryManager, p_society: PopulationManager,
 	action_row.add_child(_recipe_picker)
 	var produce := Button.new()
 	produce.theme_type_variation = &"SmallButton"
-	produce.icon = UiIcons.texture("workshop")
+	UiIcons.set_button_icon(produce, "workshop")
 	produce.expand_icon = true
 	produce.custom_minimum_size = Vector2(86.0, 30.0)
 	produce.text = "Produce"
@@ -142,7 +142,7 @@ func setup(p_military: MilitaryManager, p_society: PopulationManager,
 	for good in MATERIALS:
 		var buy := Button.new()
 		buy.theme_type_variation = &"SmallButton"
-		buy.icon = UiIcons.texture(UiIcons.resource_icon(good))
+		UiIcons.set_button_icon(buy, UiIcons.resource_icon(good), UiIcons.resource_color(good))
 		buy.expand_icon = true
 		buy.custom_minimum_size = Vector2(52.0, 30.0)
 		buy.text = "+5"
@@ -367,13 +367,13 @@ func refresh() -> void:
 			role_name = military.roles[profile.assigned_role_id].display_name
 		var role_icon := row.find_child("RoleIcon", true, false) as TextureRect
 		if role_icon != null:
-			role_icon.texture = UiIcons.texture(UiIcons.role_icon(profile.assigned_role_id))
-			role_icon.modulate = UiTheme.COLOR_TEXT if profile.assigned_role_id != &"" else UiTheme.COLOR_MUTED
+			UiIcons.apply_color(role_icon, UiIcons.role_icon(profile.assigned_role_id),
+				UiTheme.COLOR_TEXT if profile.assigned_role_id != &"" else UiTheme.COLOR_MUTED)
 			role_icon.tooltip_text = "Role: %s" % role_name
 		var readiness_icon := row.find_child("ReadinessIcon", true, false) as TextureRect
 		if readiness_icon != null:
-			readiness_icon.texture = UiIcons.texture(UiIcons.readiness_icon(profile.readiness_state))
-			readiness_icon.modulate = UiTheme.readiness_color(profile.readiness_state)
+			UiIcons.apply_color(readiness_icon, UiIcons.readiness_icon(profile.readiness_state),
+				UiTheme.readiness_color(profile.readiness_state))
 			readiness_icon.tooltip_text = "Readiness: %s" % str(profile.readiness_state)
 		var summary := military.soldier_summary(profile.person_id)
 		_set_stat(row, "Morale", "%.0f" % profile.morale(), UiTheme.mood_color(profile.morale()))
@@ -391,14 +391,14 @@ func refresh() -> void:
 			continue
 		var job_icon := row.find_child("JobIcon", true, false) as TextureRect
 		if job_icon != null:
-			job_icon.texture = UiIcons.texture(UiIcons.job_icon(person.job_id))
+			UiIcons.apply_color(job_icon, UiIcons.job_icon(person.job_id), UiTheme.COLOR_ACCENT)
 		var name_label := row.find_child("NameLabel", true, false) as Label
 		if name_label != null:
 			name_label.text = "%s (%d)" % [person.name, person.age]
 	_message_label.text = _message
 	var is_problem := _message.find("refused") >= 0 or _message.find("Cannot") >= 0
-	_message_icon.texture = UiIcons.texture("alert" if is_problem else "info")
-	_message_icon.modulate = UiTheme.COLOR_WARN if is_problem else UiTheme.COLOR_MUTED
+	UiIcons.apply_color(_message_icon, "alert" if is_problem else "info",
+		UiTheme.COLOR_WARN if is_problem else UiTheme.COLOR_MUTED)
 	_updating = false
 
 

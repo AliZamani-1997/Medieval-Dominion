@@ -116,7 +116,7 @@ func test_catalog_and_rules() -> void:
 	var policy: CombatPolicy = combat.policy
 	check(combat.weapons.size() == 13, "13 weapon profiles load from resources")
 	check(combat.shields.size() == 5, "5 shield profiles load")
-	check(combat.armors.size() == 7, "7 armour profiles (6 body + helmet) load")
+	check(combat.armors.size() == 8, "8 armour profiles (6 body + helmet + kettle hat) load")
 	check(training.courses.size() == 7, "7 training courses load")
 	check(training.buildings.size() == 3, "3 guard building levels load")
 	check(combat.weapon_by_definition.get(&"weapon_sword") == &"sword"

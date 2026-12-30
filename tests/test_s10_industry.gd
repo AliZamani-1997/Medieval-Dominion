@@ -367,9 +367,10 @@ func test_military_supply_bridge() -> void:
 	var treasury_before := society.treasury.balance("treasury")
 	var ledger_before := society.treasury.ledger.size()
 	check(production.can_supply_military("iron") and production.can_supply_military("leather")
-		and production.can_supply_military("cloth"), "iron, leather and cloth are armoury materials")
-	check(not production.can_supply_military("planks") and not production.can_supply_military("copper"),
-		"planks and copper are not armoury materials")
+		and production.can_supply_military("cloth") and production.can_supply_military("copper"),
+		"iron, copper, leather and cloth are armoury materials")
+	check(not production.can_supply_military("planks") and not production.can_supply_military("linen"),
+		"planks and linen are not armoury materials")
 	var moved := production.supply_military("iron", 2.0)
 	check(approx(moved, 2.0), "delivering 2 iron moves exactly 2 units")
 	check(approx(float(production.store.get("iron", 0.0)), 0.0)
@@ -559,6 +560,83 @@ func test_panel_flow() -> void:
 	await process_frame
 
 
+# ------------------------------------------------------------------ 8. copper equipment (kettle hat)
+
+func test_copper_equipment() -> void:
+	var world := make_world(8)
+	var society: PopulationManager = world["society"]
+	var production: ProductionManager = world["production"]
+	var military: MilitaryManager = world["military"]
+	var equipment: EquipmentManager = world["equipment"]
+	# Definition, recipe, salvage and shelf data.
+	check(equipment.definitions.has(&"helmet_kettle"), "kettle hat equipment definition is loaded")
+	var kettle: EquipmentDefinition = equipment.definitions.get(&"helmet_kettle")
+	check(kettle != null and kettle.display_name == "Kettle Hat" and kettle.category == &"head_armor"
+		and kettle.compatible_slots == [&"HEAD"] and approx(float(kettle.base_attributes.get("protection", 0.0)), 9.0)
+		and int(kettle.base_market_value) == 750, "kettle hat is head armour with protection 9 and value 7.50")
+	var kettle_recipe: ProductionRecipe = equipment.recipes.get(&"recipe_helmet_kettle")
+	check(kettle_recipe != null and kettle_recipe.output_definition_id == &"helmet_kettle"
+		and kettle_recipe.inputs == {"iron": 1.0, "copper": 1.0}
+		and kettle_recipe.required_workshop_type == &"metalworking" and approx(kettle_recipe.base_duration, 35.0),
+		"kettle hat recipe consumes 1 iron + 1 copper in the metalworking workshop (35 s)")
+	check(equipment.salvage_recipes.has(&"salvage_helmet_kettle"), "kettle hat salvage recipe is loaded")
+	check(int(society.market.item_stock.get("helmet_kettle", 0)) == 4, "the market shelf stocks 4 kettle hats")
+	check(ItemIconCatalog.slug_for(&"helmet_kettle", "equipment") == "kettle_hat"
+		and ResourceLoader.exists("res://icons/items/kettle_hat.svg"), "kettle hat uses the kettle_hat icon")
+	check(int(EquipmentManager.MATERIAL_PRICES.get("copper", 0)) == 500, "copper is an armoury material at 5.00")
+	check(approx(float(equipment.store.get("copper", -1.0)), 6.0), "the armoury starts with 6 copper")
+	# Copper from the civilian smelter reaches the armoury through the delivery bridge.
+	production.buy_inputs_for(&"recipe_copper")
+	production.queue_order(&"recipe_copper")
+	production.advance(30.0)
+	check(approx(float(production.store.get("copper", 0.0)), 2.0), "civilian smelter produced 2 copper")
+	check(production.can_supply_military("copper"), "copper is accepted as an armoury material")
+	var armoury_copper_before := float(equipment.store.get("copper", 0.0))
+	var moved := production.supply_military("copper", 2.0)
+	check(approx(moved, 2.0) and approx(float(equipment.store.get("copper", 0.0)), armoury_copper_before + 2.0),
+		"2 copper are delivered to the armoury store")
+	var armoury_iron_before := float(equipment.store.get("iron", 0.0))
+	var instances_before := equipment.instances.size()
+	var job := equipment.queue_job(&"recipe_helmet_kettle", &"metalworking")
+	check(job > 0, "the armoury starts a kettle hat job")
+	check(approx(float(equipment.store.get("iron", 0.0)), armoury_iron_before - 1.0)
+		and approx(float(equipment.store.get("copper", 0.0)), armoury_copper_before + 1.0),
+		"the job consumes 1 iron and 1 copper once")
+	equipment.advance(34.9)
+	check(equipment.instances.size() == instances_before, "no kettle hat before 35 s")
+	equipment.advance(0.1)
+	check(equipment.instances.size() == instances_before + 1, "35 s completes exactly one kettle hat")
+	var instance_id := 0
+	for id in equipment.instances:
+		if (equipment.instances[id] as EquipmentInstance).definition_id == &"helmet_kettle":
+			instance_id = int(id)
+	check(instance_id > 0, "the new instance is a kettle hat")
+	equipment.advance(100.0)
+	check(equipment.instances.size() == instances_before + 1, "the completed job never produces a second kettle hat")
+	# Combat: a carried kettle hat counts as a helmet with the kettle hat armour profile.
+	var combat := CombatManager.new()
+	combat.setup(society, military, null, 1)
+	check(combat.armors.has(&"kettle_hat") and combat.armors.size() == 8,
+		"the kettle hat combat armour profile is loaded (8 armour profiles)")
+	var without := combat.gear_for(1)
+	check(not bool(without["has_helmet"]), "a villager without a helmet has no helmet protection")
+	check(equipment.assign_item(1, instance_id, &"HEAD"), "soldier 1 wears the kettle hat in the HEAD slot")
+	var with_hat := combat.gear_for(1)
+	check(bool(with_hat["has_helmet"]) and approx(float(with_hat["protection"]), 0.09, 0.0001),
+		"the carried kettle hat gives helmet protection 0.09")
+	check(approx(float(with_hat["speed_penalty"]), 0.01, 0.0001), "the kettle hat adds 0.01 speed penalty")
+	# Salvage returns the iron of the bowl (copper is not recovered), once.
+	check(equipment.unassign_item(1, &"HEAD"), "the kettle hat goes back to storage")
+	var iron_store_before := float(equipment.store.get("iron", 0.0))
+	var salvaged := equipment.salvage_item(instance_id)
+	check(bool(salvaged.get("ok", false)) and int(salvaged["outputs"].get("iron", 0)) == 1
+		and not salvaged["outputs"].has("copper"), "salvaging returns 1 iron and no copper")
+	check(approx(float(equipment.store.get("iron", 0.0)), iron_store_before + 1.0), "the salvaged iron enters the armoury store")
+	check(not bool(equipment.salvage_item(instance_id).get("ok", true)), "a salvaged kettle hat cannot be salvaged again")
+	combat.free()
+	free_world(world)
+
+
 func _init() -> void:
 	test_recipes_and_market()
 	test_iron_and_copper_chains()
@@ -567,5 +645,6 @@ func _init() -> void:
 	test_military_supply_bridge()
 	test_save_load_and_old_saves()
 	await test_panel_flow()
+	test_copper_equipment()
 	print("RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)

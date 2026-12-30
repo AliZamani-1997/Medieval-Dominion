@@ -118,9 +118,16 @@ func _build_counts() -> void:
 			color = UiTheme.COLOR_WARN
 		elif definition.category == &"domestic":
 			color = UiTheme.COLOR_ACCENT
-		var chip := UiIcons.chip(icon_name, "%s %d+%d" % [definition.display_name, active, distant], color,
-			"%s: %d active, %d distant (habitat capacity %d)" % [
-				definition.display_name, active, distant, definition.habitat_capacity])
+		var count_text := "%s %d+%d" % [definition.display_name, active, distant]
+		var count_tip := "%s: %d active, %d distant (habitat capacity %d)" % [
+			definition.display_name, active, distant, definition.habitat_capacity]
+		# Owner full-colour species icon (cow, sheep, chicken, deer, rabbit, boar, wolf).
+		var species_tex := ItemIconCatalog.texture_for(definition.species_id, "animal")
+		var chip: PanelContainer = null
+		if species_tex != null:
+			chip = UiIcons.chip_texture(species_tex, count_text, count_tip)
+		else:
+			chip = UiIcons.chip(icon_name, count_text, color, count_tip)
 		chip.name = "Count_%s" % str(species_id)
 		_count_box.add_child(chip)
 
@@ -134,7 +141,13 @@ func _build_animal_row(animal: AnimalData) -> PanelContainer:
 	row.add_theme_constant_override("separation", 6)
 	card.add_child(row)
 	var icon_name := str(CATEGORY_ICONS.get(definition.category, "pack")) if definition != null else "pack"
-	row.add_child(UiIcons.icon_rect(icon_name, UiTheme.COLOR_ACCENT, 18.0))
+	var species_tex: Texture2D = null
+	if definition != null:
+		species_tex = ItemIconCatalog.texture_for(definition.species_id, "animal")
+	if species_tex != null:
+		row.add_child(ItemIconCatalog.item_rect(definition.species_id, 18.0, "animal"))
+	else:
+		row.add_child(UiIcons.icon_rect(icon_name, UiTheme.COLOR_ACCENT, 18.0))
 	var text_box := VBoxContainer.new()
 	text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_box.add_theme_constant_override("separation", 0)

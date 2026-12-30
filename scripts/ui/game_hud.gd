@@ -128,7 +128,7 @@ func _build_bar() -> void:
 
 	_speed_button = Button.new()
 	_speed_button.theme_type_variation = &"SmallButton"
-	_speed_button.icon = UiIcons.texture("speed")
+	UiIcons.set_button_icon(_speed_button, "speed")
 	_speed_button.expand_icon = true
 	_speed_button.text = "1x"
 	_speed_button.tooltip_text = "Time speed (T)"
@@ -168,7 +168,7 @@ func _make_tab(icon_name: String, tooltip: String, handler: Callable) -> Button:
 	var button := Button.new()
 	button.theme_type_variation = &"TabButton"
 	button.toggle_mode = true
-	button.icon = UiIcons.texture(icon_name)
+	UiIcons.set_button_icon(button, icon_name)
 	button.expand_icon = true
 	button.custom_minimum_size = Vector2(42.0, 42.0)
 	button.tooltip_text = tooltip
@@ -213,8 +213,7 @@ func _build_toast() -> void:
 
 func show_message(text: String, icon_name: String = "info", duration: float = 6.0) -> void:
 	## Compact toast replacing the old multi-line text log.
-	_toast_icon.texture = UiIcons.texture(icon_name)
-	_toast_icon.modulate = UiTheme.COLOR_ACCENT
+	UiIcons.apply_color(_toast_icon, icon_name, UiTheme.COLOR_ACCENT)
 	_toast_label.text = text
 	_toast.visible = true
 	_toast_remaining = duration
@@ -234,8 +233,7 @@ func refresh() -> void:
 		return
 	var season := _time_controller.season_name()
 	var season_color := UiTheme.season_color(season)
-	_season_icon.texture = UiIcons.texture(UiIcons.season_icon(season))
-	_season_icon.modulate = season_color
+	UiIcons.apply_color(_season_icon, UiIcons.season_icon(season), season_color)
 	_season_label.text = season.capitalize()
 	_season_label.add_theme_color_override("font_color", season_color)
 	_year_label.text = "Year %d" % _time_controller.year()
@@ -250,11 +248,10 @@ func refresh() -> void:
 		UiIcons.set_chip(_weather_chip, _weather.display_name())
 		var weather_icon := _weather_chip.find_child("Icon_*", true, false) as TextureRect
 		if weather_icon != null:
-			weather_icon.texture = UiIcons.texture(UiIcons.weather_icon(weather_key))
-			weather_icon.modulate = UiIcons.weather_color(weather_key)
+			UiIcons.apply_color(weather_icon, UiIcons.weather_icon(weather_key), UiIcons.weather_color(weather_key))
 		_weather_chip.tooltip_text = "Weather: %s (%s)" % [_weather.display_name(), _weather.current_season.capitalize()]
 	var paused := _time_controller.paused
-	_pause_button.icon = UiIcons.texture("play" if paused else "pause")
+	UiIcons.set_button_icon(_pause_button, "play" if paused else "pause")
 	_pause_button.tooltip_text = "Resume (Space)" if paused else "Pause (Space)"
 	_speed_button.text = "%dx" % int(_time_controller.time_scale)
 

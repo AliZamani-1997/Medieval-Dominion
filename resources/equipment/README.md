@@ -4,7 +4,7 @@ Static military equipment data (Military Equipment Production §3, §6, §11).
 
 ## Contents
 
-- `*.tres` — 9 `EquipmentDefinition` resources: weapons (club, spear, sword, bow), wooden shield, gambeson, mail shirt, iron helmet, leather boots.
+- `*.tres` — 10 `EquipmentDefinition` resources: weapons (club, spear, sword, bow), wooden shield, gambeson, mail shirt, iron helmet, kettle hat (1 iron + 1 copper), leather boots.
 - `recipes/` — one `ProductionRecipe` per equipment definition. See [recipes/README.md](recipes/README.md).
 - `templates/` — 4 `EquipmentTemplate` resources. See [templates/README.md](templates/README.md).
 - `salvage/` — one `SalvageRecipe` per equipment definition. See [salvage/README.md](salvage/README.md).

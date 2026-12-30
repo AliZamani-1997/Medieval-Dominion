@@ -168,6 +168,8 @@ var day_label: String = ""         # "%d %s" of the representative day whose rat
 var day_food: Dictionary = {}      # household id -> {"need": float, "taken": float}
 var spoilage_records: Array[Dictionary] = []
 var house_repair_records: Array[Dictionary] = []
+## S4 buyer order: government purchases of building materials (families first, then trader).
+var government_purchase_records: Array[Dictionary] = []
 var last_summary: Dictionary = {}
 var _last_year: int = -1
 ## Optional MilitaryManager attached for service effects (M04); null keeps M01-M03 behaviour.
@@ -585,15 +587,18 @@ func _starting_support(from_household: HouseholdData, to_household: HouseholdDat
 
 
 func build_new_house() -> int:
-	## New house: 40 wood + 20 stone (140 coins of materials) + builder work, paid by the treasury.
-	## Returns the new household id or -1 when the village cannot build.
+	## New house: 40 wood + 20 stone (140 coins of materials) + builder work, paid by the
+	## treasury. Buyer order (Society System §6): the government buys building materials from
+	## the families' surplus first (fixed market price, sales tax applies), then the remainder
+	## from the trader. Returns the new household id or -1 when the village cannot build.
 	var cost := int(NEW_HOUSE_WOOD_COST) * int(Market.PRICES["wood"])
 	cost += int(NEW_HOUSE_STONE_COST) * int(Market.PRICES["stone"])
 	if not has_worker(&"builder"):
 		return -1
 	if treasury.balance("treasury") < cost:
 		return -1
-	if not treasury.transfer("treasury", "trader", cost, "house_materials"):
+	var purchase := _government_buy_materials({"wood": NEW_HOUSE_WOOD_COST, "stone": NEW_HOUSE_STONE_COST})
+	if int(purchase["cost"]) != cost:
 		return -1
 	var household := HouseholdData.new()
 	household.id = next_household_id
@@ -605,6 +610,65 @@ func build_new_house() -> int:
 	households[household.id] = household
 	state_changed.emit()
 	return household.id
+
+
+func _government_buy_materials(materials: Dictionary) -> Dictionary:
+	## Society System §6 buyer order, second buyer: the government buys building materials from
+	## the families' surplus above their reserve at the fixed market price first, then only the
+	## remainder from the trader. Family sales pay the usual 10% sales tax; every transfer is a
+	## ledger entry and the purchase is recorded in government_purchase_records.
+	var from_families: Dictionary = {}
+	var from_trader: Dictionary = {}
+	var spent := 0
+	var tax_total := 0
+	var family_ids: Array[int] = []
+	for household_id in households:
+		family_ids.append(int(household_id))
+	family_ids.sort()
+	for good in materials:
+		var need := float(materials[good])
+		var price := int(Market.PRICES.get(good, 0))
+		if price <= 0 or need <= 0.0001:
+			continue
+		for seller_id in family_ids:
+			if need <= 0.0001:
+				break
+			var seller: HouseholdData = households[seller_id]
+			var keep := 0.0
+			if good == "food":
+				keep = reserve_food(seller)
+			elif good == "wood":
+				keep = reserve_wood()
+			var offered := maxf(0.0, float(seller.stock.get(good, 0.0)) - keep)
+			var units := minf(need, offered)
+			if units <= 0.0001:
+				continue
+			var cost := roundi(units * float(price))
+			if cost <= 0 or not treasury.transfer("treasury", _account(seller_id), cost, "government_purchase"):
+				continue
+			seller.stock[good] = maxf(0.0, float(seller.stock.get(good, 0.0)) - units)
+			need -= units
+			spent += cost
+			from_families[good] = float(from_families.get(good, 0.0)) + units
+			var tax := roundi(cost * SALES_TAX)
+			if tax > 0 and treasury.transfer(_account(seller_id), "treasury", tax, "sales_tax"):
+				tax_total += tax
+		if need > 0.0001:
+			var trader_cost := roundi(need * float(price))
+			if treasury.transfer("treasury", "trader", trader_cost, "house_materials"):
+				spent += trader_cost
+				from_trader[good] = need
+	var record := {
+		"household_id": next_household_id,
+		"from_families": from_families.duplicate(),
+		"from_trader": from_trader.duplicate(),
+		"cost": spent,
+		"tax": tax_total,
+	}
+	government_purchase_records.append(record)
+	if government_purchase_records.size() > 200:
+		government_purchase_records = government_purchase_records.slice(government_purchase_records.size() - 200)
+	return {"from_families": from_families, "from_trader": from_trader, "cost": spent, "tax": tax_total}
 
 
 # ------------------------------------------------------------------ loans
@@ -643,6 +707,65 @@ func loan_principal(household_id: int) -> int:
 	return int(loans.get(household_id, {}).get("principal", 0))
 
 
+# ------------------------------------------------------------------ buyer order (S4)
+
+func _surplus_offers(household: HouseholdData) -> Dictionary:
+	## Units a household offers for sale this season: stock above its own reserve.
+	var result: Dictionary = {}
+	for good in ["food", "wood", "stone"]:
+		var keep := 0.0
+		if good == "food":
+			keep = reserve_food(household)
+		elif good == "wood":
+			keep = reserve_wood()
+		var offered := maxf(0.0, float(household.stock.get(good, 0.0)) - keep)
+		if offered > 0.0001:
+			result[good] = offered
+	return result
+
+
+func _family_purchase(buyer: HouseholdData, good: String, want: float, offers: Dictionary,
+		family_revenue: Dictionary, summary: Dictionary) -> float:
+	## Society System §6 buyer order, first buyer: a household with a shortfall buys from the
+	## surplus other families offered above their reserve, at the fixed market price. The buyer
+	## pays from its own account; money moves household -> household through the ledger and is
+	## sale income of the seller (taxed with its other sales). Returns the units bought.
+	var price := int(Market.PRICES.get(good, 0))
+	if price <= 0 or want <= 0.0001:
+		return 0.0
+	var bought := 0.0
+	var buyer_account := _account(buyer.id)
+	var seller_ids: Array[int] = []
+	for household_id in offers:
+		seller_ids.append(int(household_id))
+	seller_ids.sort()
+	for seller_id in seller_ids:
+		if seller_id == buyer.id:
+			continue
+		var house_offers: Dictionary = offers[seller_id]
+		var available := float(house_offers.get(good, 0.0))
+		if available <= 0.0001:
+			continue
+		var affordable := float(treasury.balance(buyer_account)) / float(price)
+		var units := minf(minf(want - bought, available), affordable)
+		if units <= 0.0001:
+			break
+		var cost := roundi(units * float(price))
+		if cost <= 0 or not treasury.transfer(buyer_account, _account(seller_id), cost, "family_purchase"):
+			continue
+		var seller: HouseholdData = households.get(seller_id)
+		if seller == null:
+			continue
+		seller.stock[good] = maxf(0.0, float(seller.stock.get(good, 0.0)) - units)
+		buyer.stock[good] = float(buyer.stock.get(good, 0.0)) + units
+		house_offers[good] = available - units
+		offers[seller_id] = house_offers
+		family_revenue[seller_id] = int(family_revenue.get(seller_id, 0)) + cost
+		summary["family_sales"][good] = float(summary["family_sales"].get(good, 0.0)) + units
+		bought += units
+	return bought
+
+
 # ------------------------------------------------------------------ season settlement
 
 func process_season(season_name: String, year: int) -> Dictionary:
@@ -658,6 +781,8 @@ func process_season(season_name: String, year: int) -> Dictionary:
 		"year": year,
 		"production": {},
 		"sales": {},
+		"family_sales": {},
+		"family_purchases": {},
 		"purchases": {},
 		"wages": 0,
 		"fees": 0,
@@ -744,16 +869,56 @@ func process_season(season_name: String, year: int) -> Dictionary:
 	day_label = ""
 	day_food.clear()
 
-	# 3. Sales of surplus above the household reserve, sales tax and resource fees.
+	# 3. Surplus offers above the household reserve (Society System §6). Buyers come in order:
+	#    other families, the government (building materials, bought in build_new_house), then
+	#    the trader. Nothing is sold yet: wages are paid first so families can buy from each
+	#    other with this season's income.
+	var offers: Dictionary = {}
 	for household in households.values():
-		var revenue := 0
+		offers[household.id] = _surplus_offers(household)
+
+	# 4. Wages.
+	for person in persons.values():
+		if not person.alive or person.departed:
+			continue
+		if person.job_id == &"" or not jobs.has(person.job_id):
+			continue
+		var job: JobDefinition = jobs[person.job_id]
+		if job.wage <= 0:
+			continue
+		var household := household_of(person)
+		if household == null:
+			continue
+		if treasury.transfer("treasury", _account(household.id), job.wage, "wage"):
+			summary["wages"] = int(summary["wages"]) + job.wage
+			season_income[household.id] = int(season_income.get(household.id, 0)) + job.wage
+	if military != null:
+		military.pay_season_wages(treasury, summary)
+
+	# 4a. Buyer order step 1 — other families: a household short of food or firewood buys from
+	#     the surplus other families offered above their reserve, at the fixed market price.
+	#     Money moves household -> household through the ledger and counts as sale income.
+	var family_revenue: Dictionary = {}
+	for buyer in households.values():
+		var sf: Dictionary = shortfall.get(buyer.id, {})
+		for good in sf:
+			var want := float(sf[good])
+			if want <= 0.0001:
+				continue
+			var units := _family_purchase(buyer, good, want, offers, family_revenue, summary)
+			if units > 0.0:
+				sf[good] = maxf(0.0, want - units)
+				summary["purchases"][good] = float(summary["purchases"].get(good, 0.0)) + units
+				summary["family_purchases"][good] = float(summary["family_purchases"].get(good, 0.0)) + units
+
+	# 4b. Buyer order step 3 — the trader buys the remaining offers within its yearly limits.
+	#     Sales tax (10%) and resource fees settle on the household's total sales revenue
+	#     (family sales plus trader sales).
+	for household in households.values():
+		var revenue := int(family_revenue.get(household.id, 0))
+		var house_offers: Dictionary = offers[household.id]
 		for good in ["food", "wood", "stone"]:
-			var keep := 0.0
-			if good == "food":
-				keep = reserve_food(household)
-			elif good == "wood":
-				keep = reserve_wood()
-			var offered := maxf(0.0, float(household.stock.get(good, 0.0)) - keep)
+			var offered := float(house_offers.get(good, 0.0))
 			if offered <= 0.0001:
 				continue
 			var sold := market.sell_to_trader(_account(household.id), good, offered, treasury)
@@ -772,23 +937,7 @@ func process_season(season_name: String, year: int) -> Dictionary:
 			if fee > 0 and treasury.transfer(_account(household.id), "treasury", fee, "resource_fee"):
 				summary["fees"] = int(summary["fees"]) + fee
 
-	# 4. Wages and loan repayments.
-	for person in persons.values():
-		if not person.alive or person.departed:
-			continue
-		if person.job_id == &"" or not jobs.has(person.job_id):
-			continue
-		var job: JobDefinition = jobs[person.job_id]
-		if job.wage <= 0:
-			continue
-		var household := household_of(person)
-		if household == null:
-			continue
-		if treasury.transfer("treasury", _account(household.id), job.wage, "wage"):
-			summary["wages"] = int(summary["wages"]) + job.wage
-			season_income[household.id] = int(season_income.get(household.id, 0)) + job.wage
-	if military != null:
-		military.pay_season_wages(treasury, summary)
+	# 4c. Loan repayments: a recalled loan takes half of the season's income (sales + wages).
 	for household_id in loans.keys():
 		var loan: Dictionary = loans[household_id]
 		if not loan.get("recalled", false) or int(loan.get("principal", 0)) <= 0:
@@ -802,11 +951,15 @@ func process_season(season_name: String, year: int) -> Dictionary:
 			loan["principal"] = int(loan["principal"]) - pay
 			summary["loan_repayments"] = int(summary["loan_repayments"]) + pay
 
-	# Households buy missing food and firewood from the trader after receiving income.
+	# 4d. Buyer order step 3 — any shortfall left after the family purchases is bought from the
+	#     trader with the household's remaining money.
 	for household in households.values():
 		var sf: Dictionary = shortfall.get(household.id, {})
 		for good in sf:
-			var bought := market.buy_from_trader(_account(household.id), good, float(sf[good]), treasury)
+			var want := float(sf[good])
+			if want <= 0.0001:
+				continue
+			var bought := market.buy_from_trader(_account(household.id), good, want, treasury)
 			if float(bought["units"]) > 0.0:
 				household.stock[good] = float(household.stock.get(good, 0.0)) + float(bought["units"])
 				summary["purchases"][good] = float(summary["purchases"].get(good, 0.0)) + float(bought["units"])
@@ -2133,6 +2286,7 @@ func to_dict() -> Dictionary:
 		"day_food": day_food.duplicate(true),
 		"spoilage_records": spoilage_records.duplicate(true),
 		"house_repair_records": house_repair_records.duplicate(true),
+		"government_purchase_records": government_purchase_records.duplicate(true),
 		"vacant_houses": vacant_houses.duplicate(),
 		"closed_household_ids": closed_household_ids.duplicate(),
 		"next_person_id": next_person_id,
@@ -2309,6 +2463,10 @@ func from_dict(data: Dictionary) -> void:
 			"cost": int(raw_record.get("cost", 0)),
 			"wood": float(raw_record.get("wood", 0.0)),
 		})
+	government_purchase_records.clear()
+	for raw_record in data.get("government_purchase_records", []):
+		var record: Dictionary = (raw_record as Dictionary).duplicate(true)
+		government_purchase_records.append(record)
 	for key in data.get("families", {}):
 		var family_raw: Dictionary = data["families"][key]
 		families[int(key)] = {"id": int(family_raw.get("id", int(key))), "name": str(family_raw.get("name", ""))}

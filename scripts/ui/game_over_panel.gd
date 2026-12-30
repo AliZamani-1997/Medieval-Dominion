@@ -62,7 +62,7 @@ func _menu_button(icon_name: String, text: String, handler: Callable) -> Button:
 	var button := Button.new()
 	button.theme_type_variation = &"MenuActionButton"
 	button.text = text
-	button.icon = UiIcons.texture(icon_name)
+	UiIcons.set_button_icon(button, icon_name)
 	button.expand_icon = true
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(handler)

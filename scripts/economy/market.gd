@@ -27,7 +27,7 @@ const ITEM_STOCK_DEFAULT: Dictionary = {
 	"furniture_bed": 20, "furniture_blanket": 40, "furniture_pot": 30, "furniture_chest": 20,
 	# Military equipment on the market shelves (citizens may buy personal equipment, M04).
 	"weapon_club": 10, "weapon_spear": 10, "weapon_sword": 6, "weapon_bow": 6,
-	"shield_wooden": 8, "armor_gambeson": 8, "armor_mail": 4, "helmet_iron": 6,
+	"shield_wooden": 8, "armor_gambeson": 8, "armor_mail": 4, "helmet_iron": 6, "helmet_kettle": 4,
 	"boots_leather": 10,
 }
 

@@ -78,9 +78,17 @@ func setup(production_ref: ProductionManager) -> void:
 	store_flow.add_theme_constant_override("v_separation", 4)
 	root.add_child(store_flow)
 	for good in STORE_GOODS:
-		var icon_name := str(GOOD_ICONS.get(good, "workshop"))
-		var chip := UiIcons.chip(icon_name, "0", UiIcons.resource_color(icon_name),
-			"%s in the government workshop store" % str(GOOD_NAMES.get(good, good)))
+		var tip := "%s in the government workshop store" % str(GOOD_NAMES.get(good, good))
+		# Owner full-colour item icon for the good (tools use their item icon).
+		var tex := ItemIconCatalog.texture_for(StringName(good), "good")
+		if tex == null and production.is_tool_good(good):
+			tex = ItemIconCatalog.texture_for(StringName(good), "item")
+		var chip: PanelContainer = null
+		if tex != null:
+			chip = UiIcons.chip_texture(tex, "0", tip)
+		else:
+			var icon_name := str(GOOD_ICONS.get(good, "workshop"))
+			chip = UiIcons.chip(icon_name, "0", UiIcons.resource_color(icon_name), tip)
 		store_flow.add_child(chip)
 		_store_chips[good] = chip
 	root.add_child(HSeparator.new())
@@ -135,11 +143,12 @@ func _build_recipe_row(recipe_id: StringName) -> PanelContainer:
 	var io_label := Label.new()
 	io_label.name = "RecipeIO"
 	io_label.theme_type_variation = &"MutedLabel"
-	io_label.text = "%s -> %s  (%d s, %s)" % [
+	io_label.text = "%s -> %s (%d s)" % [
+		_format_goods(recipe.inputs), _format_goods(recipe.outputs), int(recipe.base_duration)]
+	io_label.clip_text = true
+	io_label.tooltip_text = "%s -> %s (%d s, %s)" % [
 		_format_goods(recipe.inputs), _format_goods(recipe.outputs),
 		int(recipe.base_duration), str(recipe.workshop_type)]
-	io_label.clip_text = true
-	io_label.tooltip_text = io_label.text
 	io_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	text_box.add_child(io_label)
 	var status := Label.new()

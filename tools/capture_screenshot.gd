@@ -150,6 +150,43 @@ func _init() -> void:
 			var industry_hud := scene.get("_hud") as GameHud
 			if industry_hud != null:
 				industry_hud.set_panel_state(false, false, false, true)
+	if args.has("trade"):
+		# S4 buyer order: one household short of food buys from a neighbour's surplus first,
+		# only the remainder goes to the trader; the society panel and a summary toast are shown.
+		var trade_society := scene.get("society") as PopulationManager
+		var trade_clock := scene.get_node_or_null("TimeController") as TimeController
+		if trade_society != null and trade_clock != null:
+			var trade_jobs: Array[StringName] = [
+				&"farmer", &"farmer", &"builder", &"builder",
+				&"quarryman", &"farmer", &"guard", &"farmer",
+			]
+			for index in trade_jobs.size():
+				var trade_person_id := index + 1
+				trade_society.assign_job(trade_person_id, trade_jobs[index])
+				var trade_job: JobDefinition = trade_society.jobs[trade_jobs[index]]
+				if trade_job.required_tool != &"":
+					var tool_id := trade_society.grant_item(
+						trade_society.persons[trade_person_id].household_id, trade_job.required_tool)
+					trade_society.assign_tool(trade_person_id, tool_id)
+			for household in trade_society.households.values():
+				household.stock["food"] = 30.0
+				household.stock["wood"] = 6.0
+			trade_society.households[2].stock["food"] = 5.0
+			trade_clock.skip_season()
+			trade_clock.skip_season()
+			var trade_summary: Dictionary = trade_society.last_summary
+			var family_bought := float((trade_summary.get("family_purchases", {}) as Dictionary).get("food", 0.0))
+			var trader_bought := float((trade_summary.get("sales", {}) as Dictionary).get("food", 0.0))
+			var trade_hud := scene.get("_hud") as GameHud
+			if trade_hud != null:
+				trade_hud.show_message("Neighbours first: %.0f food bought from another family, %.0f left for the trader" % [
+					family_bought, trader_bought], "coin", 30.0)
+			var trade_panel := scene.get("_panel") as SocietyPanel
+			if trade_panel != null:
+				trade_panel.visible = true
+				trade_panel.refresh()
+			if trade_hud != null:
+				trade_hud.set_panel_state(true, false)
 	if military_demo or troops_demo:
 		var demo_society := scene.get("society") as PopulationManager
 		var demo_military := scene.get("military") as MilitaryManager

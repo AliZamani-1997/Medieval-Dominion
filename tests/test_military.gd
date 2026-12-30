@@ -73,10 +73,10 @@ func profile_matches(a: SoldierServiceProfile, b: SoldierServiceProfile) -> bool
 func test_equipment_core() -> void:
 	var world := make_world(1, false)
 	var eq: EquipmentManager = world["military"].equipment
-	check(eq.definitions.size() == 9, "9 equipment definitions loaded from resources")
-	check(eq.recipes.size() == 9, "9 production recipes loaded")
+	check(eq.definitions.size() == 10, "10 equipment definitions loaded from resources")
+	check(eq.recipes.size() == 10, "10 production recipes loaded")
 	check(eq.templates.size() == 4, "4 equipment templates loaded")
-	check(eq.salvage_recipes.size() == 9, "9 salvage recipes loaded")
+	check(eq.salvage_recipes.size() == 10, "10 salvage recipes loaded")
 	var defs_ok := true
 	for def_id in eq.definitions:
 		var definition: EquipmentDefinition = eq.definitions[def_id]

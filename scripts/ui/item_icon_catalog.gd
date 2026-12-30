@@ -40,7 +40,7 @@ const EQUIPMENT_SLUGS: Dictionary = {
 	&"weapon_club": "club", &"weapon_sword": "sword", &"weapon_spear": "spear",
 	&"weapon_bow": "bow", &"shield_wooden": "wooden_shield",
 	&"armor_gambeson": "gambeson", &"armor_mail": "chainmail",
-	&"helmet_iron": "nasal_helm", &"boots_leather": "leather_boots",
+	&"helmet_iron": "nasal_helm", &"helmet_kettle": "kettle_hat", &"boots_leather": "leather_boots",
 }
 
 ## Combat weapon profiles (`resources/military/combat/weapons/*.tres`).
@@ -107,7 +107,7 @@ const RARITY_LEVEL: Dictionary = {
 	&"tool_axe": 2, &"tool_pickaxe": 2, &"tool_hoe": 2, &"tool_hammer": 2,
 	&"weapon_club": 1, &"weapon_spear": 2, &"weapon_bow": 2,
 	&"weapon_sword": 3, &"armor_gambeson": 2, &"armor_mail": 3,
-	&"helmet_iron": 3, &"boots_leather": 2, &"shield_wooden": 2,
+	&"helmet_iron": 3, &"helmet_kettle": 3, &"boots_leather": 2, &"shield_wooden": 2,
 	&"greatsword": 4, &"crossbow": 4, &"plate": 4, &"full_plate": 4,
 	&"gold_ore": 4, &"copper_ore": 2, &"silver_ore": 3,
 	&"club": 1, &"leather_boots": 2, &"wooden_shield": 2,

@@ -12,6 +12,7 @@ One `ProductionRecipe` per equipment definition (Military Equipment Production �
 - `recipe_armor_gambeson.tres` — cloth 2 + leather 1, textile, 30 s.
 - `recipe_armor_mail.tres` — iron 5, metalworking, 70 s.
 - `recipe_helmet_iron.tres` — iron 2, metalworking, 30 s.
+- `recipe_helmet_kettle.tres` — iron 1 + copper 1, metalworking, 35 s.
 - `recipe_boots_leather.tres` — leather 2, leatherworking, 20 s.
 
 ## Conventions

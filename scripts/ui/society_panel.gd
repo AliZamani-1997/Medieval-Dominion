@@ -70,7 +70,7 @@ func setup(p_society: PopulationManager) -> void:
 		var service_button := Button.new()
 		service_button.name = "Service_%s" % str(service_id)
 		service_button.theme_type_variation = &"SmallButton"
-		service_button.icon = UiIcons.texture(UiIcons.SERVICE_ICONS[service_id])
+		UiIcons.set_button_icon(service_button, str(UiIcons.SERVICE_ICONS[service_id]))
 		service_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		service_button.pressed.connect(_on_service_pressed.bind(service_id))
 		service_row.add_child(service_button)
@@ -172,6 +172,15 @@ func _build_household_row(household: HouseholdData) -> HBoxContainer:
 	house_icon.name = "HouseIcon"
 	house_icon.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(house_icon)
+	# House condition is shown by a coloured dot (full-colour icons are never tinted).
+	var condition_dot := Label.new()
+	condition_dot.name = "ConditionDot"
+	condition_dot.text = "●"
+	condition_dot.theme_type_variation = &"ChipLabel"
+	condition_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	condition_dot.mouse_filter = Control.MOUSE_FILTER_PASS
+	condition_dot.tooltip_text = "House condition"
+	row.add_child(condition_dot)
 	var name_label := Label.new()
 	name_label.name = "HouseName"
 	name_label.text = household.name
@@ -287,8 +296,11 @@ func refresh() -> void:
 		_set_stat(row, "LS", "%d" % household.living_standard)
 		var house_icon := row.find_child("HouseIcon", true, false) as TextureRect
 		if house_icon != null:
-			house_icon.modulate = UiTheme.mood_color(household.house_condition * 100.0)
 			house_icon.tooltip_text = "House condition %.0f%%" % (household.house_condition * 100.0)
+		var condition_dot := row.find_child("ConditionDot", true, false) as Label
+		if condition_dot != null:
+			condition_dot.add_theme_color_override("font_color", UiTheme.mood_color(household.house_condition * 100.0))
+			condition_dot.tooltip_text = "House condition %.0f%%" % (household.house_condition * 100.0)
 		var house_name := row.find_child("HouseName", true, false) as Label
 		if house_name != null:
 			house_name.tooltip_text = "%s — %d members, house L%d, condition %.0f%%, housing score %.0f" % [
@@ -303,12 +315,12 @@ func refresh() -> void:
 			continue
 		var activity_icon := row.find_child("ActivityIcon", true, false) as TextureRect
 		if activity_icon != null:
-			activity_icon.texture = UiIcons.texture(UiIcons.activity_icon(person.current_activity))
+			UiIcons.apply_color(activity_icon, UiIcons.activity_icon(person.current_activity), UiTheme.COLOR_INFO)
 			activity_icon.tooltip_text = "Current activity: %s" % (
 				person.activity_reason if person.activity_reason != "" else String(person.current_activity))
 		var job_icon := row.find_child("JobIcon", true, false) as TextureRect
 		if job_icon != null:
-			job_icon.texture = UiIcons.texture(UiIcons.job_icon(person.job_id))
+			UiIcons.apply_color(job_icon, UiIcons.job_icon(person.job_id), UiTheme.COLOR_ACCENT)
 		var name_label := row.find_child("NameLabel", true, false) as Label
 		if name_label != null:
 			name_label.text = "%s (%s %d)" % [
