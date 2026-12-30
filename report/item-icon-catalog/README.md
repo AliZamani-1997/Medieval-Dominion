@@ -4,6 +4,8 @@
 
 Everything below is extracted from the running Godot project (`resources/`, `assets/ui/icons/`, `assets/models/`, `scripts/`) and the authoritative rule docs (`docs/rules/`). `docs/` was not modified.
 
+> **Update (2026-12-30):** the owner supplied a full-colour 256×256 item icon set in `icons/items/` (198 SVGs + `icons/manifest.json` + four decorative rarity backgrounds). Those production-quality icons supersede the drafts in section 12 for all mapped IDs: see `scripts/ui/item_icon_catalog.gd` for the live ID → `icons/items/<slug>.svg` mapping and `icons/WANTED.md` for the remaining requested icons. Backgrounds (`level_1_green` … `level_4_red`) indicate rarity/value visually only and have no gameplay effect.
+
 ## 1. How to use this file
 
 - **Existing icons (65)** are embedded verbatim from `assets/ui/icons/*.svg` — use them as the style reference or drop them straight back in.

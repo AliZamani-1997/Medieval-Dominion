@@ -90,7 +90,15 @@ func _build_recipe_row(recipe_id: StringName) -> PanelContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	card.add_child(row)
-	row.add_child(UiIcons.icon_rect(str(RECIPE_ICONS.get(recipe_id, "workshop")), UiTheme.COLOR_ACCENT, 18.0))
+	var output_good: StringName = &""
+	for good in recipe.outputs:
+		output_good = StringName(str(good))
+		break
+	var item_icon: TextureRect = ItemIconCatalog.item_rect(output_good, 22.0, "good")
+	if item_icon != null:
+		row.add_child(item_icon)
+	else:
+		row.add_child(UiIcons.icon_rect(str(RECIPE_ICONS.get(recipe_id, "workshop")), UiTheme.COLOR_ACCENT, 18.0))
 	var text_box := VBoxContainer.new()
 	text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_box.add_theme_constant_override("separation", 0)

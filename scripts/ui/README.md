@@ -5,7 +5,8 @@ Runtime UI built in code with the shared theme and SVG icon family (M07, extende
 ## Contents
 
 - `ui_theme.gd` — `UiTheme`: palette (parchment/dark wood/gold), code-built `Theme` with panel/button/label type variations, tooltip and progress styles, readiness/mood/season color helpers.
-- `ui_icons.gd` — `UiIcons`: icon catalog (65 icons) and cached texture loader, icon/id maps (jobs, roles, seasons, weather, services, readiness, activities, resources), `icon_rect`, `icon_button`, `small_icon_button`, `chip` helpers.
+- `ui_icons.gd` — `UiIcons`: icon catalog (65 monochrome 64×64 icons) and cached texture loader, icon/id maps (jobs, roles, seasons, weather, services, readiness, activities, resources), `icon_rect`, `icon_button`, `small_icon_button`, `chip` helpers.
+- `item_icon_catalog.gd` — `ItemIconCatalog`: maps live Godot good/item/equipment/combat/crop IDs to the owner-authored full-colour 256×256 item icons in `res://icons/items/` (`manifest.json`); untinted `item_rect()` and decorative rarity background lookup (visual only, no gameplay effect). Used by `ProductionPanel` recipe rows. Missing icons requested in `icons/WANTED.md`.
 - `main_menu.gd` — `MainMenu`: title screen (crest, New Game, Continue, Settings, Quit); emits signals, sets `GameSession.load_on_start` for Continue and switches to `main.tscn`.
 - `settings_panel.gd` — `SettingsPanel`: default speed, fullscreen, FPS counter and graphics quality (Low/Medium/High/Ultra) selectors persisted through `GameSettings`.
 - `pause_menu.gd` — `PauseMenu`: Esc overlay with Resume, Save Game, Load Game, Settings, Main Menu and Quit to Desktop; emits request signals handled by `main.gd`.
