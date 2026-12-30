@@ -30,6 +30,8 @@ Headless GDScript rule checks (run with `--headless --script`).
 
 - `test_s4_buyer_order.gd` — S4 buyer order (Society System §6) checks: family-to-family purchase before the trader (short household buys 15 food from the neighbour's offer, ledger `family_purchase`, only the remainder reaches the trader, seller keeps its reserve, tax ledger equals the tax summary, village coins change only through the trader); family first and trader covers the rest (10 family + 10 trader, `trader_sell` 10.00, seller balance mixes family sale and wage); limited money (3.00 buys 3 food from the family, the trader sells nothing, the shortfall still costs satisfaction); government buys building materials from families first (40 wood + 20 stone from family 1: two `government_purchase` entries 140.00, tax 14.00, treasury net −126.00, village coins unchanged, purchase record; second house all trader `house_materials` 140.00; third house 10 wood family + 30 wood/20 stone trader, tax 2.00); family sale income taxed and repaying a recalled loan (40.00 income → 20.00 repayment, principal 50.00 → 30.00, balance 4.00); determinism and save/load after two seasons finishing the year identically, `government_purchase_records` round trip and old saves without the field. 64 checks.
 
+- `test_s5_generations_gate.gd` — S5 gate checks: life stages and youth apprenticeship (age factor 0 / 0.5 / 1.0 / 0.7, job from 14, apprentice half output, full at 18, elder 0.7, aging +1/season); new households take 20% of family coins, food and wood (`starting_support`, stone stays, coins conserved); death chance table from 55 at (age − 54)% with hunger +5%, winter cold +5%, healer −2%, poor health +6% (age 70 + hunger + winter cold + health 50 = 32%); inheritance keeps every hundredth (100.01 among four heirs → 25.01 / 25.00 / 25.00 / 25.00 at home, ledger + home share equal the estate, no money created, equal shares for sons and daughters; debts paid first; debt beyond assets written off and recorded; food/wood reserves inherited by a sole heir; no heirs → treasury); kinship check and newcomers into vacant houses at 60+ mood; the 200-season auto-player run (invariants every 10 seasons, coin conservation and inheritance ledger equal to the summary every season, 6 generations, 162 peak population, 265 births, 209 deaths, 39 arrivals, 4 closed households, 142 alive at the end), save/load continuation from season 150 with identical summaries and end state, and 40-season determinism. 334 checks.
+
 ## Run
 
 All suites at once (about 35 s):
@@ -62,6 +64,7 @@ godot --headless --path . --script res://tests/test_behaviour.gd
 godot --headless --path . --script res://tests/test_s11_combat_training.gd
 godot --headless --path . --script res://tests/test_s10_industry.gd
 godot --headless --path . --script res://tests/test_s4_buyer_order.gd
+godot --headless --path . --script res://tests/test_s5_generations_gate.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

@@ -1393,29 +1393,48 @@ func _settle_estate(household: HouseholdData, deceased: PersonData, summary: Dic
 		if pay > 0 and treasury.transfer(account, "treasury", pay, "loan_repayment"):
 			loan["principal"] = principal - pay
 	var estate := treasury.balance(account)
-	if estate <= 0:
-		return
 	var heirs: Array[PersonData] = []
 	for person in persons.values():
 		if person.alive and not person.departed and (person.father_id == deceased.id or person.mother_id == deceased.id):
 			heirs.append(person)
 	if heirs.is_empty():
-		if treasury.transfer(account, "treasury", estate, "inheritance_treasury"):
+		if estate > 0 and treasury.transfer(account, "treasury", estate, "inheritance_treasury"):
 			summary["inheritance_to_treasury"] = int(summary.get("inheritance_to_treasury", 0)) + estate
 		return
 	heirs.sort_custom(func(a: PersonData, b: PersonData) -> bool: return a.id < b.id)
 	var count := heirs.size()
-	var base := estate / count
-	var remainder := estate % count
-	for index in count:
-		var heir: PersonData = heirs[index]
-		var share := base + (1 if index < remainder else 0)
-		if share <= 0:
+	if estate > 0:
+		var base := estate / count
+		var remainder := estate % count
+		for index in count:
+			var heir: PersonData = heirs[index]
+			var share := base + (1 if index < remainder else 0)
+			if share <= 0:
+				continue
+			summary["inheritances"] = int(summary.get("inheritances", 0)) + share
+			var target: HouseholdData = households.get(heir.household_id)
+			if target != null and target.id != household.id:
+				treasury.transfer(account, _account(target.id), share, "inheritance")
+	# Private food and fuel reserves are inherited too (Family System §12): while dependent
+	# children still live in the home the stock stays there for their support; otherwise it is
+	# split equally among the heirs (the first heir takes the float remainder).
+	if not living_members(household).is_empty():
+		return
+	for good in ["food", "wood"]:
+		var amount := float(household.stock.get(good, 0.0))
+		if amount <= 0.0001:
 			continue
-		summary["inheritances"] = int(summary.get("inheritances", 0)) + share
-		var target: HouseholdData = households.get(heir.household_id)
-		if target != null and target.id != household.id:
-			treasury.transfer(account, _account(target.id), share, "inheritance")
+		household.stock[good] = 0.0
+		var share_amount := amount / float(count)
+		for index in count:
+			var heir: PersonData = heirs[index]
+			var target: HouseholdData = households.get(heir.household_id)
+			if target == null or target.id == household.id:
+				continue
+			var part := share_amount
+			if index == 0:
+				part += amount - share_amount * float(count)
+			target.stock[good] = float(target.stock.get(good, 0.0)) + part
 
 
 func _after_death_household(household: HouseholdData, summary: Dictionary) -> void:
@@ -1476,6 +1495,11 @@ func _close_household(household: HouseholdData, reason: String, summary) -> void
 		items.erase(inst.instance_id)
 	household.stock = {"food": 0.0, "wood": 0.0, "stone": 0.0}
 	household.member_ids.clear()
+	# No residents means no debtor: an unpaid loan beyond the estate is written off, never inherited.
+	if loans.has(household.id):
+		loans.erase(household.id)
+		if summary != null:
+			summary["debts_written_off"] = int(summary.get("debts_written_off", 0)) + 1
 	vacant_houses.append(household.house_level)
 	closed_household_ids.append(household.id)
 	households.erase(household.id)
