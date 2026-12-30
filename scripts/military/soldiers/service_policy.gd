@@ -17,7 +17,8 @@ extends Resource
 @export var professional_min_age: int = 18
 @export var professional_max_age: int = 45
 @export var militia_min_age: int = 18
-@export var militia_max_age: int = 50
+## Call to arms (Character Behaviour System §5.1): adults 18-54 fight, 55+ defend near home.
+@export var militia_max_age: int = 54
 @export var professional_min_resilience: float = 15.0
 @export var militia_min_resilience: float = 10.0
 @export var retirement_age: int = 55

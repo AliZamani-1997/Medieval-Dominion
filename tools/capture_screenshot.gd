@@ -146,6 +146,38 @@ func _init() -> void:
 			var hud := scene.get("_hud") as GameHud
 			if hud != null and military_demo:
 				hud.set_panel_state(true, true)
+	if args.has("toarms"):
+		# S11: armoury gear, a training enrolment, the alarm bell (call to arms) and a fight.
+		var arms_society := scene.get("society") as PopulationManager
+		var arms_military := scene.get("military") as MilitaryManager
+		var arms_combat := scene.get("combat") as CombatManager
+		var arms_training := scene.get("training") as TrainingManager
+		if arms_society != null and arms_military != null and arms_combat != null and arms_training != null:
+			var arms_jobs: Array[StringName] = [
+				&"woodcutter", &"farmer", &"quarryman", &"farmer",
+				&"builder", &"farmer", &"guard", &"farmer",
+			]
+			for index in arms_jobs.size():
+				arms_society.assign_job(index + 1, arms_jobs[index])
+			var arms_clock := scene.get_node_or_null("TimeController") as TimeController
+			if arms_clock != null:
+				arms_clock.season_elapsed = 50.0
+				arms_society.set_schedule_time(50.0)
+			for definition_id in [&"weapon_spear", &"shield_wooden", &"armor_gambeson",
+					&"helmet_iron", &"weapon_sword", &"weapon_bow"]:
+				arms_military.equipment.add_instance(definition_id, "government", 0, 0.9)
+			arms_training.enroll(1, &"melee")
+			scene.call("_ring_bell", &"alarm")
+			arms_combat.advance(10.0)
+			arms_combat.start_encounter("wolves", [{"kind": "wolf", "count": 2}])
+			arms_combat.advance(0.5)
+			var arms_panel := scene.get("_military_panel") as MilitaryPanel
+			if arms_panel != null:
+				arms_panel.visible = true
+				arms_panel.refresh()
+			var arms_hud := scene.get("_hud") as GameHud
+			if arms_hud != null:
+				arms_hud.set_panel_state(false, true)
 	if pause_demo and scene.has_method("_open_pause_menu"):
 		scene.call("_open_pause_menu")
 		var pause_menu := scene.get("_pause_menu") as PauseMenu

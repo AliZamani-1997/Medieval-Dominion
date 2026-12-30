@@ -12,10 +12,13 @@ const CANDIDATE_SCROLL_HEIGHT := 176.0
 
 var military: MilitaryManager
 var society: PopulationManager
+var combat: CombatManager
+var training: TrainingManager
 var _prof_chip: PanelContainer
 var _militia_chip: PanelContainer
 var _equipment_chip: PanelContainer
 var _jobs_chip: PanelContainer
+var _training_chip: PanelContainer
 var _store_chips: Dictionary = {}
 var _soldier_box: VBoxContainer
 var _candidate_box: VBoxContainer
@@ -27,9 +30,12 @@ var _message: String = ""
 var _updating: bool = false
 
 
-func setup(p_military: MilitaryManager, p_society: PopulationManager) -> void:
+func setup(p_military: MilitaryManager, p_society: PopulationManager,
+		p_combat: CombatManager = null, p_training: TrainingManager = null) -> void:
 	military = p_military
 	society = p_society
+	combat = p_combat
+	training = p_training
 	anchor_left = 0.0
 	anchor_right = 0.0
 	anchor_top = 0.0
@@ -69,6 +75,28 @@ func setup(p_military: MilitaryManager, p_society: PopulationManager) -> void:
 	summary_row.add_child(_equipment_chip)
 	_jobs_chip = UiIcons.chip("workshop", "0", UiTheme.COLOR_TEXT, "Production jobs")
 	summary_row.add_child(_jobs_chip)
+
+	# Character Behaviour System §5-§6: call to arms and guard training at a glance.
+	var muster_row := HBoxContainer.new()
+	muster_row.add_theme_constant_override("separation", 6)
+	root.add_child(muster_row)
+	var to_arms := UiIcons.small_icon_button("sword",
+		"Call to arms: militia rally with what is in hand or fetch armoury gear (B rings the alarm)",
+		&"SmallButton", UiTheme.COLOR_BAD, 16.0)
+	to_arms.name = "Btn_to_arms"
+	to_arms.text = "To arms"
+	to_arms.pressed.connect(_on_to_arms)
+	muster_row.add_child(to_arms)
+	var stand_down := UiIcons.small_icon_button("militia",
+		"Stand down: orders end, government gear returns, militia compensation settles",
+		&"SmallButton", UiTheme.COLOR_INFO, 16.0)
+	stand_down.name = "Btn_stand_down"
+	stand_down.text = "Stand down"
+	stand_down.pressed.connect(_on_stand_down)
+	muster_row.add_child(stand_down)
+	_training_chip = UiIcons.chip("militia", "0/0", UiTheme.COLOR_ACCENT,
+		"Guard training: enrolled trainees / training places of the current guard building")
+	muster_row.add_child(_training_chip)
 
 	var store_row := HBoxContainer.new()
 	store_row.add_theme_constant_override("separation", 6)
@@ -316,6 +344,11 @@ func refresh() -> void:
 	UiIcons.set_chip(_militia_chip, "%d" % military.militia_count())
 	UiIcons.set_chip(_equipment_chip, "%d" % military.equipment.active_instance_count())
 	UiIcons.set_chip(_jobs_chip, "%d" % military.equipment.jobs.size())
+	if _training_chip != null:
+		if training != null:
+			UiIcons.set_chip(_training_chip, "%d/%d" % [training.enrollment_count(), training.places()])
+		else:
+			UiIcons.set_chip(_training_chip, "0/0")
 	for good in MATERIALS:
 		UiIcons.set_chip(_store_chips[good], "%.0f" % float(military.equipment.store.get(good, 0.0)))
 	for row in _soldier_box.get_children():
@@ -378,6 +411,29 @@ func _on_recruit(person_id: int) -> void:
 func _on_mobilize(person_id: int) -> void:
 	var result := military.mobilize_militia(person_id)
 	_message = "Mobilized." if bool(result.get("ok", false)) else "Militia refused: %s" % str(result.get("reason", ""))
+	refresh()
+
+
+func _on_to_arms() -> void:
+	if combat == null:
+		_message = "Call to arms is not available."
+		refresh()
+		return
+	var result := combat.call_to_arms()
+	_message = "To arms: %d answered, %d defending home, %d sheltered." % [
+		int(result.get("called", 0)), (result.get("home_defence", []) as Array).size(),
+		(result.get("sheltered", {}) as Dictionary).size()]
+	refresh()
+
+
+func _on_stand_down() -> void:
+	if combat == null:
+		_message = "Call to arms is not available."
+		refresh()
+		return
+	var result := combat.stand_down_arms()
+	_message = "Stood down: %d returned to work (compensation %s)." % [
+		int(result.get("stood_down", 0)), SocietyPanel._format_coins(int(result.get("compensation", 0)))]
 	refresh()
 
 

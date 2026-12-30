@@ -27,6 +27,9 @@ var military: Dictionary = {}
 var condition: Dictionary = {"fatigue": 0.0, "morale": 60.0, "stress": 0.0}
 ## skill_id -> {"level": int, "xp": float}; learned data, never copied genetic traits.
 var skills: Dictionary = {}
+## Character Behaviour System §6 combat skills 0..100 (melee, archery, defence, ...), kept in
+## step with the person's record while service is active.
+var combat_skills: Dictionary = {}
 var seasons_served: int = 0
 var unpaid_wages: int = 0
 var unpaid_compensation: int = 0

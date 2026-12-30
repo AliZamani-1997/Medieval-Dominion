@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GuardBuilding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/guard_building.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+level = 3
+display_name = "Keep"
+places = 8
+skill_cap = 90.0
+cost_per_trainee = 3000

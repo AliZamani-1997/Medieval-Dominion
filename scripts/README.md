@@ -19,7 +19,7 @@ GDScript runtime code for the Godot 4 project.
 - `economy/` — treasury ledger and fixed-price market. See [economy/README.md](economy/README.md).
 - `items/` — durable item definitions and instances. See [items/README.md](items/README.md).
 - `simulation/` — visual daily schedule, weather controller and the M08 villager/soldier body layer. See [simulation/README.md](simulation/README.md).
-- `military/` — M04 Soldier System and Military Equipment System (profiles, recruitment, militia, roles, training, wages, equipment, production, repair, recovery, salvage). See [military/README.md](military/README.md).
+- `military/` — M04 Soldier System and Military Equipment System (profiles, recruitment, militia, roles, training, wages, equipment, production, repair, recovery, salvage) plus `combat/` (S11 call to arms, combat encounters, squads, orders/stances/formations and guard-building training). See [military/README.md](military/README.md).
 - `animals/` — M05 Animal System: species, individuals, hunting, background populations, domestication, products, visuals. See [animals/README.md](animals/README.md).
 - `challenges/` — M05 Challenge System: definitions, instances, detection, random events, chains, responses, failure configuration, difficulty. See [challenges/README.md](challenges/README.md).
 - `world/` — M06 environment layer: town buildings, forest, grass, rocks, pond, roads, weather effects, quality presets. See [world/README.md](world/README.md).

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TrainingCourse" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/training_course.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"conditioning"
+display_name = "Conditioning"
+skill_id = &"conditioning"
+description = "Strength or speed (limits in section 12)."
+attribute_gains = {
+}
+choice_attributes = Array[String](["strength", "speed"])
+attribute_gain = 1

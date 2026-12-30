@@ -8,6 +8,7 @@ Static soldier data (Soldier System §25).
 - `skills/` — 7 `SkillDefinition` resources. See [skills/README.md](skills/README.md).
 - `roles/` — 6 `SoldierRoleDefinition` resources. See [roles/README.md](roles/README.md).
 - `training/` — 6 `TrainingProgram` resources. See [training/README.md](training/README.md).
+- `combat/` — S11 Character Behaviour System §5-§6 data: `combat_policy.tres`, 13 `WeaponProfile`, 5 `ShieldProfile`, 7 `ArmorProfile`, 7 `TrainingCourse` and 3 `GuardBuilding` resources. See [combat/README.md](combat/README.md).
 
 ## Conventions
 

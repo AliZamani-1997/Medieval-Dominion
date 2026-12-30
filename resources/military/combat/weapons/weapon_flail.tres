@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/weapon_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flail"
+display_name = "Flail"
+damage = 19.0
+reach = 1.3
+attack_seconds = 1.7
+clip = &"OVERHEAD"
+ranged = false
+ammo = 0
+two_handed = false
+armour_pierce = 0.0
+shield_block_multiplier = 0.5
+charge_multiplier = 1.0
+definition_ids = Array[StringName]([])

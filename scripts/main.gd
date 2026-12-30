@@ -33,6 +33,8 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 @onready var society: PopulationManager = $Society
 
 var military: MilitaryManager
+var training: TrainingManager
+var combat: CombatManager
 var weather: WeatherController
 var animals: AnimalManager
 var challenges: ChallengeManager
@@ -73,6 +75,18 @@ func _ready() -> void:
 	military.name = "Military"
 	add_child(military)
 	military.setup(society, 1, true)
+	# Character Behaviour System §5-§6: call to arms / combat and guard-building training.
+	training = TrainingManager.new()
+	training.name = "Training"
+	add_child(training)
+	training.setup(society, military)
+	society.attach_training(training)
+	combat = CombatManager.new()
+	combat.name = "Combat"
+	add_child(combat)
+	combat.setup(society, military, behaviour, 1)
+	combat.training = training
+	society.attach_combat(combat)
 	production = ProductionManager.new()
 	production.name = "Production"
 	add_child(production)
@@ -195,7 +209,7 @@ func _setup_hud() -> void:
 
 	_military_panel = MilitaryPanel.new()
 	layer.add_child(_military_panel)
-	_military_panel.setup(military, society)
+	_military_panel.setup(military, society, combat, training)
 	_military_panel.visible = false
 	_military_panel.close_requested.connect(_toggle_military_panel)
 
@@ -339,8 +353,13 @@ func _on_pause_quit() -> void:
 
 func _ring_bell(signal_name: StringName) -> void:
 	## Village bell (Character Behaviour System §7): alarm (B), gathering (V) or fire (F).
+	## The alarm bell is also the call to arms (§5.2): militia answer at once.
 	if behaviour.ring_bell(signal_name, time_controller.season_elapsed):
 		_hud.show_message("Village bell: %s" % String(BehaviourRules.BELL_TEXT.get(signal_name, str(signal_name))), "alert", 5.0)
+		if signal_name == &"alarm" and combat != null:
+			var result := combat.call_to_arms()
+			_hud.show_message("To arms! %d answered the call, %d defending home." % [
+				int(result.get("called", 0)), (result.get("home_defence", []) as Array).size()], "alert", 6.0)
 
 
 func _on_activity_reported(report: Dictionary) -> void:
@@ -417,6 +436,8 @@ func _process(delta: float) -> void:
 	society.set_schedule_time(time_controller.season_elapsed)
 	# Behaviour decisions, energy, lost work time and job chains run on simulation time.
 	behaviour.advance(sim_delta, time_controller.season_elapsed)
+	# Call to arms mustering and the fixed-tick combat simulation run on simulation time too.
+	combat.advance(sim_delta)
 	# Visual daily routine: villagers walk to work, work, eat at home and sleep indoors.
 	var focus := Vector2(camera.target.x, camera.target.z)
 	_workers.update_visuals(sim_delta, time_controller.season_elapsed, focus)
@@ -498,6 +519,8 @@ func _save() -> bool:
 		"challenges": challenges.to_dict(),
 		"production": production.to_dict(),
 		"behaviour": behaviour.to_dict(),
+		"combat": combat.to_dict(),
+		"training": training.to_dict(),
 	}
 	var err := SaveManager.save_game(state)
 	if err == OK:
@@ -533,6 +556,10 @@ func _load() -> bool:
 			production.from_dict(state["production"])
 		if state.has("behaviour"):
 			behaviour.from_dict(state["behaviour"])
+		if state.has("training"):
+			training.from_dict(state["training"])
+		if state.has("combat"):
+			combat.from_dict(state["combat"])
 		_panel.refresh()
 		_military_panel.refresh()
 		_challenges_panel.refresh()

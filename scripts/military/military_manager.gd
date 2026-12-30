@@ -304,6 +304,8 @@ func _create_profile(person: PersonData, service_type: StringName) -> SoldierSer
 	profile.skills = {}
 	for skill_id in skills:
 		profile.skills[skill_id] = {"level": 0, "xp": 0.0}
+	# Combat skills learned before service (guard training) carry into the service profile.
+	profile.combat_skills = person.combat_skills.duplicate()
 	profile.morale_state = SoldierRules.morale_state(policy.starting_morale)
 	profiles[profile.service_profile_id] = profile
 	return profile
@@ -1075,6 +1077,9 @@ func to_dict() -> Dictionary:
 		for skill_id in profile.skills:
 			var record: Dictionary = profile.skills[skill_id]
 			skill_map[String(skill_id)] = {"level": int(record.get("level", 0)), "xp": float(record.get("xp", 0.0))}
+		var combat_map: Dictionary = {}
+		for skill_id in profile.combat_skills:
+			combat_map[String(skill_id)] = float(profile.combat_skills[skill_id])
 		profile_list.append({
 			"service_profile_id": profile.service_profile_id,
 			"person_id": profile.person_id,
@@ -1093,6 +1098,7 @@ func to_dict() -> Dictionary:
 			"military": profile.military.duplicate(true),
 			"condition": profile.condition.duplicate(true),
 			"skills": skill_map,
+			"combat_skills": combat_map,
 			"seasons_served": profile.seasons_served,
 			"unpaid_wages": profile.unpaid_wages,
 			"unpaid_compensation": profile.unpaid_compensation,
@@ -1179,6 +1185,10 @@ func from_dict(data: Dictionary) -> void:
 				"level": int(record.get("level", 0)), "xp": float(record.get("xp", 0.0)),
 			}
 		profile.skills = skill_map
+		var combat_skills: Dictionary = {}
+		for skill_id in raw.get("combat_skills", {}):
+			combat_skills[StringName(str(skill_id))] = float(raw["combat_skills"][skill_id])
+		profile.combat_skills = combat_skills
 		profile.seasons_served = int(raw.get("seasons_served", 0))
 		profile.unpaid_wages = int(raw.get("unpaid_wages", 0))
 		profile.unpaid_compensation = int(raw.get("unpaid_compensation", 0))

@@ -194,6 +194,27 @@ func _command_activity(person: PersonData) -> Activity:
 	var cmd_type := str(person.command.get("type", "move"))
 	var target := str(person.command.get("target", "rally_point"))
 	match cmd_type:
+		"to_arms":
+			# Call to arms (§5.2): stop work, fetch gear or rally at the rally point, fight;
+			# adults 55+ defend only near home.
+			var phase := str(person.command.get("phase", "rally"))
+			var role := CombatRules.role_name(StringName(str(person.command.get("role", "militia"))))
+			if bool(person.command.get("home_defence", false)):
+				act.state = &"WAITING"
+				act.target = &"home"
+				act.reason = "To arms: defending near home"
+			elif phase == "fight":
+				act.state = &"FIGHTING"
+				act.target = &"rally_point"
+				act.reason = "Fighting: %s" % role
+			elif phase == "muster":
+				act.state = &"PREPARING_FOR_WORK"
+				act.target = &"armoury"
+				act.reason = "To arms: fetching gear from the armoury (%s)" % role
+			else:
+				act.state = &"PREPARING_FOR_WORK"
+				act.target = &"rally_point"
+				act.reason = "To arms: rallying at the rally point (%s)" % role
 		"hold":
 			act.state = &"WAITING"
 			act.reason = "Order: holding position"

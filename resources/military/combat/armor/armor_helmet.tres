@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ArmorProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/armor_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"helmet"
+display_name = "Helmet"
+protection = 0.08
+speed_penalty = 0.01
+slot = &"HEAD"
+definition_ids = Array[StringName]([&"helmet_iron"])

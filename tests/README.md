@@ -24,6 +24,8 @@ Headless GDScript rule checks (run with `--headless --script`).
 - `test_assets.gd` — S1 asset pipeline checks: every curated building loads with 10 or fewer saved materials and within its level triangle budget, each has a `_LOD1` proxy (4 or fewer materials, at most a third of the triangles), `StageBuilder.spawn_model` adds a static collision box, a navigation obstacle and LOD distance ranges to buildings only (crops stay plain models). 254 checks.
 - `test_behaviour.gd` — Character Behaviour System checks: six job chains as data (100 s per season, clip names, season flags, fallback-only steps), every chain completes all steps in every season, blocked chains recover (missing tool, seed, full storage, missing materials with wait and lost day), work share formula and exact output drop, interruption resume and saved chain step, player order and Stand down, animations off giving identical economic results, control modes (single, group, job, village; previous mode restored), priority layers (danger > health > command > schedule), bell signals and who answers the alarm, free job score and 0.15 margin, family trade, ambition match, wage jobs never self-selected, workplace places, energy drain/restore and low-energy rest, spirit drift without production effect, free-time choice for adults and children, chronicle caps and entries, ambitions (craft, house, school), earned names, master and apprentice, save/load mid-day and continuing identically. 278 checks.
 
+- `test_s11_combat_training.gd` — Character Behaviour System §5-§6 checks: catalog (13 weapons, 5 shields, 7 armour, 7 courses, 3 guard buildings) and the rule tables; hit/block/damage/move/morale/death/course-gain formulas; carried items → role and combat values (bow, spear, sword with and without shield, tool, gambeson, helmet, mail); call-to-arms eligibility (children, youth, pregnant, low health sheltered; 18–54 fight; 55+ defend near home; keep-one-parent-home policy); ten call/stand-down cycles with no duplicated person or item and all armoury gear returned; muster timing, armoury fetch and readable activities; an encounter against a wolf (archer ammo, attacks, victory, Wolfslayer title, chronicle, professional soldiers always ready); morale events (outnumbered, low health, leader nearby), fleeing below 25 and rallying after 10 s; forced death and survivor branches (10 health, scar −5 attribute/+5 discipline, two-season recovery); squads (4–12, best leader), formations (shield wall speed 0.6×), orders and stances; guard training (places, cost, trainee half work share, gain formula, building caps 30/60/90, instructor rule above 30, Conditioning +1 attribute, idle decay, drill day); save/load in the middle of a fight with identical continuation; determinism. 317 checks.
+
 ## Run
 
 All suites at once (about 35 s):
@@ -53,6 +55,7 @@ godot --headless --path . --script res://tests/test_production.gd
 godot --headless --path . --script res://tests/test_needs_housing.gd
 godot --headless --path . --script res://tests/test_s9_animals_gate.gd
 godot --headless --path . --script res://tests/test_behaviour.gd
+godot --headless --path . --script res://tests/test_s11_combat_training.gd
 ```
 
 Exit code 0 when all checks pass; prints `RESULT checks=N failures=0`.

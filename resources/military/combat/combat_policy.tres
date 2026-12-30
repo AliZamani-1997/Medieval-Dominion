@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="CombatPolicy" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/combat_policy.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+policy_id = &"default"
+fight_min_age = 18
+fight_max_age = 54
+fight_min_health = 40.0
+elder_age = 55
+keep_one_parent_home = false
+young_child_age = 18
+gear_base_seconds = 2.0
+gear_seconds_per_piece = 1.5
+gear_max_seconds = 8.0
+hit_base = 0.65
+hit_skill_divisor = 200.0
+hit_min = 0.15
+hit_max = 0.95
+block_base_factor = 0.5
+block_skill_divisor = 200.0
+damage_strength_base = 0.7
+damage_strength_divisor = 167.0
+damage_resilience_divisor = 500.0
+base_walk_speed = 1.7
+protection_cap = 0.65
+morale_base = 40.0
+morale_spirit = 0.3
+morale_discipline = 0.2
+morale_ally_falls = -10.0
+morale_low_health = -10.0
+morale_outnumbered = -15.0
+morale_leader_near = 10.0
+morale_defending_home = 15.0
+morale_flee_threshold = 25.0
+rally_seconds = 10.0
+leader_radius = 10.0
+ally_fall_radius = 10.0
+low_health_threshold = 40.0
+outnumbered_ratio = 2.0
+death_chance_base = 0.35
+death_chance_healer = 0.2
+death_chance_armour = 0.1
+death_chance_min = 0.05
+survivor_health = 10.0
+scar_chance = 0.2
+scar_attribute_penalty = 5.0
+scar_discipline_bonus = 5.0
+wound_recovery_per_season = 45.0
+shield_wall_block_bonus = 0.15
+shield_wall_speed_multiplier = 0.6
+loose_missile_hit_multiplier = 0.75
+tick_seconds = 0.25
+enemy_start_distance = 12.0
+defender_spacing = 1.2
+home_defence_distance = 3.0
+hostile_profiles = {
+"wolf": {
+"armour": 0.0,
+"attack_seconds": 1.2,
+"damage": 10.0,
+"health": 35.0,
+"morale": 60.0,
+"name": "Wolf",
+"ranged": false,
+"reach": 1.0,
+"resilience": 30.0,
+"skill": 30.0,
+"speed": 5.5
+},
+"boar": {
+"armour": 0.0,
+"attack_seconds": 1.6,
+"damage": 16.0,
+"health": 60.0,
+"morale": 70.0,
+"name": "Boar",
+"ranged": false,
+"reach": 1.0,
+"resilience": 45.0,
+"skill": 20.0,
+"speed": 5.0
+},
+"bandit": {
+"armour": 0.1,
+"attack_seconds": 1.4,
+"damage": 16.0,
+"health": 70.0,
+"morale": 60.0,
+"name": "Bandit",
+"ranged": false,
+"reach": 1.2,
+"resilience": 35.0,
+"skill": 40.0,
+"speed": 4.5
+},
+"bandit_archer": {
+"armour": 0.0,
+"attack_seconds": 2.5,
+"damage": 12.0,
+"health": 55.0,
+"morale": 55.0,
+"name": "Bandit archer",
+"ranged": true,
+"reach": 18.0,
+"resilience": 30.0,
+"skill": 35.0,
+"speed": 4.2
+}
+}

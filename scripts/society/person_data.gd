@@ -82,9 +82,26 @@ var titles: Array[String] = []
 var chronicle: Array[Dictionary] = []
 var chronicle_older: int = 0
 
+# ---- Character Behaviour System §5-§6 (S11) ----
+
+## Combat skills 0..100 (melee, archery, defence, conditioning, discipline, leadership, field_care).
+var combat_skills: Dictionary = {}
+## Idle seasons per combat skill (after 4 idle seasons an unused skill fades by 2 per season).
+var combat_skill_idle: Dictionary = {}
+## Peak value per combat skill (unused skills never fade below half their peak).
+var combat_skill_peaks: Dictionary = {}
+## Recovering from battle wounds: health returns over 1-2 seasons; wounded people do not fight.
+var wounded: bool = false
+## Number of battle scars kept (each: -5 one physical attribute, +5 discipline).
+var scars: int = 0
+
 
 func attr(key: String) -> float:
 	return float(attributes.get(key, 0.0))
+
+
+func combat_skill(skill_id: StringName) -> float:
+	return float(combat_skills.get(skill_id, 0.0))
 
 
 func is_adult() -> bool:

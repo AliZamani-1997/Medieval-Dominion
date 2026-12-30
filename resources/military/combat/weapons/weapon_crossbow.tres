@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/weapon_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crossbow"
+display_name = "Crossbow"
+damage = 24.0
+reach = 28.0
+attack_seconds = 4.5
+clip = &"SHOOT_CROSSBOW"
+ranged = true
+ammo = 16
+two_handed = false
+armour_pierce = 0.3
+shield_block_multiplier = 1.0
+charge_multiplier = 1.0
+definition_ids = Array[StringName]([])

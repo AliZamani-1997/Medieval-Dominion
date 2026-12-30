@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GuardBuilding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/guard_building.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+level = 1
+display_name = "Watch platform"
+places = 2
+skill_cap = 30.0
+cost_per_trainee = 1000

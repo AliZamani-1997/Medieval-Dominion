@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TrainingCourse" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/training_course.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"field_care"
+display_name = "Field care"
+skill_id = &"field_care"
+description = "Lowers the death chance of nearby wounded."
+attribute_gains = {
+}
+choice_attributes = Array[String]([])
+attribute_gain = 0

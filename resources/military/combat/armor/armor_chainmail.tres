@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ArmorProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/military/combat/armor_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"chainmail"
+display_name = "Chainmail"
+protection = 0.4
+speed_penalty = 0.1
+slot = &"BODY"
+definition_ids = Array[StringName]([&"armor_mail"])

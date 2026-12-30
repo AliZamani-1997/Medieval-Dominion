@@ -176,6 +176,10 @@ var military = null
 var animals = null
 ## Optional BehaviourManager attached (Character Behaviour System): work share and season hooks.
 var behaviour = null
+## Optional CombatManager attached (Character Behaviour System §5): wound recovery hook.
+var combat = null
+## Optional TrainingManager attached (Character Behaviour System §6): trainee work share hook.
+var training = null
 ## Season of the representative day in progress (SPRING, SUMMER, AUTUMN, WINTER).
 var current_season: String = "SPRING"
 ## Life chronicle of the village (latest entries; per-person entries live on PersonData).
@@ -200,6 +204,16 @@ func attach_military(manager) -> void:
 func attach_animals(manager) -> void:
 	## Connects the Animal System: working animals owned by a household add a job bonus.
 	animals = manager
+
+
+func attach_combat(manager) -> void:
+	## Connects the combat layer: battle wound recovery at season end.
+	combat = manager
+
+
+func attach_training(manager) -> void:
+	## Connects guard training: trainees keep half work share; season-end skill gains.
+	training = manager
 
 
 func setup(seed_value: int = 1, with_starting_stock: bool = true) -> void:
@@ -693,6 +707,9 @@ func process_season(season_name: String, year: int) -> Dictionary:
 			amount *= behaviour.work_share(person)
 		if military != null:
 			amount *= military.work_factor(person.id)
+		# Guard training (§6): trainees keep half their work share; a drill day costs militia 0.2.
+		if training != null:
+			amount *= training.work_factor(person.id)
 		if job.id == &"farmer":
 			amount *= float(SocietyRules.FARM_MULTIPLIER.get(season_name, 1.0))
 		if animals != null:
@@ -822,6 +839,12 @@ func process_season(season_name: String, year: int) -> Dictionary:
 	# 6b. Military service: experience, skills, morale, fatigue, readiness and equipment wear.
 	if military != null:
 		military.process_season(season_name, year, summary)
+
+	# 6c. Combat wounds recover over 1-2 seasons; guard training grants season gains and decay.
+	if combat != null:
+		combat.on_season_ended(season_name, year, summary)
+	if training != null:
+		training.on_season_ended(season_name, year, summary)
 
 	summary["treasury"] = treasury.balance("treasury")
 	summary["household_coins"] = {}
@@ -1989,6 +2012,20 @@ func _shopper_ids() -> Dictionary:
 
 # ------------------------------------------------------------------ save / load
 
+func _float_map_to_strings(source: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for key in source:
+		result[str(key)] = float(source[key])
+	return result
+
+
+func _int_map_to_strings(source: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for key in source:
+		result[str(key)] = int(source[key])
+	return result
+
+
 func to_dict() -> Dictionary:
 	var person_list: Array = []
 	for person in persons.values():
@@ -2044,6 +2081,11 @@ func to_dict() -> Dictionary:
 			"health": person.health,
 			"social_need": person.social_need,
 			"personal_satisfaction": person.personal_satisfaction,
+			"combat_skills": _float_map_to_strings(person.combat_skills),
+			"combat_skill_idle": _int_map_to_strings(person.combat_skill_idle),
+			"combat_skill_peaks": _float_map_to_strings(person.combat_skill_peaks),
+			"wounded": person.wounded,
+			"scars": person.scars,
 		})
 	var household_list: Array = []
 	for household in households.values():
@@ -2188,6 +2230,20 @@ func from_dict(data: Dictionary) -> void:
 		person.health = float(raw.get("health", 100.0))
 		person.social_need = float(raw.get("social_need", 70.0))
 		person.personal_satisfaction = float(raw.get("personal_satisfaction", 70.0))
+		person.wounded = bool(raw.get("wounded", false))
+		person.scars = int(raw.get("scars", 0))
+		var combat_map: Dictionary = {}
+		for key in raw.get("combat_skills", {}):
+			combat_map[StringName(str(key))] = float(raw["combat_skills"][key])
+		person.combat_skills = combat_map
+		var idle_map: Dictionary = {}
+		for key in raw.get("combat_skill_idle", {}):
+			idle_map[StringName(str(key))] = int(raw["combat_skill_idle"][key])
+		person.combat_skill_idle = idle_map
+		var peak_map: Dictionary = {}
+		for key in raw.get("combat_skill_peaks", {}):
+			peak_map[StringName(str(key))] = float(raw["combat_skill_peaks"][key])
+		person.combat_skill_peaks = peak_map
 		persons[person.id] = person
 	for raw in data.get("households", []):
 		var household := HouseholdData.new()
