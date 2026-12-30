@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WorkshopRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/production/workshop_recipe.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = &"recipe_leather"
+display_name = "Tan Leather"
+workshop_type = &"tannery"
+inputs = {
+"raw_hide": 3.0
+}
+outputs = {
+"leather": 2.0
+}
+base_duration = 25.0

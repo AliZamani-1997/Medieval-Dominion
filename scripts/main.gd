@@ -91,6 +91,8 @@ func _ready() -> void:
 	production.name = "Production"
 	add_child(production)
 	production.setup(society)
+	# S10: processed industry materials (iron, leather, cloth) can be delivered to the armoury.
+	production.equipment = military.equipment
 	_workers = WorkerVisualManager.new()
 	_workers.name = "VillageVisuals"
 	add_child(_workers)

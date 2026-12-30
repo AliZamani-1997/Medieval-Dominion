@@ -1,20 +1,31 @@
 class_name ProductionManager
 extends Node
-## S8 civilian workshops (Resource Economy §9–10, Closed Living Economy §11): the government
+## S8/S10 civilian workshops (Resource Economy §9–10, Closed Living Economy §11): the government
 ## buys raw inputs from the trader, runs data-driven recipes over simulation time and sells
-## the processed goods to the trader within the yearly limits. Goods live in one store;
-## money moves only through the treasury ledger.
+## the processed goods to the trader within the yearly limits. S10 adds the industry chains:
+## smelting (iron, copper), tanning (leather), weaving (cloth, linen) and the blacksmith
+## (forged tools restock the market shelf). Processed materials can also be handed to the
+## military equipment store without moving coins. Goods live in one store; money moves only
+## through the treasury ledger.
 
 signal state_changed
 
 const RECIPE_DIR := "res://resources/production/recipes/"
-const WORKSHOP_TYPES: Array[StringName] = [&"sawmill", &"splitter", &"mill", &"bakery", &"brickworks"]
-const RAW_INPUTS: Array[String] = ["food", "wood", "stone", "clay"]
+const WORKSHOP_TYPES: Array[StringName] = [
+	&"sawmill", &"splitter", &"mill", &"bakery", &"brickworks",
+	&"smelter", &"tannery", &"weaver", &"blacksmith",
+]
+const RAW_INPUTS: Array[String] = [
+	"food", "wood", "stone", "clay",
+	"iron_ore", "copper_ore", "coal", "raw_hide", "raw_wool", "flax",
+]
 const STATUS_IN_PROGRESS := &"IN_PROGRESS"
 const STATUS_COMPLETED := &"COMPLETED"
 const RECORD_LIMIT := 200
 
 var society: PopulationManager = null
+## Military equipment store that accepts processed materials (internal transfer, no coins).
+var equipment: EquipmentManager = null
 var recipes: Dictionary = {}         # StringName -> WorkshopRecipe
 var store: Dictionary = {}           # good -> units held by the government workshops
 var orders: Dictionary = {}          # int -> order dictionary
@@ -54,10 +65,17 @@ func _reset_state() -> void:
 
 
 func recipe_ids() -> Array[StringName]:
+	## Recipe ids in workshop order (sawmill … blacksmith) and by id inside one workshop, so
+	## the panel and the save data always list recipes in the same progression order.
 	var ids: Array[StringName] = []
 	for recipe_id in recipes:
 		ids.append(recipe_id)
-	ids.sort()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool:
+		var wa := WORKSHOP_TYPES.find((recipes[a] as WorkshopRecipe).workshop_type)
+		var wb := WORKSHOP_TYPES.find((recipes[b] as WorkshopRecipe).workshop_type)
+		if wa != wb:
+			return wa < wb
+		return String(a) < String(b))
 	return ids
 
 
@@ -104,8 +122,32 @@ func input_cost(recipe_id: StringName) -> int:
 	return cost
 
 
+func raw_input_cost(recipe_id: StringName) -> int:
+	## Coin cost of the raw inputs Buy can purchase for one run (processed inputs such as
+	## flour or iron must come from an earlier workshop order instead).
+	if not recipes.has(recipe_id):
+		return 0
+	var recipe: WorkshopRecipe = recipes[recipe_id]
+	var cost := 0
+	for good in recipe.inputs:
+		if RAW_INPUTS.has(str(good)):
+			cost += roundi(float(recipe.inputs[good]) * float(Market.PRICES.get(str(good), 0)))
+	return cost
+
+
+func needs_raw_inputs(recipe_id: StringName) -> bool:
+	## True when at least one raw input of the recipe is missing from the store, so Buy can help.
+	if not recipes.has(recipe_id):
+		return false
+	var recipe: WorkshopRecipe = recipes[recipe_id]
+	for good in recipe.inputs:
+		if RAW_INPUTS.has(str(good)) and not store_has(str(good), float(recipe.inputs[good])):
+			return true
+	return false
+
+
 func buy_inputs_for(recipe_id: StringName) -> int:
-	## Buys the missing inputs for one run; returns the coins spent (0 when nothing was bought).
+	## Buys the missing raw inputs for one run; returns the coins spent (0 when nothing was bought).
 	if society == null or not recipes.has(recipe_id):
 		return 0
 	var recipe: WorkshopRecipe = recipes[recipe_id]
@@ -198,11 +240,22 @@ func advance(delta_seconds: float) -> void:
 		state_changed.emit()
 
 
+func is_tool_good(good: String) -> bool:
+	## True for durable tool items forged in the blacksmith (axe, pickaxe, hoe, hammer).
+	if society == null:
+		return false
+	var def: ItemDefinition = society.item_definitions.get(StringName(good))
+	return def != null and def.category == &"tool"
+
+
 func sell_output(good: String, amount: float) -> Dictionary:
 	## Government sells a stored good to the trader; the yearly trader limit applies and the
-	## revenue goes to the treasury through the ledger.
+	## revenue goes to the treasury through the ledger. Forged tools are bought by the trader
+	## and placed on the market shelf so households can buy them.
 	if society == null or amount <= 0.0 or not store_has(good, amount):
 		return {"units": 0.0, "revenue": 0}
+	if is_tool_good(good):
+		return _sell_tool(good, amount)
 	if not Market.PRICES.has(good) or society.market.trader_remaining(good) <= 0.0001:
 		return {"units": 0.0, "revenue": 0}
 	var sell_amount := minf(amount, float(store.get(good, 0.0)))
@@ -212,6 +265,46 @@ func sell_output(good: String, amount: float) -> Dictionary:
 		store_take(good, units)
 		state_changed.emit()
 	return sold
+
+
+func _sell_tool(tool_id: String, amount: float) -> Dictionary:
+	## Sells forged tools to the trader at the ItemDefinition base price within the yearly
+	## tool limit; the same units are added to the market shelf (no tool is created twice).
+	var def: ItemDefinition = society.item_definitions.get(StringName(tool_id))
+	if def == null or def.base_price <= 0:
+		return {"units": 0.0, "revenue": 0}
+	var limit := society.market.trader_remaining(tool_id)
+	var sold := minf(minf(amount, float(store.get(tool_id, 0.0))), limit)
+	if sold <= 0.0001:
+		return {"units": 0.0, "revenue": 0}
+	var revenue := roundi(sold * float(def.base_price))
+	if not society.treasury.transfer("trader", "treasury", revenue, "trader_buy"):
+		return {"units": 0.0, "revenue": 0}
+	society.market.trader_bought[tool_id] = float(society.market.trader_bought.get(tool_id, 0.0)) + sold
+	society.market.item_stock[tool_id] = int(society.market.item_stock.get(tool_id, 0)) + roundi(sold)
+	store_take(tool_id, sold)
+	state_changed.emit()
+	return {"units": sold, "revenue": revenue}
+
+
+func supply_military(good: String, amount: float) -> float:
+	## Internal transfer: moves a workshop material (wood, stone, iron, leather, cloth) from the
+	## civilian store to the military equipment store. No coins move and no goods are created;
+	## returns the units moved (0 when unavailable or refused).
+	if equipment == null or amount <= 0.0 or not EquipmentManager.MATERIAL_PRICES.has(good):
+		return 0.0
+	var moved := minf(amount, float(store.get(good, 0.0)))
+	if moved <= 0.0001:
+		return 0.0
+	store_take(good, moved)
+	equipment.store_add(good, moved)
+	state_changed.emit()
+	return moved
+
+
+func can_supply_military(good: String) -> bool:
+	## True when the military equipment store accepts this good as a workshop material.
+	return equipment != null and EquipmentManager.MATERIAL_PRICES.has(good)
 
 
 func invariant_violations() -> Array[String]:

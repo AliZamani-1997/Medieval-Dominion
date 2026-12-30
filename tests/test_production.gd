@@ -73,7 +73,7 @@ func assign_jobs(society: PopulationManager) -> void:
 func test_recipes_and_prices() -> void:
 	var society := make_society(1, false)
 	var production := make_production(society)
-	check(production.recipes.size() == 5, "five workshop recipes are loaded (%d)" % production.recipes.size())
+	check(production.recipes.size() == 14, "fourteen workshop recipes are loaded (%d)" % production.recipes.size())
 	var all_recipes := true
 	for recipe_id in EXPECTED_RECIPES:
 		if not production.recipes.has(recipe_id):
@@ -94,16 +94,19 @@ func test_recipes_and_prices() -> void:
 		check(approx(recipe.base_duration, float(expected["duration"])), "%s takes %.0f s" % [str(recipe_id), float(expected["duration"])])
 		var recipe_ok := production.recipes.get(recipe_id) != null
 		check(recipe_ok, "production manager exposes %s" % str(recipe_id))
-	check(production.WORKSHOP_TYPES.size() == 5 and production.workshop_busy(&"sawmill") == false,
-		"five workshops exist and start free")
+	check(production.WORKSHOP_TYPES.size() == 9 and production.workshop_busy(&"sawmill") == false,
+		"nine workshops exist and start free")
 	# Market carries the raw clay and the processed goods with finite trader limits.
 	for good in ["clay", "planks", "firewood", "flour", "bread", "bricks"]:
 		check(Market.PRICES.has(good) and int(Market.PRICES[good]) > 0, "market has a price for %s" % good)
 		check(Market.TRADER_LIMITS.has(good) and float(Market.TRADER_LIMITS[good]) > 0.0, "trader has a yearly limit for %s" % good)
 		check(society.market.trader_bought.has(good), "trader tracks yearly purchases of %s" % good)
-	# Value added: each recipe's output is worth more than its inputs at market prices.
+	# Value added: each goods recipe's output is worth more than its inputs at market prices.
+	# (S10 tool recipes are checked in test_s10_industry.gd against the smelting cost of iron.)
 	for recipe_id in production.recipes:
 		var recipe: WorkshopRecipe = production.recipes[recipe_id]
+		if not Market.PRICES.has(str(recipe.outputs.keys()[0])):
+			continue
 		var cost := 0.0
 		for good in recipe.inputs:
 			cost += float(recipe.inputs[good]) * float(Market.PRICES[str(good)])
@@ -354,7 +357,7 @@ func test_panel_flow() -> void:
 	await process_frame
 	var rows: Array = []
 	rows_with_meta(panel, "recipe_id", rows)
-	check(rows.size() == 5, "workshop panel lists all five recipes (%d rows)" % rows.size())
+	check(rows.size() == 14, "workshop panel lists all fourteen recipes (%d rows)" % rows.size())
 	var bricks_row: Node = null
 	for row in rows:
 		if str(row.get_meta("recipe_id")) == "recipe_bricks":

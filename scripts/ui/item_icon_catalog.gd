@@ -20,6 +20,10 @@ const GOOD_SLUGS: Dictionary = {
 	"planks": "planks", "firewood": "firewood", "flour": "flour",
 	"bread": "bread", "bricks": "bricks", "iron": "iron",
 	"leather": "leather", "cloth": "cloth",
+	# S10 industry goods: ores, fuel, raw animal/fibre inputs, copper and linen.
+	"iron_ore": "iron_ore", "copper_ore": "copper_ore", "coal": "coal",
+	"raw_hide": "raw_hide", "raw_wool": "raw_wool", "flax": "flax",
+	"copper": "copper_ingot", "linen": "linen",
 }
 
 ## Durable items (`resources/items/*.tres`) — all 12 covered by the icon set.
@@ -98,6 +102,9 @@ const RARITY_LEVEL: Dictionary = {
 	"food": 1, "wood": 1, "stone": 1, "clay": 1, "firewood": 1,
 	"planks": 2, "flour": 2, "bread": 2, "bricks": 2, "cloth": 2, "leather": 2,
 	"iron": 2, "coin": 1,
+	"iron_ore": 1, "coal": 1, "raw_hide": 1, "raw_wool": 1, "flax": 1,
+	"copper": 2, "linen": 2,
+	&"tool_axe": 2, &"tool_pickaxe": 2, &"tool_hoe": 2, &"tool_hammer": 2,
 	&"weapon_club": 1, &"weapon_spear": 2, &"weapon_bow": 2,
 	&"weapon_sword": 3, &"armor_gambeson": 2, &"armor_mail": 3,
 	&"helmet_iron": 3, &"boots_leather": 2, &"shield_wooden": 2,

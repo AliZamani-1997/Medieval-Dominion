@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WorkshopRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/production/workshop_recipe.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = &"recipe_linen"
+display_name = "Weave Linen"
+workshop_type = &"weaver"
+inputs = {
+"flax": 2.0
+}
+outputs = {
+"linen": 1.0
+}
+base_duration = 20.0

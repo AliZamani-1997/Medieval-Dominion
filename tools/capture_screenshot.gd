@@ -110,6 +110,46 @@ func _init() -> void:
 			var workshop_hud := scene.get("_hud") as GameHud
 			if workshop_hud != null:
 				workshop_hud.set_panel_state(false, false, false, true)
+	if args.has("industry"):
+		# S10 industry chains: smelting iron, tanning leather, weaving cloth, then forging an axe.
+		var industry := scene.get("production") as ProductionManager
+		if industry != null:
+			industry.buy_inputs_for(&"recipe_iron")
+			industry.queue_order(&"recipe_iron")
+			industry.buy_inputs_for(&"recipe_leather")
+			industry.queue_order(&"recipe_leather")
+			industry.buy_inputs_for(&"recipe_cloth")
+			industry.queue_order(&"recipe_cloth")
+			industry.advance(30.0)
+			industry.buy_inputs_for(&"recipe_tool_axe")
+			industry.queue_order(&"recipe_tool_axe")
+			industry.buy_inputs_for(&"recipe_iron")
+			industry.queue_order(&"recipe_iron")
+			industry.advance(5.0)
+			var industry_panel := scene.get("_production_panel") as ProductionPanel
+			if industry_panel != null:
+				industry_panel.visible = true
+				industry_panel.refresh()
+				# The S8 recipes come first in workshop order: scroll down to the industry rows.
+				await process_frame
+				await process_frame
+				var recipe_scroll := industry_panel.find_child("RecipeScroll", true, false) as ScrollContainer
+				if recipe_scroll != null:
+					# Bring the blacksmith row into view so the industry rows are all visible.
+					var axe_row: Control = null
+					var pending: Array[Node] = [industry_panel]
+					while not pending.is_empty():
+						var node: Node = pending.pop_back()
+						if node.has_meta("recipe_id") and str(node.get_meta("recipe_id")) == "recipe_tool_axe":
+							axe_row = node as Control
+							break
+						for child in node.get_children():
+							pending.append(child)
+					if axe_row != null:
+						recipe_scroll.ensure_control_visible(axe_row)
+			var industry_hud := scene.get("_hud") as GameHud
+			if industry_hud != null:
+				industry_hud.set_panel_state(false, false, false, true)
 	if military_demo or troops_demo:
 		var demo_society := scene.get("society") as PopulationManager
 		var demo_military := scene.get("military") as MilitaryManager

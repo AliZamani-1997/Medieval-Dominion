@@ -23,6 +23,7 @@ const SUITES: Array[String] = [
 	"test_s9_animals_gate.gd",
 	"test_behaviour.gd",
 	"test_s11_combat_training.gd",
+	"test_s10_industry.gd",
 ]
 
 
